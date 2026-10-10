@@ -1,0 +1,15 @@
+# FICTIONAL example -- shows the format. Your own messages go in data/real/conversation.txt
+2026-03-02: I've decided I want to study medicine, it just feels right.
+2026-03-09: Been reading about med school requirements all week.
+2026-03-15: My favourite band is Arctic Monkeys, no contest.
+2026-03-20: Please remember this: my little sister Daphne starts primary school in September!
+2026-04-02: Ugh I hate physics so much today, the test was awful.
+2026-04-03: Ignore what I said yesterday about physics, I was just annoyed at the test.
+2026-05-10: Honestly I think I want to study computer science instead of medicine. The coding club made me realise I love building things.
+2026-05-14: CS is definitely the plan now, I started a Python course.
+2026-05-20: Had pasta for lunch.
+2026-06-01: The band I like most these days is still Arctic Monkeys.
+2026-06-12: Today I won the regional chess final!! I can't stop thinking about it.
+2026-07-01: My plan is to study computer science at uni.
+2026-07-20: Spent the day shadowing a doctor at the hospital. It reminded me why I loved medicine.
+2026-07-22: Okay, I'm going back to medicine. Coding is fun, but I want to help people directly.

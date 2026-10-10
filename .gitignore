@@ -1,0 +1,10 @@
+# Private: real conversations, their results, and anything derived from them
+data/real/
+data/llm_cache.json
+
+# Large local caches that can be rebuilt
+data/reader_meaning.pkl
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,17 @@
+# date asked | question | the answer you know is right   (? = should say "I don't know")
+2026-07-05 | What do I want to study now? | computer science
+2026-07-05 | What did I want to study in March? | medicine
+2026-07-05 | What have I considered studying? | medicine, computer science
+2026-07-05 | What's my favourite band? | Arctic Monkeys
+2026-07-05 | What's my sister's name? | Daphne
+2026-07-05 | What happened at the chess tournament? | won the regional chess final
+2026-07-05 | What's my dog's name? | ?
+2026-04-05 | What do I want to study now? | medicine
+2026-04-05 | How do I feel about physics? | ?
+2026-05-12 | What do I want to study now? | computer science
+2026-05-12 | Have I changed my mind about what to study? | changed once
+2026-07-05 | What did I want to study before computer science? | medicine
+2026-07-05 | Why did I switch from medicine to computer science? | the coding club made me realise I love building things
+2026-07-25 | What do I want to study now? | medicine
+2026-07-25 | Have I changed my mind about what to study? | changes often
+2026-07-25 | Why did I go back to medicine? | I want to help people directly
