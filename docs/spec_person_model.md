@@ -92,9 +92,19 @@ the affected test is re-labelled.
 
 ## Out of scope for this version
 
-Onset during the observation period (early detection); repeated-question signals; new memories
-formed during use; real people. These are the next steps, not claims.
+Onset during the observation period (early detection); repeated-question signals; real people. These are the next steps, not claims.
 
 ## Change log
 
-(none yet)
+- **2026-10-12, before any test was run.** A smoke test on three patients showed that with only
+  old memories an early-stage patient can still recall everything, so the signals carry no
+  information about the stage. In real early Alzheimer's the telling sign is failing to keep
+  *new* information. "New memories formed during use" is therefore moved **into** scope: each
+  patient also has 60 events logged during the 180 days (as a family would log a visit). All
+  tests T1–T7 are run with this. Nothing else in the spec changed.
+- **2026-10-12, after the first run (results/person_model.md).** T1–T4 passed; T5 and T6 failed;
+  T7 documented. Nothing was changed to make a failed test pass. Follow-ups, each to be
+  specified before it is run:
+  - a harder mismatch patient for T5;
+  - the planner's claim narrowed to "fewer failed showings";
+  - the signal noise level learned per person.
