@@ -29,10 +29,11 @@ class TestPersonModel(unittest.TestCase):
         self.assertGreater(ok[formed < -3650].mean(), ok[formed > -60].mean() + 0.2)
 
     def test_estimate_gets_closer_with_evidence(self):
+        """A patient far from the starting guess (true stage ~0.1, starting guess 0.35)."""
         prm, rng = Params(), np.random.default_rng(3)
         formed, emotion, _ = make_memories(80, rng, n_new=40, days=120)
-        p = SimPatient(formed, emotion, 0.4, 0.0008, prm, rng)
-        e = Estimator(formed, emotion, prm, n=200, seed=3)
+        p = SimPatient(formed, emotion, 0.08, 0.0005, prm, rng)
+        e = Estimator(formed, emotion, prm, n=300, seed=3)
         first = abs(e.stage()[0] - p.s)
         for _ in range(120):
             for i in rng.choice(np.flatnonzero(p.active()), 3, replace=False):
@@ -40,8 +41,9 @@ class TestPersonModel(unittest.TestCase):
             p.end_day()
             e.end_day()
         est, lo, hi = e.stage()
-        self.assertLess(abs(est - p.s), first)
-        self.assertLess(hi - lo, 0.4)              # and it is surer than at the start
+        self.assertGreater(first, 0.2)             # it started far away
+        self.assertLess(abs(est - p.s), 0.12)      # and ended close
+        self.assertLess(hi - lo, 0.4)              # and surer than at the start
 
     def test_predictions_are_probabilities(self):
         rng = np.random.default_rng(1)
