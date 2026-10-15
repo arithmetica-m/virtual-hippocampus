@@ -49,6 +49,12 @@ class Planner:
             pick += spare[:self.k - len(pick)]
         return pick
 
+    def add(self, importance: float):
+        """A memory added later."""
+        self.importance = np.append(self.importance, float(importance))
+        self.next_due = np.append(self.next_due, 0.0)
+        self.gap = np.append(self.gap, 1.0)
+
     def feedback(self, i: int, day: float, recognised: bool):
         """Spacing grows after a success and restarts after a miss."""
         self.gap[i] = min(self.gap[i] * 2.0, 32.0) if recognised else 1.0

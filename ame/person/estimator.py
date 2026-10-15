@@ -101,6 +101,21 @@ class Estimator:
         self.c, self.post = self.c[idx].copy(), self.post[idx].copy()
         self.w = np.full(self.n, 1.0 / self.n)
 
+    # ------------------------------------------------------------------ growing memory
+    def add_memory(self, formed: float, emotion: float) -> int:
+        """A memory added later (e.g. a family member adds an old photo, or logs today's visit).
+        Its long-term copy is worked out under every guess, as if it had been known all along.
+        Returns its index."""
+        f, e = float(formed), float(emotion)
+        new_c = initial_copies(np.array([f - self.day]), np.array([e]), self.s, self.r, self.prm)
+        self.formed = np.append(self.formed, f)
+        self.emotion = np.append(self.emotion, e)
+        self.K = np.append(self.K, float(ceiling(e, self.prm)))
+        self.c = np.concatenate([self.c, new_c], axis=1)
+        self.post = np.concatenate([self.post, np.full((self.n, 1, self.n_u), 1.0 / self.n_u)], axis=1)
+        self.last = np.append(self.last, f)
+        return len(self.formed) - 1
+
     # ------------------------------------------------------------------ summaries
     def _quantile(self, x, q):
         order = np.argsort(x)

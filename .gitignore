@@ -8,3 +8,7 @@ data/reader_meaning.pkl
 # Python
 __pycache__/
 *.pyc
+
+# The memory panel app: real family data (private) and the generated demo
+data/app/
+data/app_demo/
