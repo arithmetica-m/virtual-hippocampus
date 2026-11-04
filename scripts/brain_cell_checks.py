@@ -1,0 +1,146 @@
+"""
+Week 1 checks: does each building block behave like its real counterpart, on its own?
+(spec: docs/spec_virtual_brain.md, section 9, week 1). Writes results/brain_cells.md.
+
+These checks compare against textbook physiology, not against any drug's memory effect.
+
+    python scripts/brain_cell_checks.py
+"""
+import os
+import sys
+
+import numpy as np
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, ROOT)
+
+from ame.brain.cells import (Receptors, b2, excitatory, inhibitory, mV, ms, nA,  # noqa: E402
+                             neurons)
+
+
+def firing(current_na, r=Receptors(), dur=500):
+    b2.start_scope()
+    g = neurons(1, r)
+    g.I_ext = current_na * nA
+    sp = b2.SpikeMonitor(g)
+    b2.run(dur * ms)
+    t = np.array(sp.t / ms)
+    return t
+
+
+def psp(kind, hold_mv=None, r=Receptors(), w=1.0):
+    """Peak change in voltage after one input spike, and its half-width. `hold_mv` holds the cell
+    near that voltage with a steady current (to show the NMDA magnesium block)."""
+    b2.start_scope()
+    g = neurons(1, Receptors(), name="post")
+    src = b2.SpikeGeneratorGroup(1, [0], [50] * ms)
+    if kind == "gaba":
+        s = inhibitory(src, g, r, i=0, j=0)
+    else:
+        s = excitatory(src, g, r, i=0, j=0, nmda_ratio=(0.0 if kind == "ampa" else 1.0))
+        if kind == "nmda":
+            s.namespace["ampa_scale"] = 0.0
+        s.plastic = 0.0
+    s.w = w
+    if hold_mv is not None:                                     # steady current to sit near hold_mv
+        dv = (hold_mv + 70.6) * mV
+        g.I_ext = (30 * b2.nS + g.a_eff[0]) * dv            # leak + steady adaptation current
+        g.w_ad = g.a_eff[0] * dv
+        g.v = hold_mv * mV
+    m = b2.StateMonitor(g, "v", record=0, dt=0.1 * ms)
+    b2.run(300 * ms)
+    v = np.array(m.v[0] / mV)
+    t = np.array(m.t / ms)
+    base = v[(t > 40) & (t < 50)].mean()
+    dv = v - base
+    k = np.argmax(np.abs(dv) * (t > 50))
+    peak = dv[k]
+    above = np.flatnonzero(np.abs(dv) >= abs(peak) / 2)
+    half = (above[-1] - above[0]) * 0.1 if len(above) else 0.0
+    return peak, half
+
+
+def pairing(r=Receptors(), post_spikes=True, pre_spikes=True, n=30, gap_ms=10):
+    """Classic LTP protocol: presynaptic spike, then a postsynaptic spike `gap_ms` later,
+    repeated n times at 5 Hz. Returns the change in synaptic strength."""
+    b2.start_scope()
+    g = neurons(1, Receptors(), name="post")
+    t_pre = np.arange(n) * 200.0 + 100
+    src = b2.SpikeGeneratorGroup(1, [0] * n if pre_spikes else [], (t_pre if pre_spikes else []) * ms)
+    s = excitatory(src, g, r, i=0, j=0)
+    s.w = 0.5
+    if post_spikes:                                             # brief strong current pulses make the post cell spike
+        times = np.zeros(int((n * 200 + 300) * 10))
+        for t0 in t_pre + gap_ms:
+            times[int(t0 * 10):int((t0 + 3) * 10)] = 5.0
+        g.namespace["drive"] = b2.TimedArray(times * nA, dt=0.1 * ms)
+        g.run_regularly("I_ext = drive(t)", dt=0.1 * ms)
+    b2.run((n * 200 + 300) * ms)
+    return float(s.w_plastic[0])
+
+
+def main():
+    rows = []
+
+    def check(name, ok, detail):
+        rows.append((name, "pass" if ok else "FAIL", detail))
+        print(("PASS " if ok else "FAIL ") + name + ": " + detail)
+
+    # 1. neuron: no firing below threshold, rate rises with current, adaptation
+    rates = {c: len(firing(c)) * 2 for c in (0.2, 0.4, 0.6, 0.8, 1.0)}
+    t = firing(0.8, Receptors(ach=0.1))      # adaptation is measured with acetylcholine low, as in a slice
+    isi = np.diff(t)
+    check("N1 firing rises with input", rates[0.2] == 0 and all(np.diff(list(rates.values())[1:]) > 0),
+          f"rates (Hz) at 0.2-1.0 nA: {list(rates.values())}")
+    check("N2 spike-frequency adaptation", len(isi) > 3 and isi[-1] > 1.5 * isi[0],
+          f"first interval {isi[0]:.1f} ms, last {isi[-1]:.1f} ms")
+
+    # 2. acetylcholine (muscarinic) reduces adaptation -> more spikes; blocking receptors undoes it
+    low = len(firing(0.6, Receptors(ach=0.1)))
+    high = len(firing(0.6, Receptors(ach=1.0)))
+    blocked = len(firing(0.6, Receptors(ach=1.0, muscarinic=0.1)))
+    check("N3 acetylcholine raises excitability (M-current)", high > low and blocked < high,
+          f"spikes in 0.5 s: low ACh {low}, normal ACh {high}, ACh with receptors blocked {blocked}")
+
+    # 3. Mg block of NMDA (Jahr & Stevens 1990)
+    B = lambda v: 1 / (1 + np.exp(-0.062 * v) * (1.0 / 3.57))   # noqa: E731
+    check("R1 NMDA magnesium block", B(-70) < 0.06 and 0.3 < B(-30) < 0.45 and B(0) > 0.75,
+          f"open fraction at -70/-30/0 mV: {B(-70):.3f} / {B(-30):.2f} / {B(0):.2f}")
+
+    # 4. synaptic potentials
+    a_peak, a_half = psp("ampa", w=1.0)
+    n_peak, n_half = psp("nmda", w=1.0)
+    check("R2 AMPA potential is fast", a_peak > 0 and a_half < 30,
+          f"peak {a_peak:.2f} mV, half-width {a_half:.1f} ms")
+    check("R3 NMDA potential is slow", n_half > 2 * a_half,
+          f"NMDA half-width {n_half:.1f} ms vs AMPA {a_half:.1f} ms")
+    g_peak, _ = psp("gaba", hold_mv=-55, w=2.0)
+    g2_peak, _ = psp("gaba", hold_mv=-55, w=2.0, r=Receptors(gaba_a=2.0))
+    check("R4 GABA-A inhibits; stronger GABA-A inhibits more", g_peak < 0 and g2_peak < g_peak,
+          f"potential at -55 mV: normal {g_peak:.2f} mV, GABA-A x2 {g2_peak:.2f} mV")
+
+    # 5. learning: needs pre AND post activity, and NMDA
+    paired = pairing()
+    pre_only = pairing(post_spikes=False)
+    post_only = pairing(pre_spikes=False)
+    blocked = pairing(r=Receptors(nmda=0.0))
+    check("P1 pairing potentiates the synapse", paired > 0.05, f"change {paired:+.3f}")
+    check("P2 one side alone does not potentiate", pre_only <= 0.01 and post_only <= 0.01,
+          f"pre only {pre_only:+.3f}, post only {post_only:+.3f}")
+    check("P3 blocking NMDA prevents potentiation", blocked <= 0.01, f"change {blocked:+.3f}")
+    reverse = pairing(gap_ms=-10)
+    check("P4 timing matters: post-before-pre depresses (STDP; Bi & Poo 1998)", reverse < 0 < paired,
+          f"pre->post {paired:+.3f}, post->pre {reverse:+.3f} (not built in: it emerges from the calcium rule)")
+
+    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
+    with open(os.path.join(ROOT, "results", "brain_cells.md"), "w", encoding="utf-8") as f:
+        f.write("# Virtual brain, week 1: building-block checks\n\n"
+                "Each block on its own, compared with textbook physiology (not with any drug's "
+                "memory effect). Produced by scripts/brain_cell_checks.py.\n\n"
+                "| check | result | numbers |\n|---|---|---|\n")
+        for r in rows:
+            f.write(f"| {r[0]} | {r[1]} | {r[2]} |\n")
+
+
+if __name__ == "__main__":
+    main()

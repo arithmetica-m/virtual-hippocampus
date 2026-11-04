@@ -161,11 +161,11 @@ These are used to build and tune the circuit. They are **not** evidence for the 
 | Test | Prediction (from human studies) | Source |
 |---|---|---|
 | D1 Scopolamine | Learning *new* items is impaired; items learned *before* the drug are recalled normally | Ghoneim & Mewaldt 1975; Atri et al. 2004 |
-| D2 Lorazepam | Items learned *on* the drug are poorly remembered; items learned just *before* it are remembered as well or **better** (retrograde facilitation) | Hinrichs, Ghoneim & Mewaldt 1984; Wixted 2004 |
+| D2 Lorazepam | Items learned *on* the drug are poorly remembered; items learned just *before* it are remembered as well or **better** (retrograde facilitation) | Hinrichs, Ghoneim & Mewaldt 1984 (diazepam, same drug class); lorazepam: File and colleagues; Wixted 2004 (review) |
 | D3 Ketamine | Learning new items is impaired; earlier items are recalled almost normally | Malhotra et al. 1996; Morgan & Curran 2006 |
-| D4 Donepezil + scopolamine | Donepezil partly reverses scopolamine's deficit (a standard drug-screening test) | e.g. Snyder et al. 2005; Liem-Moolenaar et al. 2010 |
+| D4 Donepezil + scopolamine | Donepezil partly reverses scopolamine's deficit (a standard drug-screening test) | Snyder et al. 2005; Lenz et al. 2012 |
 | D5 Placebo | No change | Control |
-| D6 Physostigmine during deep sleep | Raising acetylcholine *during sleep* worsens overnight memory consolidation | Gais & Born 2004, *PNAS* |
+| D6 Physostigmine during deep sleep | Raising acetylcholine *during sleep* blocks the overnight gain for word-pair memories, but the same drug given *while awake* does not harm consolidation | Gais & Born 2004, *PNAS* |
 
 D2 and D6 are the strongest tests, because the effects are surprising: a drug makes earlier
 memories *better*, or a "memory drug" makes sleep consolidation *worse*. A model only gets
@@ -179,7 +179,7 @@ these right if its mechanism is right.
 | A2 Memantine | Small benefit at moderate–severe stages, little benefit early | Reisberg et al. 2003; McShane et al. 2019 (Cochrane) |
 | A3 Levetiracetam (low dose) | In early-stage hyperactivity, calming DG/CA3 *improves* memory | Bakker et al. 2012, *Neuron* |
 | A4 Anti-amyloid | Decline slows by roughly a quarter to a third over 18 months, with a larger benefit when started earlier (less tau) | van Dyck et al. 2023; Sims et al. 2023 |
-| A5 Verubecestat | **Fails**: memory slightly worse within months, and the harm reverses after stopping | Egan et al. 2019, *NEJM* |
+| A5 Verubecestat | **Fails**: no slowing of decline; memory slightly worse early (by about week 13), then not progressing faster | Egan et al. 2019, *NEJM* |
 
 ### 7.4 How tests are scored
 
@@ -258,4 +258,31 @@ these right if its mechanism is right.
 
 ## Change log
 
-(none yet)
+- **2026-11-04, week 1 literature check (before any code).** Closest prior work found:
+  - **Geerts, Spiros, Roberts (In Silico Biosciences):** a conductance-based *prefrontal
+    cortex* network of 80 excitatory and 40 inhibitory neurons, with drug receptor effects and
+    Alzheimer's pathology, predicting ADAS-Cog scores (Roberts et al. 2012; Geerts et al. 2013,
+    2020). This is the same broad idea as this project. Two differences matter:
+    1. their link from receptor effects to clinical score is **calibrated on the clinical
+       results of drugs** (Geerts et al. 2013), while here the circuit is frozen before any
+       drug is run;
+    2. they model working memory in prefrontal cortex, while here it is hippocampal long-term
+       memory with sleep consolidation.
+  - **Hasselmo & Wyble 1997:** a hippocampus network (not spiking) that reproduced
+    scopolamine's selective memory effects. It covers one drug, D1.
+  - **Neymotin et al. 2011:** ketamine in a spiking CA3 model, measuring network rhythms and
+    information flow, not memory tasks.
+  - No shared multi-drug memory benchmark was found.
+
+  Section 4's claims stand, now with this precedent named.
+- **2026-11-04, citation check (before any drug is run).** Four corrections:
+  1. Hinrichs et al. 1984 studied **diazepam**, not lorazepam (same drug class). The lorazepam
+     evidence for retrograde facilitation is from File and colleagues and a 2006 study in
+     older adults, and it appears mainly with related word lists.
+  2. "Liem-Moolenaar et al. 2010" could not be verified and is replaced by Lenz et al. 2012.
+  3. A5: the claim that verubecestat's harm reverses after stopping could not be verified and
+     is removed. Kept: worse early (about week 13), then not progressing further.
+  4. D6 gains a second part from the same paper: the drug given while awake does not harm
+     consolidation.
+  These change the wording of the predictions to match the sources; none was changed to suit
+  a result, since no drug has been run.
