@@ -1,0 +1,261 @@
+# Virtual Brain for Testing Memory Drugs — Spec (DRAFT, for review)
+
+Status: **draft, nothing built yet.** Once agreed, this file is committed *before* any code is
+written, so the tests below count as real predictions. Any later change goes in the change log
+at the bottom, with the date and the reason.
+
+---
+
+## 1. The idea in one paragraph
+
+Drugs that affect memory are tested on people, which takes years, costs a lot and can be risky:
+more than 99% of Alzheimer's drugs tested between 2002 and 2012 failed, and some made memory
+*worse*. This project builds a **virtual brain circuit**: a network of spiking neurons with real
+receptor types, organised like the hippocampus and cortex. It forms memories, replays them during
+sleep and forgets. A drug is "given" only by describing **what it does to receptors**, the same
+information a chemist has before any human trial. Nobody tells the model what the drug should
+do to memory. The effect on memory must **emerge on its own** from the way the circuit works, as
+it does in a real brain. The aim is a circuit that works enough like the real one that any drug
+acting on its parts has the same consequences there as in a person. Known drugs are the check:
+if the effects that emerge match what happened in real people, the circuit is working like the
+brain. That check is the first step toward testing new treatments on a computer before they
+reach people.
+
+**The key rule:** the model is only given a drug's *mechanism* (which receptors, how strongly),
+never its *outcome* (what it did to people's memory).
+
+## 2. Why this is useful
+
+- **Drug development:** a model that correctly predicts the memory side effects or benefits of
+  known drugs could flag likely failures early, before costly and risky human trials.
+- **Science:** the project produces an open **benchmark**: a list of drugs, each with its real
+  human memory effect from published studies, written so that *any* brain model can be scored
+  against it. As far as we know, no such benchmark exists for memory.
+- **Regulators are moving this way:** the FDA (2025) plans to reduce animal testing for some drugs
+  in favour of computer models, and has issued draft guidance on AI in drug development.
+
+## 3. How it connects to my earlier work
+
+```
+VR memory room  →  brain-inspired AI memory engine  →  person-fitted dementia model + panel app
+       (re-experiencing memories)   (replay, forgetting)        (tested on simulated patients)
+                                          ↓
+                       Virtual brain for testing memory drugs  (this project)
+```
+
+- The replay, sleep and forgetting ideas come from the memory engine.
+- The neural patient (`ame/person/neural_patient.py`) is a simple first version of the circuit.
+- Later (not in this project), the panel's daily answers could fit a virtual brain to one person.
+
+## 4. What exists already (honest)
+
+| Already done by others | What this project adds |
+|---|---|
+| Eisai-style models: drug → amyloid → tau → one test score (Cao et al. 2024; npj Syst Biol 2026) | Memory *itself* is simulated: which memories form, survive, or are lost |
+| Single-drug hippocampus models, e.g. acetylcholine (Hasselmo 1999, 2006) | **Many drugs in one frozen model**, scored like a benchmark |
+| Whole-brain models (The Virtual Brain) for epilepsy | Focus on memory and drugs, with spiking neurons and receptors |
+
+Before building, we re-check the literature for anything that already does this (see Week 1).
+
+## 5. The virtual brain (what gets built)
+
+### 5.1 Parts, simply
+
+| Part | Real brain role | In the model |
+|---|---|---|
+| Entorhinal cortex (EC) | The doorway: sends experiences into the hippocampus | Input neurons |
+| Dentate gyrus (DG) | Makes similar experiences look different (pattern separation) | Sparse layer |
+| CA3 | Stores memories through connections between its own neurons | Recurrent network |
+| CA1 | Compares and passes memories on | Output layer |
+| Neocortex | Slowly learns memories for the long term | Slow-learning layer |
+| Inhibitory interneurons | Keep activity under control | GABA neurons in each area |
+
+About **2,000–5,000 neurons** in total. It is a model of one memory circuit, not a whole brain.
+
+### 5.2 How it works
+
+- **Neurons:** each neuron has a voltage that builds up and fires a spike (an *adaptive
+  integrate-and-fire* neuron, a standard research model).
+- **Synapses, with real receptor types:**
+  - **AMPA:** fast excitation;
+  - **NMDA:** slow excitation, needed for learning (it lets calcium in);
+  - **GABA-A:** inhibition;
+  - **Acetylcholine (muscarinic):** a "learning mode" signal.
+- **Learning:** synapses strengthen when the neurons on both sides fire together, and only
+  through NMDA (NMDA-dependent plasticity). That is the real mechanism of long-term potentiation.
+- **Two brain modes** (Hasselmo 1999, 2006):
+  - **Awake (high acetylcholine):** new input is learned strongly, and CA3's internal connections
+    are turned down so old memories don't interfere.
+  - **Deep sleep (low acetylcholine):** CA3's internal connections turn back up, memories are
+    replayed in bursts (sharp-wave ripples), and the replay teaches the cortex.
+- **Simulator:** Brian2 (Python), a standard tool in computational neuroscience.
+
+### 5.3 The memory tasks (what we measure)
+
+- **Learning:** the circuit is shown a list of "experiences" (input patterns, like word pairs).
+- **Cued recall:** half of a pattern is given; does the circuit complete the rest?
+- **Timing:** tested right away, after a delay, and after a night of sleep.
+- **Before / during / after the drug:** items learned *before* the drug, *while on* it, and
+  *after* it wears off are scored separately. This is how real drug studies are analysed.
+
+### 5.4 Disease (Phase 2)
+
+- **Synapse and neuron loss,** starting in EC and CA1 and then spreading (the Braak order).
+- **Early hyperactivity in DG/CA3,** which is seen in people with early memory problems
+  (Bakker et al. 2012).
+- **Amyloid** is not simulated molecule by molecule. Its effect, how fast synapses are lost, is
+  taken from published trial curves.
+
+## 6. How a drug enters the model
+
+### 6.1 Automatic drug input (no human judgment)
+
+A drug is entered as its **receptor profile**: which receptors it binds and how strongly. That
+information comes from public pharmacology databases (the IUPHAR/BPS *Guide to Pharmacology*,
+ChEMBL, and the PDSP Ki database), measured in the lab, not in memory trials. A small program
+converts the profile into receptor changes in the circuit. It uses a standard binding formula:
+the share of receptors occupied = concentration ÷ (concentration + binding constant), with the
+usual brain concentration at a typical dose. Once this program is written and frozen, **adding a
+new drug needs no decisions by me**. The memory effect is whatever the circuit does.
+
+### 6.2 The drugs, and what the database step should produce
+
+The table below is the expected result of the automatic step. It is written here before any
+drug is run.
+
+| Drug | Real action | Change in the model |
+|---|---|---|
+| Scopolamine | Blocks muscarinic acetylcholine receptors | Acetylcholine effect reduced |
+| Lorazepam | Strengthens GABA-A inhibition | GABA-A strength increased |
+| Ketamine | Blocks NMDA receptors | NMDA strength reduced |
+| Memantine | Blocks NMDA mainly when over-active | NMDA reduced, mostly at high activity |
+| Donepezil | Slows the breakdown of acetylcholine | Acetylcholine increased |
+| Physostigmine | Same as donepezil, short-acting | Acetylcholine increased (during sleep, in test D6) |
+| Levetiracetam (low dose) | Calms over-active neurons | Excitability in DG/CA3 reduced |
+| Anti-amyloid (lecanemab/donanemab) | Removes amyloid | Synapse-loss rate slowed, following trial amyloid curves |
+| Verubecestat (BACE inhibitor) | Lowers amyloid production; BACE also acts at healthy synapses | Synapse-loss rate slowed **and** plasticity slightly reduced |
+| Placebo | Nothing | No change (control) |
+
+**No dose tuning.** We don't know exactly how strongly each dose acts on the receptors. So every
+drug is run across a **full range of strengths**, and a test passes only if the predicted
+pattern holds across most of that range, not at one hand-picked value.
+
+## 7. The tests (pre-registered)
+
+### 7.1 Step 1: calibration, no drugs (the circuit must behave like memory)
+
+These are used to build and tune the circuit. They are **not** evidence for the drug tests.
+
+| Test | What should happen | Source |
+|---|---|---|
+| C1 | It stores and recalls patterns from half-cues | Standard CA3 autoassociation |
+| C2 | Similar patterns interfere; DG reduces this | Pattern separation (Yassa & Stark 2011) |
+| C3 | Memories fade over time | Forgetting curve |
+| C4 | A night of sleep with replay keeps more than the same time awake | Sleep and consolidation (e.g. Rasch & Born 2013) |
+| C5 | After enough replay, recall still works with the hippocampus removed (cortex holds it) | Systems consolidation |
+
+**After calibration, the circuit is frozen.** No setting is changed for the drug tests.
+
+### 7.2 Step 2: drug tests in healthy volunteers (fast, clear effects)
+
+| Test | Prediction (from human studies) | Source |
+|---|---|---|
+| D1 Scopolamine | Learning *new* items is impaired; items learned *before* the drug are recalled normally | Ghoneim & Mewaldt 1975; Atri et al. 2004 |
+| D2 Lorazepam | Items learned *on* the drug are poorly remembered; items learned just *before* it are remembered as well or **better** (retrograde facilitation) | Hinrichs, Ghoneim & Mewaldt 1984; Wixted 2004 |
+| D3 Ketamine | Learning new items is impaired; earlier items are recalled almost normally | Malhotra et al. 1996; Morgan & Curran 2006 |
+| D4 Donepezil + scopolamine | Donepezil partly reverses scopolamine's deficit (a standard drug-screening test) | e.g. Snyder et al. 2005; Liem-Moolenaar et al. 2010 |
+| D5 Placebo | No change | Control |
+| D6 Physostigmine during deep sleep | Raising acetylcholine *during sleep* worsens overnight memory consolidation | Gais & Born 2004, *PNAS* |
+
+D2 and D6 are the strongest tests, because the effects are surprising: a drug makes earlier
+memories *better*, or a "memory drug" makes sleep consolidation *worse*. A model only gets
+these right if its mechanism is right.
+
+### 7.3 Step 3: drug tests with disease (Phase 2)
+
+| Test | Prediction | Source |
+|---|---|---|
+| A1 Donepezil | Small improvement that does not change the rate of decline; when stopped, the treated group returns to the untreated path | Rogers et al. 1998; Birks & Harvey 2018 (Cochrane) |
+| A2 Memantine | Small benefit at moderate–severe stages, little benefit early | Reisberg et al. 2003; McShane et al. 2019 (Cochrane) |
+| A3 Levetiracetam (low dose) | In early-stage hyperactivity, calming DG/CA3 *improves* memory | Bakker et al. 2012, *Neuron* |
+| A4 Anti-amyloid | Decline slows by roughly a quarter to a third over 18 months, with a larger benefit when started earlier (less tau) | van Dyck et al. 2023; Sims et al. 2023 |
+| A5 Verubecestat | **Fails**: memory slightly worse within months, and the harm reverses after stopping | Egan et al. 2019, *NEJM* |
+
+### 7.4 How tests are scored
+
+- **Pass:** the predicted direction *and* pattern (e.g. "new items hit, old items spared") hold
+  across most of the dose range, with the difference larger than its uncertainty
+  (about 2 standard errors over repeated runs with different random seeds).
+- **Partial:** the direction is right, but the pattern or size is off.
+- **Fail:** the direction is wrong or there is no effect.
+- **Every** result is reported, including failures, with a reason where one can be found.
+
+### 7.5 Honesty notes
+
+- **"Any drug" means any drug that acts on parts the circuit has.** A drug that acts on
+  something the model doesn't contain, such as dopamine, the liver, blood flow or alertness,
+  will show no effect, even if it has one in people. The list of parts in section 5 is
+  therefore also the list of drugs the model *can* test. Adding parts, such as dopamine or
+  serotonin systems, widens it. That is the path for later versions.
+
+- These drug outcomes are published, and the people building the model know them. To limit bias,
+  the circuit is frozen after the no-drug calibration, the drug mappings are written here first,
+  and doses are swept rather than chosen.
+- Matching published *patterns* is a retrospective check, not proof that the model can predict
+  brand-new drugs.
+- **Prospective predictions:** at the end, the model will make predictions about things not
+  yet tested in people, such as the best time of day to take a drug relative to sleep. These are
+  written down so that future studies could check them.
+
+## 8. The demo (what people see)
+
+- A live view of the circuit: neurons as dots that flash when they spike, grouped by area.
+- A memory panel: a set of "memories" shown as tiles that stay bright when recalled and fade
+  when lost.
+- A drug picker and a dose slider: choose scopolamine, watch new memories fail to form, compare
+  with no drug.
+- Fast-forward for disease: years of decline, with and without treatment, side by side.
+- Optional: the tiles use the memories from my VR room.
+
+## 9. Plan (8 weeks)
+
+| Week | Work | Done when |
+|---|---|---|
+| 1 | Final literature check; neuron and synapse models; each receptor checked on its own | Single-neuron and single-synapse checks pass |
+| 2 | Hippocampus circuit: store and recall (C1, C2) | Half-cues recall full patterns |
+| 3 | Sleep replay and cortex (C3–C5); freeze the circuit | All calibration tests pass; frozen version committed |
+| 4 | Drug layer; healthy-volunteer tests D1–D6 | D results reported |
+| 5 | Disease layer; A1–A3 | Results reported |
+| 6 | Disease-modifying drugs A4–A5; prospective predictions | Benchmark table complete |
+| 7 | Visual demo | Demo runs on a laptop |
+| 8 | Write-up (mini paper), video, buffer for problems | Portfolio-ready |
+
+## 10. Risks and backups
+
+| Risk | Backup |
+|---|---|
+| The spiking circuit fails to store memories well | Fall back to a simpler rate-based network with the same receptor terms |
+| Too slow to run | Fewer neurons, shorter tasks, parallel runs |
+| Some drugs can't be mapped cleanly (e.g. BACE's synaptic effects are uncertain) | Report them as "mapping uncertain", separately from the main score |
+| Disease phase runs out of time | Healthy-volunteer drug tests (D1–D6) are a complete project on their own |
+
+## 11. What this does NOT claim
+
+- It is a model of one memory circuit, not a whole human brain.
+- It does not replace human trials or give medical advice.
+- Passing known drugs does not prove it will predict new ones. It is the first step.
+
+## 12. Deliverables
+
+1. Code: the circuit, the drug layer and the tests (open source).
+2. **The benchmark:** drugs, their published human memory effects, and a scoring script any
+   model can use.
+3. Results: the full pass/partial/fail table, with failures explained.
+4. A demo and a 2-minute video.
+5. A short technical write-up, written like a paper.
+
+---
+
+## Change log
+
+(none yet)
