@@ -331,3 +331,36 @@ these right if its mechanism is right.
   - DG separation is weaker than in the first run (0.67 vs 0.48), a side effect of the memory
     calibration.
   - Nothing was tuned on seeds 31–34.
+- **2026-11-05, C1 improvement round (training seeds 21–22 only).** Single changes tried, gain
+  from learning (needs ≥ +0.15):
+
+  | change | gain |
+  |---|---|
+  | none | +0.14 |
+  | low acetylcholine at recall | +0.14 |
+  | longer recall | +0.13 |
+  | weaker direct path | +0.11 |
+  | theta-rhythm input (8 Hz) | +0.13 to +0.15 |
+  | CA3 ×2, not re-tuned | +0.08 / +0.13 |
+
+  None works alone; the settings interact. **Round 2:** the automated search is rerun with theta
+  depth, CA3 size and recurrent connectivity added to the search, on training seeds only. The
+  result is then tested once on **new fresh seeds 41–44**. If C1 still misses +0.15, it is
+  recorded as a partial pass and the project moves to step 3. No further tuning after that.
+- **2026-11-05, round 2 final result on fresh seeds 41–44** (results/brain_week2_round2.md):
+  - On training seeds the round-2 setting looked better (gain +0.17, best match 95%). On fresh
+    seeds it was **worse**: C1 gain +0.14, best match **75%**, so C1 failed on both parts.
+  - C2: DG separation +0.11 again, but the "DG removed" control was again near-silent (0% of
+    CA3 cells > 10 Hz), so the CA3 comparison is invalid and counts as a fail.
+  - **Lesson:** tuning on only two training seeds overfits them. Later calibrations must use at
+    least 6 training seeds.
+  - **Decision, by the rule set beforehand:** no more tuning of C1. **C1 is recorded as a partial
+    pass:** learning makes recall about 30% more complete (0.40 → 0.52, round 1), the right
+    memory is found 90% of the time, and the gain is below the +0.15 target in both rounds.
+  - **Kept setting: round 1** (results/brain_calibration_memory.json), because it held up
+    better on its fresh seeds (C1 best match 90%, C2 pass). Choosing between two settings by
+    their fresh-seed results is itself a selection, so it is stated here. Seeds 31–34 and 41–44
+    are now both "seen".
+  - The C2 "DG removed" control needs a better design (CA3 driven without DG cannot be made
+    comparably active by EC strength alone). That is recorded as an open issue, not fixed by
+    tuning.

@@ -23,7 +23,9 @@ sys.path.insert(0, ROOT)
 TRAIN_SEEDS = (21, 22)
 FIXED = dict(learn_ms=1000.0)
 RANGES = dict(g_rec=(3, 20), g_inh_ca3=(5, 40), p_mossy_i=(0.01, 0.3), g_mossy_i=(0.5, 5),
-              g_dg_ca3=(10, 60), g_ec_ca3=(0.5, 4), f_mossy=(0.3, 2.0), ach_recall=(0.05, 0.6))
+              g_dg_ca3=(10, 60), g_ec_ca3=(0.5, 4), f_mossy=(0.3, 2.0), ach_recall=(0.05, 0.6),
+              p_rec=(0.05, 0.25), theta_depth=(0.05, 1.0))
+CHOICES = dict(n_ca3=(400, 800))          # round 2 (change log 2026-11-05): size and theta searched too
 
 
 def base():
@@ -63,6 +65,9 @@ def main():
         kw = dict(b)
         for k, (lo, hi) in RANGES.items():
             kw[k] = float(np.exp(rng.uniform(np.log(lo), np.log(hi))))
+        for k, opts in CHOICES.items():
+            kw[k] = int(rng.choice(opts))
+        kw["n_ca3_inh"] = kw["n_ca3"] // 400 * 60
         trials.append(kw)
     jobs = [(kw, s, l) for kw in trials for s in TRAIN_SEEDS for l in (True, False)]
     with Pool(12) as pool:
@@ -80,8 +85,9 @@ def main():
     out.sort(key=lambda x: -x["score"])
     for x in out[:6]:
         print(round(x["score"], 2), "hit", round(x["hit"], 2), "gain", round(x["gain"], 2),
-              "active", round(x["active"], 2), {k: round(x["kw"][k], 2) for k in RANGES})
-    with open(os.path.join(ROOT, "results", "brain_calibration_memory.json"), "w") as f:
+              "active", round(x["active"], 2), {k: round(x["kw"][k], 2) for k in list(RANGES) + list(CHOICES)})
+    tag = sys.argv[2] if len(sys.argv) > 2 else ""
+    with open(os.path.join(ROOT, "results", f"brain_calibration_memory{tag}.json"), "w") as f:
         json.dump(out[:10], f, indent=1)
 
 

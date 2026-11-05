@@ -55,6 +55,8 @@ class Layout:
     w0_plastic: float = 0.2      # starting strength of learning synapses
     rate_on: float = 40.0        # Hz, EC cells in the pattern
     rate_off: float = 1.0        # Hz, background
+    theta_hz: float = 8.0        # awake theta rhythm (Buzsaki 2002)
+    theta_depth: float = 0.0     # 0 = off, 1 = input fully modulated by theta
     learn_ms: float = 200.0
     rest_ms: float = 150.0
     test_ms: float = 200.0
@@ -94,7 +96,12 @@ class Hippocampus:
             o[k] = (n, n + size)
             n += size
         self.off = o
-        self.ec = b2.NeuronGroup(L.n_ec, "rate : Hz", threshold="rand() < rate*dt", name="ec")
+        # EC input, modulated by the awake theta rhythm (~8 Hz): EC layer II cells fire locked to
+        # theta, so input arrives in bursts. Mean rate is unchanged; depth 0 = no rhythm.
+        self.ec = b2.NeuronGroup(L.n_ec, "rate : Hz\ntheta_depth : 1 (shared)",
+                                 threshold="rand() < rate * (1 + theta_depth * cos(2 * pi * theta_hz * t)) * dt",
+                                 namespace=dict(theta_hz=L.theta_hz * Hz), name="ec")
+        self.ec.theta_depth = L.theta_depth
         self.cells = neurons(n, r, name="cells")
         self.dg, self.ca3 = self.cells[o["dg"][0]:o["dg"][1]], self.cells[o["ca3"][0]:o["ca3"][1]]
         self.dg_i, self.ca3_i = self.cells[o["dg_i"][0]:o["dg_i"][1]], self.cells[o["ca3_i"][0]:o["ca3_i"][1]]

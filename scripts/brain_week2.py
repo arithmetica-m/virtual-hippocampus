@@ -11,7 +11,7 @@ C2  pattern separation: 5 pairs of experiences that share 80% of their input cel
     similar with DG than with DG removed. "DG removed" = mossy fibres off, with the EC -> CA3
     strength raised until CA3 is about as active as with DG (spec change log 2026-11-05).
 Settings come from the memory calibration (training seeds 21-22); these tests use FRESH seeds
-31-34, run in parallel; results are averaged with their spread.
+41-44 (round 2; round 1 used 31-34), run in parallel; results are averaged with their spread.
 
     python scripts/brain_week2.py
 """
@@ -25,12 +25,12 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 
-SEEDS = [31, 32, 33, 34]
+SEEDS = [41, 42, 43, 44]          # round 2 fresh seeds (31-34 were used for round 1)
 N_MEM, K_ACTIVE = 10, 20
 
 
 def layout_kw():
-    with open(os.path.join(ROOT, "results", "brain_calibration_memory.json")) as f:
+    with open(os.path.join(ROOT, "results", "brain_calibration_memory_r2.json")) as f:
         return json.load(f)[0]["kw"]
 
 
