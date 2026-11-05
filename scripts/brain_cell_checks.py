@@ -39,7 +39,7 @@ def psp(kind, hold_mv=None, r=Receptors(), w=1.0):
     else:
         s = excitatory(src, g, r, i=0, j=0, nmda_ratio=(0.0 if kind == "ampa" else 1.0))
         if kind == "nmda":
-            s.namespace["ampa_scale"] = 0.0
+            s.ampa_scale = 0.0
         s.plastic = 0.0
     s.w = w
     if hold_mv is not None:                                     # steady current to sit near hold_mv
@@ -60,14 +60,14 @@ def psp(kind, hold_mv=None, r=Receptors(), w=1.0):
     return peak, half
 
 
-def pairing(r=Receptors(), post_spikes=True, pre_spikes=True, n=30, gap_ms=10):
+def pairing(r=Receptors(), post_spikes=True, pre_spikes=True, n=30, gap_ms=10, learn="event"):
     """Classic LTP protocol: presynaptic spike, then a postsynaptic spike `gap_ms` later,
     repeated n times at 5 Hz. Returns the change in synaptic strength."""
     b2.start_scope()
     g = neurons(1, Receptors(), name="post")
     t_pre = np.arange(n) * 200.0 + 100
     src = b2.SpikeGeneratorGroup(1, [0] * n if pre_spikes else [], (t_pre if pre_spikes else []) * ms)
-    s = excitatory(src, g, r, i=0, j=0)
+    s = excitatory(src, g, r, i=0, j=0, learn=learn)
     s.w = 0.5
     if post_spikes:                                             # brief strong current pulses make the post cell spike
         times = np.zeros(int((n * 200 + 300) * 10))
@@ -119,18 +119,26 @@ def main():
     check("R4 GABA-A inhibits; stronger GABA-A inhibits more", g_peak < 0 and g2_peak < g_peak,
           f"potential at -55 mV: normal {g_peak:.2f} mV, GABA-A x2 {g2_peak:.2f} mV")
 
-    # 5. learning: needs pre AND post activity, and NMDA
-    paired = pairing()
-    pre_only = pairing(post_spikes=False)
-    post_only = pairing(pre_spikes=False)
-    blocked = pairing(r=Receptors(nmda=0.0))
-    check("P1 pairing potentiates the synapse", paired > 0.05, f"change {paired:+.3f}")
-    check("P2 one side alone does not potentiate", pre_only <= 0.01 and post_only <= 0.01,
-          f"pre only {pre_only:+.3f}, post only {post_only:+.3f}")
-    check("P3 blocking NMDA prevents potentiation", blocked <= 0.01, f"change {blocked:+.3f}")
-    reverse = pairing(gap_ms=-10)
-    check("P4 timing matters: post-before-pre depresses (STDP; Bi & Poo 1998)", reverse < 0 < paired,
-          f"pre->post {paired:+.3f}, post->pre {reverse:+.3f} (not built in: it emerges from the calcium rule)")
+    # 5. learning: needs pre AND post activity, and NMDA. Checked for the exact (clock) rule and
+    #    for the fast (event) rule the circuit uses; the two must agree.
+    res = {}
+    for kind in ("clock", "event"):
+        res[kind] = dict(paired=pairing(learn=kind), pre_only=pairing(post_spikes=False, learn=kind),
+                         post_only=pairing(pre_spikes=False, learn=kind),
+                         blocked=pairing(r=Receptors(nmda=0.0), learn=kind),
+                         reverse=pairing(gap_ms=-10, learn=kind))
+    for kind, tag in (("clock", "exact rule"), ("event", "fast rule")):
+        x = res[kind]
+        check(f"P1 pairing potentiates the synapse ({tag})", x["paired"] > 0.05, f"change {x['paired']:+.3f}")
+        check(f"P2 one side alone does not potentiate ({tag})", x["pre_only"] <= 0.01 and x["post_only"] <= 0.01,
+              f"pre only {x['pre_only']:+.3f}, post only {x['post_only']:+.3f}")
+        check(f"P3 blocking NMDA prevents potentiation ({tag})", x["blocked"] <= 0.01, f"change {x['blocked']:+.3f}")
+        check(f"P4 timing matters: post-before-pre depresses ({tag}; Bi & Poo 1998)",
+              x["reverse"] < 0 < x["paired"],
+              f"pre->post {x['paired']:+.3f}, post->pre {x['reverse']:+.3f} (emerges from the calcium rule)")
+    same = all(np.sign(round(res["clock"][k], 2)) == np.sign(round(res["event"][k], 2)) for k in res["clock"])
+    check("P5 fast rule agrees with exact rule on every protocol", same,
+          "; ".join(f"{k}: {res['clock'][k]:+.2f} vs {res['event'][k]:+.2f}" for k in res["clock"]))
 
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
     with open(os.path.join(ROOT, "results", "brain_cells.md"), "w", encoding="utf-8") as f:

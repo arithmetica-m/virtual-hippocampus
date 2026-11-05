@@ -286,3 +286,48 @@ these right if its mechanism is right.
      consolidation.
   These change the wording of the predictions to match the sources; none was changed to suit
   a result, since no drug has been run.
+- **2026-11-04, week 2, before running C1/C2.** Pass rules made exact (scripts/brain_week2.py):
+  - **C1:** 10 memories, each shown once, then cued with half of their input cells. The right
+    memory must be the best match for ≥ 80% of cues, and recall must beat the same circuit with
+    learning off by ≥ 0.15 (correlation).
+  - **C2:** 5 pairs sharing 80% of input cells. DG must lower their similarity by ≥ 0.10, and
+    CA3 codes must be less similar with DG than with DG removed.
+
+  Activity levels are calibrated first, to the sparse firing recorded in rodent DG and CA3
+  (scripts/brain_calibrate_activity.py). Two engineering changes, both without drugs:
+  1. learning is computed only at spikes (exact between them, checked against the continuous
+     version in brain_cell_checks P5);
+  2. DG gets feedforward inhibition from EC, which exists in the real circuit.
+- **2026-11-05, week 2, first C1/C2 run (seeds 11–14) and what changed.**
+  - **Results:** C1 failed (learning added only +0.01 over the no-learning control: recall came
+    from the feedforward path alone). C2's first part passed (DG cut similarity 0.78 → 0.48). Its
+    second part was **invalid**: with DG removed, CA3 was silent, so there was nothing to compare.
+  - **Causes found:** CA3 cells fired only ~2 spikes per experience, so their links barely
+    changed. Each recurrent synapse was also too weak for a small network.
+  - **Changes**, each from the real circuit:
+    - facilitating mossy fibres (Salin et al. 1996);
+    - experiences lasting 1 s instead of 0.2 s;
+    - recurrent strength scaled for the small network (standard practice; real CA3 cells have
+      thousands of recurrent inputs, here about 40);
+    - optional mossy → interneuron feedforward inhibition (Acsády et al. 1998).
+  - **Engineering:** all cells in one population and five connection tables (11× faster, same
+    equations), plus compiled code.
+  - **Tuning protocol from here:** C1/C2 are calibration tests, so an automated search tunes the
+    synaptic strengths on **training seeds 21–22**. The final C1/C2 result is reported on **fresh
+    seeds 31–34**, never used in tuning. Seeds 11–14 are now "seen" and are not used for the
+    final report.
+  - **C2 control redesigned:** "DG removed" now means mossy fibres off **with EC → CA3 strength
+    raised until CA3 is as active as with DG**, so the comparison is about *how* CA3 is driven,
+    not *whether* it fires. The rule is otherwise unchanged.
+- **2026-11-05, week 2 final result on fresh seeds 31–34** (results/brain_week2.md):
+  - **C1 FAIL (partial):** the right memory was the best match for 90% of cues (needs ≥ 80% ✓),
+    but learning raised recall by only +0.12 over the control (needs ≥ +0.15 ✗). So learning
+    makes recall more *complete* (0.40 → 0.52), while *which* memory is found is already decided
+    by the half cue through the feedforward path.
+  - **C2 PASS, with a caveat:** DG lowered similarity by +0.11, and CA3 codes were much less
+    similar with DG (0.71) than without (0.95). But the matched-activity control did not reach
+    the planned match: with DG removed, CA3 was still less active (4% vs 15% of cells > 10 Hz)
+    even at ×16 EC strength. The comparison is fairer than before but not equal.
+  - DG separation is weaker than in the first run (0.67 vs 0.48), a side effect of the memory
+    calibration.
+  - Nothing was tuned on seeds 31–34.

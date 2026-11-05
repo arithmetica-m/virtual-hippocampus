@@ -1,0 +1,228 @@
+"""
+The hippocampus circuit (spec section 5; week 2 = EC, DG and CA3).
+
+    EC (input) ──► DG (sparse, strong inhibition) ──► CA3 (mossy fibres: few, strong)
+       └──────────── direct path (learns) ───────────►  CA3 ⟲ (recurrent links, learn)
+
+- A memory is a group of EC cells firing together.
+- DG turns it into a sparse code (pattern separation), and its strong mossy-fibre synapses
+  force a CA3 pattern while learning (Treves & Rolls 1992).
+- CA3 cells that fire together strengthen their recurrent links, and the direct EC→CA3 links
+  onto them, by the NMDA-calcium rule (cells.py). Nothing else learns.
+- Acetylcholine sets the mode (Hasselmo 1999, 2006): high while learning, which turns down CA3
+  recurrent release so old memories don't interfere; lower while recalling, so the recurrent
+  links can complete a pattern from a partial cue. Blocking muscarinic receptors removes that
+  suppression automatically, because release depends on the same muscarinic drive.
+
+Drugs only change `Receptors`; `apply()` pushes them into every synapse and neuron.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+
+import numpy as np
+
+from .cells import (Receptors, b2, excitatory, inhibitory, ms, muscarinic_drive, nS, neurons,
+                    set_acetylcholine)
+
+Hz = b2.Hz
+
+ACH_RELEASE_CUT = 0.8      # full muscarinic drive cuts CA3 recurrent release by 80% (Hasselmo 1999: 50–90%)
+
+
+@dataclass
+class Layout:
+    n_ec: int = 200
+    n_dg: int = 600
+    n_ca3: int = 400
+    n_dg_inh: int = 60
+    n_ca3_inh: int = 60
+    p_ec_dg: float = 0.2
+    p_dg_ca3: float = 0.05
+    p_ec_ca3: float = 0.2
+    p_rec: float = 0.1
+    p_to_inh: float = 0.3
+    p_from_inh: float = 0.5
+    # synaptic strengths (nS per unit weight); calibrated without drugs (spec 7.1)
+    g_ec_dg: float = 2.0
+    g_dg_ca3: float = 12.0
+    g_ec_ca3: float = 1.0
+    g_rec: float = 1.0
+    g_to_inh: float = 2.0
+    g_ec_inh: float = 4.0
+    g_inh_dg: float = 4.0
+    g_inh_ca3: float = 4.0
+    w0_plastic: float = 0.2      # starting strength of learning synapses
+    rate_on: float = 40.0        # Hz, EC cells in the pattern
+    rate_off: float = 1.0        # Hz, background
+    learn_ms: float = 200.0
+    rest_ms: float = 150.0
+    test_ms: float = 200.0
+    ach_learn: float = 1.0
+    ach_recall: float = 0.3
+    use_dg: bool = True
+    p_mossy_i: float = 0.0
+    g_mossy_i: float = 4.0
+    f_mossy: float = 1.0         # mossy-fibre facilitation per spike (Salin et al. 1996)
+
+
+def _pairs(n_pre: int, n_post: int, p: float, rng: np.random.Generator, no_self: bool = False):
+    """Random connections with probability p, as index arrays."""
+    m = rng.random((n_pre, n_post)) < p
+    if no_self:
+        np.fill_diagonal(m, False)
+    i, j = np.nonzero(m)
+    return i, j
+
+
+class Hippocampus:
+    """All cells live in ONE neuron population and all connections in five tables (fixed input,
+    learning input, fixed internal, learning recurrent, inhibitory). The simulator's cost is mostly
+    per object per time step, so this is several times faster than one object per pathway, and
+    it changes nothing in the equations."""
+
+    def __init__(self, layout: Layout = Layout(), receptors: Receptors = Receptors(), seed: int = 0):
+        self.L, self.r = layout, replace(receptors)
+        b2.start_scope()
+        b2.seed(seed)
+        np.random.seed(seed)
+        rng = np.random.default_rng(seed)
+        L, r = self.L, self.r
+        o = {}
+        n = 0
+        for k, size in (("dg", L.n_dg), ("ca3", L.n_ca3), ("dg_i", L.n_dg_inh), ("ca3_i", L.n_ca3_inh)):
+            o[k] = (n, n + size)
+            n += size
+        self.off = o
+        self.ec = b2.NeuronGroup(L.n_ec, "rate : Hz", threshold="rand() < rate*dt", name="ec")
+        self.cells = neurons(n, r, name="cells")
+        self.dg, self.ca3 = self.cells[o["dg"][0]:o["dg"][1]], self.cells[o["ca3"][0]:o["ca3"][1]]
+        self.dg_i, self.ca3_i = self.cells[o["dg_i"][0]:o["dg_i"][1]], self.cells[o["ca3_i"][0]:o["ca3_i"][1]]
+        self.cells.a_eff[o["dg_i"][0]:] = 0 * nS                       # fast-spiking interneurons don't adapt
+        self.cells.b_eff[o["dg_i"][0]:] = 0 * b2.nA
+
+        def build(paths, n_pre):
+            """paths: (pre offset, n_pre_part, post area, p, g, extra) -> concatenated arrays."""
+            I, J, G, F, tag = [], [], [], [], []
+            for name, pre0, npre, post, p, g, f in paths:
+                i, j = _pairs(npre, o[post][1] - o[post][0], p, rng, no_self=(name == "rec"))
+                I.append(i + pre0); J.append(j + o[post][0]); G.append(np.full(len(i), g))
+                F.append(np.full(len(i), f)); tag += [name] * len(i)
+            return np.concatenate(I), np.concatenate(J), np.concatenate(G), np.concatenate(F), np.array(tag)
+
+        S, self.tags = {}, {}
+        # 1. EC -> DG and DG interneurons (fixed; feedforward inhibition)
+        i, j, g, f, t = build([("ec_dg", 0, L.n_ec, "dg", L.p_ec_dg, L.g_ec_dg, 0),
+                               ("ec_dgi", 0, L.n_ec, "dg_i", L.p_to_inh, L.g_ec_inh, 0)], L.n_ec)
+        S["ec_fixed"] = excitatory(self.ec, self.cells, r, learn=False, name="ec_fixed", i=i, j=j)
+        S["ec_fixed"].g_unit, S["ec_fixed"].f_inc = g * nS, f
+        # 2. EC -> CA3 direct path (learns)
+        i, j, g, f, t = build([("ec_ca3", 0, L.n_ec, "ca3", L.p_ec_ca3, L.g_ec_ca3, 0)], L.n_ec)
+        S["ec_ca3"] = excitatory(self.ec, self.cells, r, learn="event", name="ec_ca3", i=i, j=j)
+        S["ec_ca3"].g_unit = g * nS
+        # 3. internal fixed excitation: DG -> its interneurons, DG -> CA3 (mossy, facilitating), CA3 -> its interneurons
+        dg0, ca30 = o["dg"][0], o["ca3"][0]
+        i, j, g, f, t = build([("dg_dgi", dg0, L.n_dg, "dg_i", L.p_to_inh, L.g_to_inh, 0),
+                               ("mossy", dg0, L.n_dg, "ca3", L.p_dg_ca3, L.g_dg_ca3, L.f_mossy),
+                               # mossy fibres contact ~10x more interneurons than pyramidal cells:
+                               # strong feedforward inhibition that keeps CA3 codes sparse (Acsady et al. 1998)
+                               ("mossy_i", dg0, L.n_dg, "ca3_i", L.p_mossy_i, L.g_mossy_i, L.f_mossy),
+                               ("ca3_ca3i", ca30, L.n_ca3, "ca3_i", L.p_to_inh, L.g_to_inh, 0)], None)
+        S["fixed"] = excitatory(self.cells, self.cells, r, learn=False, name="fixed", i=i, j=j)
+        S["fixed"].g_unit, S["fixed"].f_inc = g * nS, f
+        self.tags["fixed"] = t
+        # 4. CA3 recurrent (learns)
+        i, j, g, f, t = build([("rec", ca30, L.n_ca3, "ca3", L.p_rec, L.g_rec, 0)], None)
+        S["rec"] = excitatory(self.cells, self.cells, r, learn="event", name="rec", i=i, j=j)
+        S["rec"].g_unit = g * nS
+        # 5. inhibition
+        i, j, g, f, t = build([("dgi_dg", o["dg_i"][0], L.n_dg_inh, "dg", L.p_from_inh, L.g_inh_dg, 0),
+                               ("ca3i_ca3", o["ca3_i"][0], L.n_ca3_inh, "ca3", L.p_from_inh, L.g_inh_ca3, 0)], None)
+        S["inh"] = inhibitory(self.cells, self.cells, r, name="inh", i=i, j=j)
+        S["inh"].g_unit = g * nS
+        for k, s_ in S.items():
+            s_.w = L.w0_plastic if k in ("ec_ca3", "rec") else 1.0
+        if not L.use_dg:
+            w = np.asarray(S["fixed"].w)
+            w[self.tags["fixed"] == "mossy"] = 0.0
+            S["fixed"].w = w
+        self.S = S
+        self.spk = b2.SpikeMonitor(self.cells, name="spk")
+        self.net = b2.Network(list(S.values()), self.spk, self.ec, self.cells)
+        self.ach = L.ach_learn
+        self.can_learn = True        # False gives the no-learning control
+        self.apply()
+
+    # --- drugs and modes ---------------------------------------------------------------
+    def apply(self, receptors: Receptors | None = None):
+        """Push receptor strengths (a drug, or the mode's acetylcholine) into the circuit."""
+        if receptors is not None:
+            self.r = replace(receptors, ach=self.ach)
+        r = replace(self.r, ach=self.ach)
+        for k, s in self.S.items():
+            if k == "inh":
+                s.gaba_scale = r.gaba_a
+            else:
+                s.ampa_scale, s.nmda_scale = r.ampa, r.nmda
+        self.S["rec"].release = 1.0 - ACH_RELEASE_CUT * muscarinic_drive(r)
+        for g in (self.dg, self.ca3):
+            set_acetylcholine(g, r)
+
+    def mode(self, ach: float, plastic: bool):
+        self.ach = ach
+        for k in ("ec_ca3", "rec"):
+            self.S[k].plastic = 1.0 if (plastic and self.can_learn) else 0.0
+        self.apply()
+
+    # --- running ------------------------------------------------------------------------
+    def _present(self, ec_active: np.ndarray, dur_ms: float):
+        rates = np.full(self.L.n_ec, self.L.rate_off)
+        rates[ec_active] = self.L.rate_on
+        self.ec.rate = rates * Hz
+        t0 = float(self.net.t / ms)
+        self.net.run(dur_ms * ms)
+        return t0, t0 + dur_ms
+
+    def _counts(self, area: str, t0: float, t1: float) -> np.ndarray:
+        a0, a1 = self.off[area]
+        t = np.asarray(self.spk.t / ms)
+        i = np.asarray(self.spk.i)
+        keep = (t >= t0) & (t < t1) & (i >= a0) & (i < a1)
+        return np.bincount(i[keep] - a0, minlength=a1 - a0).astype(float)
+
+    def rest(self, dur_ms: float | None = None):
+        self._present(np.array([], int), dur_ms or self.L.rest_ms)
+
+    def learn(self, pattern: np.ndarray) -> dict:
+        """Show one experience once, in learning mode. Returns the DG and CA3 codes it produced."""
+        self.mode(self.L.ach_learn, plastic=True)
+        t0, t1 = self._present(pattern, self.L.learn_ms)
+        codes = {"dg": self._counts("dg", t0, t1), "ca3": self._counts("ca3", t0, t1)}
+        self.mode(self.L.ach_learn, plastic=False)
+        self.rest()
+        return codes
+
+    def recall(self, cue: np.ndarray, plastic: bool = False) -> np.ndarray:
+        """Give a (partial) cue in recall mode; returns CA3 spike counts."""
+        self.mode(self.L.ach_recall, plastic=plastic)
+        t0, t1 = self._present(cue, self.L.test_ms)
+        out = self._counts("ca3", t0, t1)
+        self.rest()
+        return out
+
+
+def make_patterns(n: int, n_ec: int, k: int, rng: np.random.Generator) -> list[np.ndarray]:
+    return [np.sort(rng.choice(n_ec, k, replace=False)) for _ in range(n)]
+
+
+def similar_to(p: np.ndarray, n_ec: int, overlap: float, rng: np.random.Generator) -> np.ndarray:
+    """A pattern sharing `overlap` of its cells with p (the rest swapped for others)."""
+    keep = rng.choice(p, int(round(overlap * len(p))), replace=False)
+    others = rng.choice(np.setdiff1d(np.arange(n_ec), p), len(p) - len(keep), replace=False)
+    return np.sort(np.concatenate([keep, others]))
+
+
+def corr(a: np.ndarray, b: np.ndarray) -> float:
+    if a.std() == 0 or b.std() == 0:
+        return 0.0
+    return float(np.corrcoef(a, b)[0, 1])

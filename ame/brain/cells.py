@@ -26,9 +26,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import brian2 as b2
+import numpy as np
 from brian2 import mV, ms, nS, pF, nA, second
 
-b2.prefs.codegen.target = "numpy"        # runs everywhere; no compiler needed
+b2.prefs.codegen.target = "auto"         # compiled (Cython) when a C compiler works, else plain numpy
 b2.BrianLogger.log_level_error()
 
 
@@ -77,51 +78,129 @@ def neurons(n: int, r: Receptors, name: str = "neurongroup*") -> b2.NeuronGroup:
     g = b2.NeuronGroup(n, NEURON_EQS, threshold="v > -40*mV", reset="v = EL; w_ad += b_eff; u_bap += 1",
                        refractory=2 * ms, method="euler", namespace=dict(PARAMS), name=name)
     g.v = PARAMS["EL"]
-    cut = 1.0 - ACH_ADAPT_CUT * muscarinic_drive(r)
-    g.a_eff = A_ADAPT * cut
-    g.b_eff = B_ADAPT * cut
+    set_acetylcholine(g, r)
     return g
 
 
-# --- excitatory synapse with AMPA + NMDA and the calcium learning rule ---------------------
+# --- synapses ---------------------------------------------------------------------------
+# Receptor strengths and presynaptic release are *shared variables*, so a drug (or acetylcholine
+# changing between awake and sleep) can turn them up or down during a run without rebuilding.
 SYN_EQS = """
 w : 1
+g_unit : siemens
 dca/dt = -ca / tau_ca + k_nmda * s_nmda * B_dend_post * nmda_scale / ms : 1 (clock-driven)
 ds_nmda/dt = -s_nmda / tau_nmda_s : 1 (clock-driven)
 dw_plastic/dt = eta * (gamma_p * int(ca > theta_p) - gamma_d * int(ca > theta_d)) * plastic / second : 1 (clock-driven)
 plastic : 1 (shared)
+ampa_scale : 1 (shared)
+nmda_scale : 1 (shared)
+release : 1 (shared)
+"""
+FIXED_EQS = """
+w : 1
+g_unit : siemens
+w_plastic : 1
+f_inc : 1
+fac : 1
+t_lastf : second
+ampa_scale : 1 (shared)
+nmda_scale : 1 (shared)
+release : 1 (shared)
 """
 SYN_PRE = """
 g_ampa_post += clip(w + w_plastic, 0, w_max) * g_unit * ampa_scale * release
 g_nmda_post += clip(w + w_plastic, 0, w_max) * g_unit * nmda_ratio * nmda_scale * release
-s_nmda += 1
 """
+# Fixed synapses may facilitate (short-term): each spike raises the next spike's release, and the
+# extra release fades over tau_fac. Mossy fibres (DG -> CA3) facilitate several-fold even at low
+# rates (Salin, Scanziani, Malenka & Nicoll 1996), which is why a few DG spikes can make a CA3
+# cell burst. f_inc = 0 means no facilitation.
+FIXED_PRE = """
+fac = 1 + (fac - 1) * exp(-(t - t_lastf) / tau_fac)
+t_lastf = t
+g_ampa_post += clip(w, 0, w_max) * g_unit * ampa_scale * release * fac
+g_nmda_post += clip(w, 0, w_max) * g_unit * nmda_ratio * nmda_scale * release * fac
+fac = clip(fac + f_inc, 1, f_max)
+"""
+FACIL = dict(tau_fac=1 * second, f_max=6.0)
 SYN_POST = "ca += c_post"
 LEARN = dict(tau_ca=20 * ms, tau_nmda_s=100 * ms, k_nmda=0.3, c_post=0.25,
              theta_d=0.35, theta_p=0.70, gamma_p=1.0, gamma_d=0.4, eta=2.0, w_max=3.0)
 
+# --- the same calcium rule, computed only at spikes (fast version) -------------------------
+# Between spikes calcium just decays exponentially, so the time it spends above each threshold
+# can be computed exactly: tau * ln(ca / theta), capped at the gap. Calcium jumps at spikes:
+#   presynaptic spike: NMDA opens, calcium enters in proportion to the dendrite's Mg unblock now;
+#   postsynaptic spike: the back-propagating spike unblocks NMDA channels still open from
+#   earlier presynaptic spikes (s_nmda), plus voltage-gated calcium (c_post).
+# This replaces a continuous integral with its value at events. The clock version above is kept
+# as the reference; scripts/brain_cell_checks.py checks the two agree on the learning protocols.
+EVENT_EQS = """
+w : 1
+g_unit : siemens
+ca : 1
+s_nmda : 1
+w_plastic : 1
+t_last : second
+plastic : 1 (shared)
+ampa_scale : 1 (shared)
+nmda_scale : 1 (shared)
+release : 1 (shared)
+"""
+EVENT_CATCH_UP = """
+gap = t - t_last
+w_plastic += eta * (gamma_p * clip(tau_ca * log(clip(ca / theta_p, 1e-12, 1e12)), 0*ms, gap) - gamma_d * clip(tau_ca * log(clip(ca / theta_d, 1e-12, 1e12)), 0*ms, gap)) * plastic / second
+ca = ca * exp(-gap / tau_ca)
+s_nmda = s_nmda * exp(-gap / tau_nmda_s)
+t_last = t
+"""
+EVENT_PRE = EVENT_CATCH_UP + "ca += k_pre * B_dend_post * nmda_scale\ns_nmda += 1\n" + SYN_PRE
+EVENT_POST = EVENT_CATCH_UP + "ca += c_post + k_post * s_nmda * B_spike * nmda_scale\n"
+EVENT = dict(k_pre=1.5, k_post=2.5, B_spike=1 / (1 + np.exp(0.062 * 10) * (MG_MM / 3.57)))  # Mg unblock at ~-10 mV
 
-def excitatory(pre, post, r: Receptors, g_unit=1 * nS, nmda_ratio=0.3, release=1.0, name="synapses*", **conn):
-    """AMPA+NMDA synapses with NMDA-calcium plasticity. `release` < 1 models presynaptic
+
+def excitatory(pre, post, r: Receptors, g_unit=1 * nS, nmda_ratio=0.3, release=1.0, learn="event",
+               name="synapses*", f_inc=0.0, **conn):
+    """AMPA+NMDA synapses. learn="event" (fast) or "clock" (reference) change them by the
+    NMDA-calcium rule; learn=False keeps them fixed. `release` < 1 models presynaptic
     suppression (acetylcholine turns down recurrent release in CA3; Hasselmo 1999)."""
-    ns = dict(LEARN, g_unit=g_unit, nmda_ratio=nmda_ratio, ampa_scale=r.ampa, nmda_scale=r.nmda,
-              release=release, MG=MG_MM, bap_amp=PARAMS["bap_amp"])
-    s = b2.Synapses(pre, post, SYN_EQS, on_pre=SYN_PRE, on_post=SYN_POST,
-                    method="euler", namespace=ns, name=name)
+    ns = dict(LEARN, **EVENT, **FACIL, nmda_ratio=nmda_ratio, MG=MG_MM, bap_amp=PARAMS["bap_amp"])
+    if learn is True or learn == "clock":
+        s = b2.Synapses(pre, post, SYN_EQS, on_pre=SYN_PRE + "s_nmda += 1\n", on_post=SYN_POST,
+                        method="euler", namespace=ns, name=name)
+    elif learn == "event":
+        s = b2.Synapses(pre, post, EVENT_EQS, on_pre=EVENT_PRE, on_post=EVENT_POST,
+                        namespace=ns, name=name)
+    else:
+        s = b2.Synapses(pre, post, FIXED_EQS, on_pre=FIXED_PRE, namespace=ns, name=name)
     if conn:
         s.connect(**conn)
-    s.plastic = 1.0
+    if learn:
+        s.plastic = 1.0
+    else:
+        s.fac, s.f_inc = 1.0, f_inc
+    s.g_unit = g_unit
+    s.ampa_scale, s.nmda_scale, s.release = r.ampa, r.nmda, release
     return s
 
 
 def inhibitory(pre, post, r: Receptors, g_unit=1 * nS, name="synapses*", **conn):
     """GABA-A synapses (fixed strength)."""
-    s = b2.Synapses(pre, post, "w : 1", on_pre="g_gaba_post += w * g_unit * gaba_scale",
-                    namespace=dict(g_unit=g_unit, gaba_scale=r.gaba_a), name=name)
+    s = b2.Synapses(pre, post, "w : 1\ng_unit : siemens\ngaba_scale : 1 (shared)",
+                    on_pre="g_gaba_post += w * g_unit * gaba_scale", name=name)
     if conn:
         s.connect(**conn)
+    s.g_unit = g_unit
+    s.gaba_scale = r.gaba_a
     return s
 
 
-__all__ = ["Receptors", "neurons", "excitatory", "inhibitory", "muscarinic_drive",
+def set_acetylcholine(group, r: Receptors):
+    """Muscarinic effect on a neuron group: less adaptation when acetylcholine acts."""
+    cut = 1.0 - ACH_ADAPT_CUT * muscarinic_drive(r)
+    group.a_eff = A_ADAPT * cut
+    group.b_eff = B_ADAPT * cut
+
+
+__all__ = ["Receptors", "neurons", "excitatory", "inhibitory", "muscarinic_drive", "set_acetylcholine",
            "PARAMS", "b2", "mV", "ms", "nS", "pF", "nA", "second"]

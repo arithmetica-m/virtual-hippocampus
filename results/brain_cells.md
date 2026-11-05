@@ -11,7 +11,12 @@ Each block on its own, compared with textbook physiology (not with any drug's me
 | R2 AMPA potential is fast | pass | peak 0.33 mV, half-width 11.5 ms |
 | R3 NMDA potential is slow | pass | NMDA half-width 96.8 ms vs AMPA 11.5 ms |
 | R4 GABA-A inhibits; stronger GABA-A inhibits more | pass | potential at -55 mV: normal -0.47 mV, GABA-A x2 -0.93 mV |
-| P1 pairing potentiates the synapse | pass | change +0.518 |
-| P2 one side alone does not potentiate | pass | pre only +0.000, post only +0.000 |
-| P3 blocking NMDA prevents potentiation | pass | change +0.000 |
-| P4 timing matters: post-before-pre depresses (STDP; Bi & Poo 1998) | pass | pre->post +0.518, post->pre -1.163 (not built in: it emerges from the calcium rule) |
+| P1 pairing potentiates the synapse (exact rule) | pass | change +0.518 |
+| P2 one side alone does not potentiate (exact rule) | pass | pre only +0.000, post only +0.000 |
+| P3 blocking NMDA prevents potentiation (exact rule) | pass | change +0.000 |
+| P4 timing matters: post-before-pre depresses (exact rule; Bi & Poo 1998) | pass | pre->post +0.518, post->pre -1.163 (emerges from the calcium rule) |
+| P1 pairing potentiates the synapse (fast rule) | pass | change +0.398 |
+| P2 one side alone does not potentiate (fast rule) | pass | pre only +0.000, post only +0.000 |
+| P3 blocking NMDA prevents potentiation (fast rule) | pass | change +0.000 |
+| P4 timing matters: post-before-pre depresses (fast rule; Bi & Poo 1998) | pass | pre->post +0.398, post->pre -0.459 (emerges from the calcium rule) |
+| P5 fast rule agrees with exact rule on every protocol | pass | paired: +0.52 vs +0.40; pre_only: +0.00 vs +0.00; post_only: +0.00 vs +0.00; blocked: +0.00 vs +0.00; reverse: -1.16 vs -0.46 |
