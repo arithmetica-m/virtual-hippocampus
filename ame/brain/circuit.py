@@ -63,6 +63,12 @@ class Layout:
     ach_learn: float = 1.0
     ach_recall: float = 0.3
     use_dg: bool = True
+    # deep sleep (week 3): acetylcholine falls, so CA3 recurrent transmission is released from
+    # suppression; dentate input is nearly absent and spontaneous activity seeds ripples
+    ach_sleep: float = 0.05
+    spont_hz: float = 20.0       # background excitation reaching each CA3 cell during sleep
+    g_spont: float = 1.0
+    sleep_ec_hz: float = 0.1     # EC is near-silent during slow-wave sleep
     p_mossy_i: float = 0.0
     g_mossy_i: float = 4.0
     f_mossy: float = 1.0         # mossy-fibre facilitation per spike (Salin et al. 1996)
@@ -154,8 +160,15 @@ class Hippocampus:
             w[self.tags["fixed"] == "mossy"] = 0.0
             S["fixed"].w = w
         self.S = S
+        # Spontaneous background excitation onto CA3 only. Awake it is off; during deep sleep it
+        # is the seed for sharp-wave ripples, which are generated inside CA3 by its own recurrent
+        # collaterals, while dentate granule cells stay almost silent (Buzsaki 2015).
+        self.spont = b2.PoissonGroup(L.n_ca3, 0 * Hz, name="spont")
+        S["spont"] = excitatory(self.spont, self.cells, r, learn=False, name="spont_syn",
+                                i=np.arange(L.n_ca3), j=np.arange(L.n_ca3) + o["ca3"][0])
+        S["spont"].g_unit, S["spont"].w, S["spont"].f_inc = L.g_spont * nS, 1.0, 0.0
         self.spk = b2.SpikeMonitor(self.cells, name="spk")
-        self.net = b2.Network(list(S.values()), self.spk, self.ec, self.cells)
+        self.net = b2.Network(list(S.values()), self.spk, self.ec, self.cells, self.spont)
         self.ach = L.ach_learn
         self.can_learn = True        # False gives the no-learning control
         self.apply()
@@ -215,6 +228,42 @@ class Hippocampus:
         t0, t1 = self._present(cue, self.L.test_ms)
         out = self._counts("ca3", t0, t1)
         self.rest()
+        return out
+
+    # --- sleep ---------------------------------------------------------------------------
+    def sleep(self, dur_ms: float, plastic: bool = False, spont_hz: float | None = None):
+        """Deep sleep: acetylcholine falls, the dentate falls quiet, and spontaneous activity
+        seeds population bursts inside CA3. Returns the spike times and cells of the burst."""
+        self.mode(self.L.ach_sleep, plastic=plastic)
+        self.spont.rates = (self.L.spont_hz if spont_hz is None else spont_hz) * Hz
+        rates = np.full(self.L.n_ec, self.L.sleep_ec_hz)
+        self.ec.rate = rates * Hz
+        t0 = float(self.net.t / ms)
+        self.net.run(dur_ms * ms)
+        self.spont.rates = 0 * Hz
+        a0, a1 = self.off["ca3"]
+        t = np.asarray(self.spk.t / ms)
+        i = np.asarray(self.spk.i)
+        keep = (t >= t0) & (i >= a0) & (i < a1)
+        return t[keep] - t0, i[keep] - a0
+
+    def ripples(self, t: np.ndarray, i: np.ndarray, dur_ms: float, win: float = 20.0,
+                k_sd: float = 3.0, min_cells: int = 10):
+        """Find sharp-wave ripple events: short windows where many more CA3 cells than usual
+        fire together. The threshold is the mean plus k_sd standard deviations of the whole
+        night's activity, as ripples are detected in recordings. Returns one spike-count
+        pattern per event."""
+        edges = np.arange(0, dur_ms + win, win)
+        counts = np.array([((t >= a) & (t < a + win)).sum() for a in edges[:-1]], float)
+        thr = max(counts.mean() + k_sd * counts.std(), float(min_cells))
+        out = []
+        for k, a in enumerate(edges[:-1]):
+            if counts[k] < thr:
+                continue
+            m = (t >= a) & (t < a + win)
+            v = np.bincount(i[m], minlength=self.L.n_ca3).astype(float)
+            if (v > 0).sum() >= min_cells:
+                out.append((float(a), v))
         return out
 
 
