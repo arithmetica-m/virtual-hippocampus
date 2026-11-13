@@ -50,9 +50,15 @@ class Layout:
     g_rec: float = 1.0
     g_to_inh: float = 2.0
     g_ec_inh: float = 4.0
+    g_to_inh_ca3: float = -1.0   # CA3 -> its interneurons; -1 means same as g_to_inh
     g_inh_dg: float = 4.0
     g_inh_ca3: float = 4.0
-    w0_plastic: float = 0.2      # starting strength of learning synapses
+    w0_plastic: float = 0.2      # starting strength of learning synapses (EC -> CA3)
+    w0_rec: float = 0.2          # starting strength of CA3 recurrent synapses
+    eta_rec: float = 2.0         # learning speed of CA3 recurrent synapses (one-shot learning needs it high)
+    eta_ec: float = 2.0          # learning speed of EC -> CA3 synapses
+    b_ahp: float = 0.0           # slow fatigue current per spike (nA), acts when acetylcholine is low
+    k_post: float = -1.0         # calcium per postsynaptic spike through open NMDA; -1 = default in cells.py
     rate_on: float = 40.0        # Hz, EC cells in the pattern
     rate_off: float = 1.0        # Hz, background
     theta_hz: float = 8.0        # awake theta rhythm (Buzsaki 2002)
@@ -63,24 +69,45 @@ class Layout:
     ach_learn: float = 1.0
     ach_recall: float = 0.3
     use_dg: bool = True
+    fixed_in: bool = False       # equal number of inputs per cell (homeostasis); removes hub cells
     # deep sleep (week 3): acetylcholine falls, so CA3 recurrent transmission is released from
     # suppression; dentate input is nearly absent and spontaneous activity seeds ripples
     ach_sleep: float = 0.05
     spont_hz: float = 20.0       # background excitation reaching each CA3 cell during sleep
     g_spont: float = 1.0
+    # signal travel times (ms). CA3 recurrent collaterals are long and slow; the local loop
+    # through interneurons is short and fast, so inhibition can catch a spreading burst.
+    d_rec: float = 0.0           # CA3 -> CA3
+    d_to_inh: float = 0.0        # principal cell -> its interneurons
+    d_inh: float = 0.0           # interneuron -> principal cells
+    d_mossy: float = 0.0         # DG -> CA3
     sleep_ec_hz: float = 0.1     # EC is near-silent during slow-wave sleep
     p_mossy_i: float = 0.0
     g_mossy_i: float = 4.0
     f_mossy: float = 1.0         # mossy-fibre facilitation per spike (Salin et al. 1996)
 
 
-def _pairs(n_pre: int, n_post: int, p: float, rng: np.random.Generator, no_self: bool = False):
-    """Random connections with probability p, as index arrays."""
-    m = rng.random((n_pre, n_post)) < p
-    if no_self:
-        np.fill_diagonal(m, False)
-    i, j = np.nonzero(m)
-    return i, j
+def _pairs(n_pre: int, n_post: int, p: float, rng: np.random.Generator, no_self: bool = False,
+           fixed_in: bool = False):
+    """Random connections with probability p, as index arrays. With fixed_in, every receiving
+    cell gets exactly the same number of inputs (round(p * n_pre)), chosen at random: neurons
+    regulate their total input (homeostatic scaling; Turrigiano 2008), and without this a few
+    over-connected "hub" cells fire in every memory and make unrelated memories look alike."""
+    if not fixed_in:
+        m = rng.random((n_pre, n_post)) < p
+        if no_self:
+            np.fill_diagonal(m, False)
+        i, j = np.nonzero(m)
+        return i, j
+    k = int(round(p * n_pre))
+    if k <= 0:
+        return np.array([], int), np.array([], int)
+    I, J = [], []
+    for post in range(n_post):
+        pool = np.delete(np.arange(n_pre), post) if (no_self and post < n_pre) else n_pre
+        I.append(rng.choice(pool, k, replace=False))
+        J.append(np.full(k, post))
+    return np.concatenate(I), np.concatenate(J)
 
 
 class Hippocampus:
@@ -113,12 +140,14 @@ class Hippocampus:
         self.dg_i, self.ca3_i = self.cells[o["dg_i"][0]:o["dg_i"][1]], self.cells[o["ca3_i"][0]:o["ca3_i"][1]]
         self.cells.a_eff[o["dg_i"][0]:] = 0 * nS                       # fast-spiking interneurons don't adapt
         self.cells.b_eff[o["dg_i"][0]:] = 0 * b2.nA
+        self.cells.b_ahp0[:o["dg_i"][0]] = L.b_ahp * b2.nA            # principal cells only
 
         def build(paths, n_pre):
             """paths: (pre offset, n_pre_part, post area, p, g, extra) -> concatenated arrays."""
             I, J, G, F, tag = [], [], [], [], []
             for name, pre0, npre, post, p, g, f in paths:
-                i, j = _pairs(npre, o[post][1] - o[post][0], p, rng, no_self=(name == "rec"))
+                i, j = _pairs(npre, o[post][1] - o[post][0], p, rng, no_self=(name == "rec"),
+                              fixed_in=L.fixed_in)
                 I.append(i + pre0); J.append(j + o[post][0]); G.append(np.full(len(i), g))
                 F.append(np.full(len(i), f)); tag += [name] * len(i)
             return np.concatenate(I), np.concatenate(J), np.concatenate(G), np.concatenate(F), np.array(tag)
@@ -133,6 +162,7 @@ class Hippocampus:
         i, j, g, f, t = build([("ec_ca3", 0, L.n_ec, "ca3", L.p_ec_ca3, L.g_ec_ca3, 0)], L.n_ec)
         S["ec_ca3"] = excitatory(self.ec, self.cells, r, learn="event", name="ec_ca3", i=i, j=j)
         S["ec_ca3"].g_unit = g * nS
+        S["ec_ca3"].namespace["eta"] = L.eta_ec
         # 3. internal fixed excitation: DG -> its interneurons, DG -> CA3 (mossy, facilitating), CA3 -> its interneurons
         dg0, ca30 = o["dg"][0], o["ca3"][0]
         i, j, g, f, t = build([("dg_dgi", dg0, L.n_dg, "dg_i", L.p_to_inh, L.g_to_inh, 0),
@@ -140,21 +170,29 @@ class Hippocampus:
                                # mossy fibres contact ~10x more interneurons than pyramidal cells:
                                # strong feedforward inhibition that keeps CA3 codes sparse (Acsady et al. 1998)
                                ("mossy_i", dg0, L.n_dg, "ca3_i", L.p_mossy_i, L.g_mossy_i, L.f_mossy),
-                               ("ca3_ca3i", ca30, L.n_ca3, "ca3_i", L.p_to_inh, L.g_to_inh, 0)], None)
+                               ("ca3_ca3i", ca30, L.n_ca3, "ca3_i", L.p_to_inh,
+                                L.g_to_inh if L.g_to_inh_ca3 < 0 else L.g_to_inh_ca3, 0)], None)
         S["fixed"] = excitatory(self.cells, self.cells, r, learn=False, name="fixed", i=i, j=j)
         S["fixed"].g_unit, S["fixed"].f_inc = g * nS, f
         self.tags["fixed"] = t
+        S["fixed"].delay = np.where(t == "mossy", L.d_mossy, L.d_to_inh) * ms
         # 4. CA3 recurrent (learns)
         i, j, g, f, t = build([("rec", ca30, L.n_ca3, "ca3", L.p_rec, L.g_rec, 0)], None)
         S["rec"] = excitatory(self.cells, self.cells, r, learn="event", name="rec", i=i, j=j)
         S["rec"].g_unit = g * nS
+        S["rec"].namespace["eta"] = L.eta_rec
+        if L.k_post >= 0:
+            S["rec"].namespace["k_post"] = L.k_post
+            S["ec_ca3"].namespace["k_post"] = L.k_post
+        S["rec"].pre.delay = L.d_rec * ms
         # 5. inhibition
         i, j, g, f, t = build([("dgi_dg", o["dg_i"][0], L.n_dg_inh, "dg", L.p_from_inh, L.g_inh_dg, 0),
                                ("ca3i_ca3", o["ca3_i"][0], L.n_ca3_inh, "ca3", L.p_from_inh, L.g_inh_ca3, 0)], None)
         S["inh"] = inhibitory(self.cells, self.cells, r, name="inh", i=i, j=j)
         S["inh"].g_unit = g * nS
+        S["inh"].delay = L.d_inh * ms
         for k, s_ in S.items():
-            s_.w = L.w0_plastic if k in ("ec_ca3", "rec") else 1.0
+            s_.w = L.w0_plastic if k == "ec_ca3" else L.w0_rec if k == "rec" else 1.0
         if not L.use_dg:
             w = np.asarray(S["fixed"].w)
             w[self.tags["fixed"] == "mossy"] = 0.0

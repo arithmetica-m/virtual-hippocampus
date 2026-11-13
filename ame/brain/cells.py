@@ -46,8 +46,9 @@ class Receptors:
 MG_MM = 1.0                                   # extracellular magnesium, mM
 
 NEURON_EQS = """
-dv/dt = (gL*(EL - v) + gL*DeltaT*exp((v - VT)/DeltaT) - w_ad + I_syn + I_ext) / C : volt (unless refractory)
+dv/dt = (gL*(EL - v) + gL*DeltaT*exp((v - VT)/DeltaT) - w_ad - z_ahp + I_syn + I_ext) / C : volt (unless refractory)
 dw_ad/dt = (a_eff*(v - EL) - w_ad) / tau_w : amp
+dz_ahp/dt = -z_ahp / tau_ahp : amp
 I_syn = g_ampa*(E_exc - v) + g_nmda*B*(E_exc - v) + g_gaba*(E_inh - v) : amp
 B = 1 / (1 + exp(-0.062*v/mV) * (MG/3.57)) : 1
 du_bap/dt = -u_bap / tau_bap : 1
@@ -58,15 +59,22 @@ dg_gaba/dt = -g_gaba / tau_gaba : siemens
 I_ext : amp
 a_eff : siemens
 b_eff : amp
+b_ahp : amp
+b_ahp0 : amp
 """
 
 PARAMS = dict(
     C=281 * pF, gL=30 * nS, EL=-70.6 * mV, VT=-50.4 * mV, DeltaT=2 * mV, tau_w=144 * ms,
     E_exc=0 * mV, E_inh=-75 * mV, tau_ampa=2 * ms, tau_nmda=100 * ms, tau_gaba=8 * ms, MG=MG_MM,
-    tau_bap=15 * ms, bap_amp=60 * mV,
+    tau_bap=15 * ms, bap_amp=60 * mV, tau_ahp=1500 * ms,
 )
 A_ADAPT, B_ADAPT = 4 * nS, 0.0805 * nA
 ACH_ADAPT_CUT = 0.8          # full muscarinic activation removes 80% of adaptation (assumption, M-current)
+# Slow afterhyperpolarisation (sAHP): each spike adds a hyperpolarising current that lasts 1-2 s
+# (Lancaster & Adams 1986), so a group of cells that has just burst stays quiet for a while.
+# Muscarinic activation abolishes it (Cole & Nicoll 1984), so it is off when awake and
+# attentive, and at full strength in deep sleep. b_ahp0 = 0 switches it off.
+ACH_AHP_CUT = 1.0
 
 
 def muscarinic_drive(r: Receptors) -> float:
@@ -75,7 +83,7 @@ def muscarinic_drive(r: Receptors) -> float:
 
 
 def neurons(n: int, r: Receptors, name: str = "neurongroup*") -> b2.NeuronGroup:
-    g = b2.NeuronGroup(n, NEURON_EQS, threshold="v > -40*mV", reset="v = EL; w_ad += b_eff; u_bap += 1",
+    g = b2.NeuronGroup(n, NEURON_EQS, threshold="v > -40*mV", reset="v = EL; w_ad += b_eff; z_ahp += b_ahp; u_bap += 1",
                        refractory=2 * ms, method="euler", namespace=dict(PARAMS), name=name)
     g.v = PARAMS["EL"]
     set_acetylcholine(g, r)
@@ -200,6 +208,7 @@ def set_acetylcholine(group, r: Receptors):
     cut = 1.0 - ACH_ADAPT_CUT * muscarinic_drive(r)
     group.a_eff = A_ADAPT * cut
     group.b_eff = B_ADAPT * cut
+    group.b_ahp = group.b_ahp0[:] * (1.0 - ACH_AHP_CUT * muscarinic_drive(r))
 
 
 __all__ = ["Receptors", "neurons", "excitatory", "inhibitory", "muscarinic_drive", "set_acetylcholine",

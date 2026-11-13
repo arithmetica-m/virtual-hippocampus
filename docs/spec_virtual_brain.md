@@ -364,3 +364,52 @@ these right if its mechanism is right.
   - The C2 "DG removed" control needs a better design (CA3 driven without DG cannot be made
     comparably active by EC strength alone). That is recorded as an open issue, not fixed by
     tuning.
+- **2026-11-13, week 3 start: sleep replay, and three structural findings** (training seeds 21–22
+  only; exploration, not a test result).
+  - **Sleep mode built:** acetylcholine low, EC near-silent, diffuse background excitation onto
+    CA3 (ripples start inside CA3; Buzsáki 2015).
+  - **Finding 1, hub cells.** Unrelated inputs (similarity 0.01) gave CA3 codes with similarity
+    0.19. Cause: random wiring gives some cells more input, so they fire in every memory. Fix:
+    every cell receives the same number of inputs, chosen at random (homeostatic regulation of
+    total input; Turrigiano 2008). Code similarity fell to 0.02.
+  - **Finding 2, learning speed.** One experience raised within-memory links only from 0.2 to
+    about 0.3. The learning speed had never been calibrated. With faster one-shot learning
+    (and finding 1), C1 on training seeds went from gain +0.14 / best match 80% to +0.23 / 95%.
+  - **Finding 3, sparsity.** Sleep bursts contained every memory at once (about half of CA3
+    firing within 10 ms). Cause: each memory used ~13% of CA3 cells, so 10 memories must share
+    cells and ignite each other. With 800 CA3 cells and stronger recruitment of interneurons,
+    codes used ~4% of cells and bursts began to favour one memory (0.55 of its cells vs 0.26
+    for a typical other memory).
+  - **A wrong interim claim, corrected:** an early "selective replay" reading was leftover
+    activity from the last learned memory, not replay.
+  - **Consequence for C1/C2:** these changes alter the whole circuit, so the earlier C1/C2
+    numbers no longer describe it. The earlier "no more tuning of C1" rule applied to tuning
+    *for* C1; these changes were made for sleep replay and are structural. C1 and C2 will be
+    re-run **once, at the freeze**, on fresh seeds 51–56, and reported as they come out.
+  - **Recalibration protocol** (scripts/brain_calibrate_sleep.py): random search scored on
+    recall (best-match rate, gain) plus sleep replay (how much the winning memory beats the
+    runner-up in each burst, and how many different memories win). Stage 1: 48 settings on
+    seeds 21–23. Stage 2: the best 6 are re-scored on six other training seeds, 24–29, and the
+    stage-2 winner is kept. No fresh test seed is used.
+- **2026-11-13, recalibration round 1 result and three more mechanisms** (training seeds only).
+  - **Search result:** recall held up on the six stage-2 seeds (best match 95%, gain +0.26; the
+    same as on the search seeds, so no overfitting this time). Sleep selectivity did not: in
+    every one of 48 settings the winning memory beat the runner-up by only ~+0.06 per burst.
+    A number that no setting moves points to a missing mechanism.
+  - **Signal delays** (CA3→CA3 2–6 ms, interneuron loop 0.5–1 ms) were tried and did not help
+    (selectivity +0.05, recall gain down). They are left in the code, switched off (0 ms).
+  - **Finding 4, stray spikes get wired in.** Measured directly: a cell received as much total
+    recurrent strength from cells that fired only a stray spike or two during an experience
+    (12.6) as from its own memory's cells (11.9). Cause: in the learning rule a single
+    postsynaptic spike was enough to potentiate. Fix: less calcium per postsynaptic spike, so
+    one spike gives depression and only a burst gives potentiation. Real CA3/CA1 synapses
+    behave this way (Pike et al. 1999; Wittenberg & Wang 2006). Selectivity rose from +0.05 to
+    about +0.15–0.20 (winner 0.64 of its cells vs 0.13 for a typical other memory).
+    **This changes building-block check P1/P4** (single pre→post pairs at 5 Hz now depress);
+    the checks are updated to the burst protocol and re-run before the freeze.
+  - **Finding 5, one memory hogs replay.** Only 2–4 of 10 memories ever won a burst. Fix: a slow
+    afterhyperpolarisation (1.5 s; Lancaster & Adams 1986) that muscarinic activation abolishes
+    (Cole & Nicoll 1984), so it acts in sleep and not when awake. With it, 8–9.5 of 10 memories
+    are replayed, with selectivity kept (+0.14) and recall unchanged (95%, +0.26).
+  - **Round 2 of the recalibration:** a refinement search around this setting (every searched
+    strength multiplied by a random factor, sd 0.3), with the same two stages and seeds.
