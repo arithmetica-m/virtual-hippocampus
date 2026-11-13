@@ -85,6 +85,29 @@ class Layout:
     p_mossy_i: float = 0.0
     g_mossy_i: float = 4.0
     f_mossy: float = 1.0         # mossy-fibre facilitation per spike (Salin et al. 1996)
+    # neocortex (week 3). 0 cells = no cortex. The cortex sees every experience directly (EC ->
+    # cortex, fixed), is reactivated by the hippocampus through fast-learning "index" links
+    # (CA3 -> cortex; Teyler & DiScenna 1986), and has its own recurrent links that learn slowly
+    # (McClelland, McNaughton & O'Reilly 1995).
+    n_ctx: int = 0
+    n_ctx_inh: int = 60
+    p_ec_ctx: float = 0.2
+    p_idx: float = 0.1
+    p_ctx_rec: float = 0.1
+    g_ec_ctx: float = 6.0
+    g_ec_ctxi: float = 1.5
+    g_ctx_to_inh: float = 4.0
+    g_inh_ctx: float = 20.0
+    g_idx: float = 4.0
+    g_ctx_rec: float = 6.0
+    w0_idx: float = 0.03
+    w0_ctx: float = 0.03
+    eta_idx: float = 15.0        # hippocampus -> cortex index links learn in one shot, like the hippocampus
+    eta_ctx: float = 1.0         # cortex -> cortex links learn slowly
+    # In deep sleep the cortex is in an "up state" much of the time: its cells sit close to
+    # threshold, and hippocampal ripples arrive during these windows (Sirota et al. 2003;
+    # Staresina et al. 2015). Modelled as background excitation onto cortical cells in sleep.
+    g_spont_ctx: float = 0.0
 
 
 def _pairs(n_pre: int, n_post: int, p: float, rng: np.random.Generator, no_self: bool = False,
@@ -125,10 +148,15 @@ class Hippocampus:
         L, r = self.L, self.r
         o = {}
         n = 0
-        for k, size in (("dg", L.n_dg), ("ca3", L.n_ca3), ("dg_i", L.n_dg_inh), ("ca3_i", L.n_ca3_inh)):
+        ctx = L.n_ctx > 0
+        for k, size in (("dg", L.n_dg), ("ca3", L.n_ca3), ("dg_i", L.n_dg_inh), ("ca3_i", L.n_ca3_inh),
+                        ("ctx", L.n_ctx), ("ctx_i", L.n_ctx_inh if ctx else 0)):
             o[k] = (n, n + size)
             n += size
         self.off = o
+        # the cortex is wired from its own random stream, so adding it leaves the wiring of the
+        # hippocampus for a given seed exactly as it was
+        rng_c = np.random.default_rng(seed + 100003)
         # EC input, modulated by the awake theta rhythm (~8 Hz): EC layer II cells fire locked to
         # theta, so input arrives in bursts. Mean rate is unchanged; depth 0 = no rhythm.
         self.ec = b2.NeuronGroup(L.n_ec, "rate : Hz\ntheta_depth : 1 (shared)",
@@ -138,15 +166,21 @@ class Hippocampus:
         self.cells = neurons(n, r, name="cells")
         self.dg, self.ca3 = self.cells[o["dg"][0]:o["dg"][1]], self.cells[o["ca3"][0]:o["ca3"][1]]
         self.dg_i, self.ca3_i = self.cells[o["dg_i"][0]:o["dg_i"][1]], self.cells[o["ca3_i"][0]:o["ca3_i"][1]]
-        self.cells.a_eff[o["dg_i"][0]:] = 0 * nS                       # fast-spiking interneurons don't adapt
-        self.cells.b_eff[o["dg_i"][0]:] = 0 * b2.nA
-        self.cells.b_ahp0[:o["dg_i"][0]] = L.b_ahp * b2.nA            # principal cells only
+        self.ctx = self.cells[o["ctx"][0]:o["ctx"][1]] if ctx else None
+        inter = np.zeros(n, bool)
+        for k in ("dg_i", "ca3_i", "ctx_i"):
+            inter[o[k][0]:o[k][1]] = True
+        self.cells.a_eff[np.flatnonzero(inter)] = 0 * nS                               # fast-spiking interneurons don't adapt
+        self.cells.b_eff[np.flatnonzero(inter)] = 0 * b2.nA
+        self.cells.b_ahp0[np.flatnonzero(~inter)] = L.b_ahp * b2.nA                   # principal cells only
 
-        def build(paths, n_pre):
-            """paths: (pre offset, n_pre_part, post area, p, g, extra) -> concatenated arrays."""
+        def build(paths, _unused=None, ctx_paths=()):
+            """paths: (name, pre offset, n_pre, post area, p, g, facilitation) -> concatenated arrays.
+            ctx_paths are added only when there is a cortex, and use the cortex's random stream."""
             I, J, G, F, tag = [], [], [], [], []
-            for name, pre0, npre, post, p, g, f in paths:
-                i, j = _pairs(npre, o[post][1] - o[post][0], p, rng, no_self=(name == "rec"),
+            todo = [(q, rng) for q in paths] + ([(q, rng_c) for q in ctx_paths] if ctx else [])
+            for (name, pre0, npre, post, p, g, f), r_ in todo:
+                i, j = _pairs(npre, o[post][1] - o[post][0], p, r_, no_self=(name in ("rec", "ctx_rec")),
                               fixed_in=L.fixed_in)
                 I.append(i + pre0); J.append(j + o[post][0]); G.append(np.full(len(i), g))
                 F.append(np.full(len(i), f)); tag += [name] * len(i)
@@ -155,7 +189,9 @@ class Hippocampus:
         S, self.tags = {}, {}
         # 1. EC -> DG and DG interneurons (fixed; feedforward inhibition)
         i, j, g, f, t = build([("ec_dg", 0, L.n_ec, "dg", L.p_ec_dg, L.g_ec_dg, 0),
-                               ("ec_dgi", 0, L.n_ec, "dg_i", L.p_to_inh, L.g_ec_inh, 0)], L.n_ec)
+                               ("ec_dgi", 0, L.n_ec, "dg_i", L.p_to_inh, L.g_ec_inh, 0)], L.n_ec,
+                              [("ec_ctx", 0, L.n_ec, "ctx", L.p_ec_ctx, L.g_ec_ctx, 0),
+                               ("ec_ctxi", 0, L.n_ec, "ctx_i", L.p_to_inh, L.g_ec_ctxi, 0)])
         S["ec_fixed"] = excitatory(self.ec, self.cells, r, learn=False, name="ec_fixed", i=i, j=j)
         S["ec_fixed"].g_unit, S["ec_fixed"].f_inc = g * nS, f
         # 2. EC -> CA3 direct path (learns)
@@ -171,7 +207,8 @@ class Hippocampus:
                                # strong feedforward inhibition that keeps CA3 codes sparse (Acsady et al. 1998)
                                ("mossy_i", dg0, L.n_dg, "ca3_i", L.p_mossy_i, L.g_mossy_i, L.f_mossy),
                                ("ca3_ca3i", ca30, L.n_ca3, "ca3_i", L.p_to_inh,
-                                L.g_to_inh if L.g_to_inh_ca3 < 0 else L.g_to_inh_ca3, 0)], None)
+                                L.g_to_inh if L.g_to_inh_ca3 < 0 else L.g_to_inh_ca3, 0)], None,
+                              [("ctx_ctxi", o["ctx"][0], L.n_ctx, "ctx_i", L.p_to_inh, L.g_ctx_to_inh, 0)])
         S["fixed"] = excitatory(self.cells, self.cells, r, learn=False, name="fixed", i=i, j=j)
         S["fixed"].g_unit, S["fixed"].f_inc = g * nS, f
         self.tags["fixed"] = t
@@ -185,14 +222,30 @@ class Hippocampus:
             S["rec"].namespace["k_post"] = L.k_post
             S["ec_ca3"].namespace["k_post"] = L.k_post
         S["rec"].pre.delay = L.d_rec * ms
+        # 4b. cortex: index links from the hippocampus (learn fast) and cortical recurrent links
+        #     (learn slowly). Same NMDA-calcium rule as everywhere else; only the speed differs.
+        self.learning = ["ec_ca3", "rec"]
+        if ctx:
+            for key, path, eta, w0 in (
+                    ("idx", ("idx", ca30, L.n_ca3, "ctx", L.p_idx, L.g_idx, 0), L.eta_idx, L.w0_idx),
+                    ("ctx_rec", ("ctx_rec", o["ctx"][0], L.n_ctx, "ctx", L.p_ctx_rec, L.g_ctx_rec, 0),
+                     L.eta_ctx, L.w0_ctx)):
+                i, j, g, f, t = build([], None, [path])
+                S[key] = excitatory(self.cells, self.cells, r, learn="event", name=key, i=i, j=j)
+                S[key].g_unit = g * nS
+                S[key].namespace["eta"] = eta
+                if L.k_post >= 0:
+                    S[key].namespace["k_post"] = L.k_post
+                self.learning.append(key)
         # 5. inhibition
         i, j, g, f, t = build([("dgi_dg", o["dg_i"][0], L.n_dg_inh, "dg", L.p_from_inh, L.g_inh_dg, 0),
-                               ("ca3i_ca3", o["ca3_i"][0], L.n_ca3_inh, "ca3", L.p_from_inh, L.g_inh_ca3, 0)], None)
+                               ("ca3i_ca3", o["ca3_i"][0], L.n_ca3_inh, "ca3", L.p_from_inh, L.g_inh_ca3, 0)], None,
+                              [("ctxi_ctx", o["ctx_i"][0], L.n_ctx_inh, "ctx", L.p_from_inh, L.g_inh_ctx, 0)])
         S["inh"] = inhibitory(self.cells, self.cells, r, name="inh", i=i, j=j)
         S["inh"].g_unit = g * nS
         S["inh"].delay = L.d_inh * ms
         for k, s_ in S.items():
-            s_.w = L.w0_plastic if k == "ec_ca3" else L.w0_rec if k == "rec" else 1.0
+            s_.w = {"ec_ca3": L.w0_plastic, "rec": L.w0_rec, "idx": L.w0_idx, "ctx_rec": L.w0_ctx}.get(k, 1.0)
         if not L.use_dg:
             w = np.asarray(S["fixed"].w)
             w[self.tags["fixed"] == "mossy"] = 0.0
@@ -201,14 +254,19 @@ class Hippocampus:
         # Spontaneous background excitation onto CA3 only. Awake it is off; during deep sleep it
         # is the seed for sharp-wave ripples, which are generated inside CA3 by its own recurrent
         # collaterals, while dentate granule cells stay almost silent (Buzsaki 2015).
-        self.spont = b2.PoissonGroup(L.n_ca3, 0 * Hz, name="spont")
+        self.spont = b2.PoissonGroup(L.n_ca3 + L.n_ctx, 0 * Hz, name="spont")
         S["spont"] = excitatory(self.spont, self.cells, r, learn=False, name="spont_syn",
-                                i=np.arange(L.n_ca3), j=np.arange(L.n_ca3) + o["ca3"][0])
-        S["spont"].g_unit, S["spont"].w, S["spont"].f_inc = L.g_spont * nS, 1.0, 0.0
+                                i=np.arange(L.n_ca3 + L.n_ctx),
+                                j=np.concatenate([np.arange(L.n_ca3) + o["ca3"][0],
+                                                  np.arange(L.n_ctx) + o["ctx"][0]]))
+        S["spont"].g_unit = np.concatenate([np.full(L.n_ca3, L.g_spont), np.full(L.n_ctx, L.g_spont_ctx)]) * nS
+        S["spont"].w, S["spont"].f_inc = 1.0, 0.0
         self.spk = b2.SpikeMonitor(self.cells, name="spk")
         self.net = b2.Network(list(S.values()), self.spk, self.ec, self.cells, self.spont)
         self.ach = L.ach_learn
         self.can_learn = True        # False gives the no-learning control
+        self.hpc_out = 1.0           # 0 = hippocampus disconnected from the cortex (lesion test, C5)
+        self.sleep_tables = None     # None = every learning pathway stays plastic in sleep
         self.apply()
 
     # --- drugs and modes ---------------------------------------------------------------
@@ -223,13 +281,23 @@ class Hippocampus:
             else:
                 s.ampa_scale, s.nmda_scale = r.ampa, r.nmda
         self.S["rec"].release = 1.0 - ACH_RELEASE_CUT * muscarinic_drive(r)
-        for g in (self.dg, self.ca3):
+        if self.ctx is not None:
+            # acetylcholine suppresses cortical recurrent (feedback) transmission as it does in
+            # CA3 (Hasselmo 2006); the hippocampal index pathway is not suppressed
+            self.S["ctx_rec"].release = 1.0 - ACH_RELEASE_CUT * muscarinic_drive(r)
+            self.S["idx"].release = self.hpc_out
+        for g in (self.dg, self.ca3) + ((self.ctx,) if self.ctx is not None else ()):
             set_acetylcholine(g, r)
 
     def mode(self, ach: float, plastic: bool):
         self.ach = ach
-        for k in ("ec_ca3", "rec"):
+        for k in self.learning:
             self.S[k].plastic = 1.0 if (plastic and self.can_learn) else 0.0
+        self.apply()
+
+    def disconnect_hippocampus(self, off: bool = True):
+        """Cut the output of the hippocampus to the cortex (the lesion in test C5)."""
+        self.hpc_out = 0.0 if off else 1.0
         self.apply()
 
     # --- running ------------------------------------------------------------------------
@@ -256,29 +324,48 @@ class Hippocampus:
         self.mode(self.L.ach_learn, plastic=True)
         t0, t1 = self._present(pattern, self.L.learn_ms)
         codes = {"dg": self._counts("dg", t0, t1), "ca3": self._counts("ca3", t0, t1)}
+        if self.ctx is not None:
+            codes["ctx"] = self._counts("ctx", t0, t1)
         self.mode(self.L.ach_learn, plastic=False)
         self.rest()
         return codes
 
-    def recall(self, cue: np.ndarray, plastic: bool = False) -> np.ndarray:
-        """Give a (partial) cue in recall mode; returns CA3 spike counts."""
+    def recall(self, cue: np.ndarray, plastic: bool = False, area: str = "ca3") -> np.ndarray:
+        """Give a (partial) cue in recall mode; returns spike counts of `area` (CA3 or cortex).
+        The counts of both areas from the same trial are kept in self.last."""
         self.mode(self.L.ach_recall, plastic=plastic)
         t0, t1 = self._present(cue, self.L.test_ms)
-        out = self._counts("ca3", t0, t1)
+        self.last = {a: self._counts(a, t0, t1) for a in (("ca3", "ctx") if self.ctx is not None else ("ca3",))}
         self.rest()
-        return out
+        return self.last[area]
+
+    def awake_gap(self, dur_ms: float, plastic: bool = False):
+        """Quiet wakefulness: the same length of time as a sleep, but acetylcholine stays high and
+        there is no spontaneous drive, so nothing is replayed (the control in test C4)."""
+        self.mode(self.L.ach_learn, plastic=plastic)
+        self._present(np.array([], int), dur_ms)
 
     # --- sleep ---------------------------------------------------------------------------
     def sleep(self, dur_ms: float, plastic: bool = False, spont_hz: float | None = None):
         """Deep sleep: acetylcholine falls, the dentate falls quiet, and spontaneous activity
         seeds population bursts inside CA3. Returns the spike times and cells of the burst."""
         self.mode(self.L.ach_sleep, plastic=plastic)
-        self.spont.rates = (self.L.spont_hz if spont_hz is None else spont_hz) * Hz
+        if plastic and self.sleep_tables is not None:               # diagnostic: limit which links learn in sleep
+            for k in self.learning:
+                if k not in self.sleep_tables:
+                    self.S[k].plastic = 0.0
+        # spont_hz overrides the drive onto CA3 only (0 = ripples suppressed); the cortical
+        # up-state drive stays on
+        self.spont.rates = np.concatenate([
+            np.full(self.L.n_ca3, self.L.spont_hz if spont_hz is None else spont_hz),
+            np.full(self.L.n_ctx, self.L.spont_hz)]) * Hz
         rates = np.full(self.L.n_ec, self.L.sleep_ec_hz)
         self.ec.rate = rates * Hz
         t0 = float(self.net.t / ms)
+        self.t_sleep = (t0, t0 + dur_ms)
         self.net.run(dur_ms * ms)
         self.spont.rates = 0 * Hz
+        self.mode(self.L.ach_learn, plastic=False)
         a0, a1 = self.off["ca3"]
         t = np.asarray(self.spk.t / ms)
         i = np.asarray(self.spk.i)

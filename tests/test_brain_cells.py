@@ -34,6 +34,12 @@ class TestBrainCells(unittest.TestCase):
         self.assertLessEqual(self.c.pairing(post_spikes=False), 0.01)
         self.assertLessEqual(self.c.pairing(r=self.R(nmda=0.0)), 0.01)
 
+    def test_circuit_setting_learns_from_bursts_not_single_spikes(self):
+        k = self.c.circuit_k_post()
+        self.assertLessEqual(self.c.pairing(k_post=k, burst=1), 0.01)
+        self.assertGreater(self.c.pairing(k_post=k, burst=3), 0.05)
+        self.assertLessEqual(self.c.pairing(k_post=k, burst=3, r=self.R(nmda=0.0)), 0.01)
+
 
 if __name__ == "__main__":
     unittest.main()

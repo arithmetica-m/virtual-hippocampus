@@ -413,3 +413,33 @@ these right if its mechanism is right.
     are replayed, with selectivity kept (+0.14) and recall unchanged (95%, +0.26).
   - **Round 2 of the recalibration:** a refinement search around this setting (every searched
     strength multiplied by a random factor, sd 0.3), with the same two stages and seeds.
+- **2026-11-13, cortex layer design and how C3–C5 will be scored** (written before any cortex
+  result was seen).
+  - **Design (standard systems-consolidation theory, kept minimal).** A cortex population
+    (400 cells + 60 interneurons, same neuron model). Three pathways: (1) EC → cortex, fixed: the
+    cortex sees every experience directly and forms its own pattern for it; (2) CA3 → cortex
+    "index" links that learn fast, so the hippocampal code can re-activate the cortical pattern
+    it occurred with (Teyler & DiScenna 1986); (3) cortex → cortex recurrent links that learn
+    slowly (McClelland, McNaughton & O'Reilly 1995). All three use the same NMDA-calcium rule as
+    the hippocampus; only the learning speed differs. Nothing tells the cortex which memory is
+    being replayed: it only receives CA3's spikes during sleep bursts.
+  - **Left out on purpose:** CA1/subiculum (CA3 stands in for hippocampal output), feedback from
+    cortex to hippocampus, sleep spindles and slow oscillations, and separate cortical areas.
+  - **Forgetting is by interference only.** Time alone changes nothing in the model; memories
+    weaken because later learning overwrites shared synapses (Wixted 2004). Stated as a limit.
+  - **C3 (forgetting):** learn 10 memories, then 0, 10 or 20 more; cue the first 10 with half
+    cues. Pass: best-match rate after 20 more is at least 0.15 lower than after 0, and the curve
+    never rises by more than 0.05.
+  - **C4 (sleep helps):** learn 10 memories; then either sleep (replay, learning on) or stay
+    quietly awake for the same time (learning on, no replay); then learn 10 more (interference);
+    then test the first 10 at the cortex with half cues, hippocampus connected. Pass: the sleep
+    group's best-match rate is at least 0.10 higher on average and higher in at least 5 of 6
+    circuits (sleep protects memories from later interference; Ellenbogen et al. 2006).
+  - **C5 (cortex takes over):** same two groups, tested with the hippocampus disconnected from
+    the cortex. Pass: cortex-alone best-match rate after sleep is at least 0.20 above both
+    (a) before sleep and (b) the awake group. Chance is 0.10.
+  - **Control for C4/C5:** sleep with CA3's sleep bursts suppressed (spontaneous drive off),
+    the model version of ripple-disruption experiments (Girardeau et al. 2009). It should look
+    like the awake group.
+  - Cortex strengths are tuned on training seeds 21–29 like everything else; C3–C5 are then run
+    once on fresh seeds 51–56 together with the C1/C2 re-run.

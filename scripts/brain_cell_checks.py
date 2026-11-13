@@ -60,23 +60,41 @@ def psp(kind, hold_mv=None, r=Receptors(), w=1.0):
     return peak, half
 
 
-def pairing(r=Receptors(), post_spikes=True, pre_spikes=True, n=30, gap_ms=10, learn="event"):
+def pairing(r=Receptors(), post_spikes=True, pre_spikes=True, n=30, gap_ms=10, learn="event", burst=1,
+            k_post=None):
     """Classic LTP protocol: presynaptic spike, then a postsynaptic spike `gap_ms` later,
-    repeated n times at 5 Hz. Returns the change in synaptic strength."""
+    repeated n times at 5 Hz. Returns the change in synaptic strength. `burst` > 1 makes the
+    postsynaptic cell fire that many spikes 10 ms apart (Pike et al. 1999); `k_post` overrides the
+    calcium per postsynaptic spike (the circuit's burst-dependent setting; fast rule only)."""
     b2.start_scope()
     g = neurons(1, Receptors(), name="post")
     t_pre = np.arange(n) * 200.0 + 100
     src = b2.SpikeGeneratorGroup(1, [0] * n if pre_spikes else [], (t_pre if pre_spikes else []) * ms)
     s = excitatory(src, g, r, i=0, j=0, learn=learn)
     s.w = 0.5
+    if k_post is not None:
+        s.namespace["k_post"] = k_post
     if post_spikes:                                             # brief strong current pulses make the post cell spike
         times = np.zeros(int((n * 200 + 300) * 10))
         for t0 in t_pre + gap_ms:
-            times[int(t0 * 10):int((t0 + 3) * 10)] = 5.0
+            for j in range(burst):
+                times[int((t0 + 10 * j) * 10):int((t0 + 10 * j + 3) * 10)] = 5.0
         g.namespace["drive"] = b2.TimedArray(times * nA, dt=0.1 * ms)
         g.run_regularly("I_ext = drive(t)", dt=0.1 * ms)
     b2.run((n * 200 + 300) * ms)
     return float(s.w_plastic[0])
+
+
+def circuit_k_post():
+    """k_post of the circuit setting in use (the recalibrated one if present)."""
+    import json
+    path = os.path.join(ROOT, "results", "brain_calibration_sleep.json")
+    if os.path.exists(path):
+        with open(path) as f:
+            k = json.load(f)[0]["kw"].get("k_post", -1.0)
+        if k >= 0:
+            return float(k)
+    return 0.8
 
 
 def main():
@@ -139,6 +157,24 @@ def main():
     same = all(np.sign(round(res["clock"][k], 2)) == np.sign(round(res["event"][k], 2)) for k in res["clock"])
     check("P5 fast rule agrees with exact rule on every protocol", same,
           "; ".join(f"{k}: {res['clock'][k]:+.2f} vs {res['event'][k]:+.2f}" for k in res["clock"]))
+
+    # 6. burst-dependent learning at the circuit's setting (change log 2026-11-13, finding 4).
+    #    In CA1/CA3 slices single pre/post spike pairs give little or no LTP; postsynaptic bursts
+    #    are needed (Pike et al. 1999; Wittenberg & Wang 2006). The circuit lowers k_post so that
+    #    one postsynaptic spike no longer reaches the potentiation threshold. Fast rule only: the
+    #    exact rule has no k_post, so P5's agreement is checked at the default setting above.
+    kp = circuit_k_post()
+    b = {n: pairing(k_post=kp, burst=n) for n in (1, 2, 3)}
+    check(f"P6 circuit setting (k_post {kp:.2f}): single spikes do not potentiate, bursts do",
+          b[1] <= 0.01 and b[3] > 0.05 and b[1] < b[2] < b[3],
+          f"1 spike {b[1]:+.3f}, 2 spikes {b[2]:+.3f}, 3-spike burst {b[3]:+.3f}")
+    pre = pairing(k_post=kp, post_spikes=False)
+    post = pairing(k_post=kp, pre_spikes=False, burst=3)
+    blk = pairing(k_post=kp, burst=3, r=Receptors(nmda=0.0))
+    rev = pairing(k_post=kp, burst=3, gap_ms=-30)
+    check("P7 circuit setting: burst potentiation still needs both sides, NMDA, and pre-before-post",
+          max(pre, post, blk, rev) <= 0.01,
+          f"pre only {pre:+.3f}, post burst only {post:+.3f}, NMDA blocked {blk:+.3f}, burst before pre {rev:+.3f}")
 
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
     with open(os.path.join(ROOT, "results", "brain_cells.md"), "w", encoding="utf-8") as f:
