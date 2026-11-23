@@ -31,13 +31,36 @@ STAGES = ("after learning", "after the gap", "after 10 more", "after 20 more")
 SLEEP_MS = 10000.0
 
 
+def pick_cortex():
+    """Which cortex setting to use (rule pre-registered in the spec change log 2026-11-24).
+    Use round 2 if it was run, else round 1. If a stage-2 setting reaches the C5 target
+    (cortex-alone +0.20 after sleep), take the best-scoring one. Otherwise C5 has failed and the
+    cortex is kept only as the read-out for C4/D6 (recall with the hippocampus connected): take
+    the setting with the largest connected-cortex gain after sleep among those where CA3 recall
+    did not drop; ties go to the lower cortex-alone rate before sleep."""
+    for name in ("brain_calibration_cortex_r2.json", "brain_calibration_cortex.json"):
+        path = os.path.join(ROOT, "results", name)
+        if os.path.exists(path):
+            break
+    else:
+        return None, "none"
+    with open(path) as f:
+        rows = json.load(f)
+    hit = [r for r in rows if r["alone_after"] - r["alone_before"] >= 0.20]
+    if hit:
+        return max(hit, key=lambda r: r["score"])["kw"], name + ": C5 target reached"
+    ok = [r for r in rows if r["ca3_after"] >= r["ca3_before"]] or rows
+    best = max(ok, key=lambda r: (r["with_after"] - r["with_before"], -r["alone_before"]))
+    return best["kw"], name + ": C5 target not reached, picked by connected-cortex gain"
+
+
 def setting():
     with open(os.path.join(ROOT, "results", "brain_calibration_sleep.json")) as f:
         kw = json.load(f)[0]["kw"]
-    path = os.path.join(ROOT, "results", "brain_calibration_cortex.json")
-    if os.path.exists(path):
-        with open(path) as f:
-            kw.update(json.load(f)[0]["kw"])
+    ctx, why = pick_cortex()
+    if ctx:
+        kw.update(ctx)
+    print("cortex setting:", why, flush=True)
     return kw
 
 

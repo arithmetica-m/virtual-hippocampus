@@ -483,3 +483,34 @@ these right if its mechanism is right.
     at 6.5 (was 8) so the cortex knows less before sleep. Same score, same seeds, same 48 trials,
     same pass rule (stage-2 cortex-alone ≥ +0.20 over before-sleep). If it fails, **C5 is recorded
     as failed** and D6 uses replay quality as its pre-registered proxy (score at most "partial").
+- **2026-11-24, what happens if round 2 also fails: a rescope, not a round 3** (written before
+  round 2 was run; round 2 was paused and will be run on 2026-11-25).
+  - **Why stop, not dig.** Three different fixes (stronger links, up-state, single-spike rule) and
+    one search did not move cortex-alone recall on held-out seeds. In people, a memory becoming
+    independent of the hippocampus takes weeks to years of nights (Frankland & Bontempi 2005;
+    Squire et al. 2015), with thousands of replays; one 10-second simulated nap is about four orders
+    of magnitude too short. C5 asked for something the time scale of this model cannot give, so a
+    failure there is a limit of scope, not a sign that a setting is missing.
+  - **C5:** recorded as **failed** with the numbers from both rounds, and the reason above stated
+    in the write-up. No round 3.
+  - **The cortex stays, with a narrower job:** it is the read-out for recall *with the
+    hippocampus connected*. This is also what the human studies measure (word-pair recall the
+    next morning in healthy people), so it is the better match for D6 anyway.
+  - **Which cortex setting** (coded in `scripts/brain_week3.py:pick_cortex`): use round 2 if run,
+    else round 1; if any stage-2 setting reached the C5 target take the best by score; otherwise
+    take the largest connected-cortex gain after sleep among settings where CA3 recall did not
+    drop (ties: lower cortex-alone rate before sleep). Round 1 alone gives the setting with
+    connected 0.73 → 0.90.
+  - **C4 becomes the key consolidation test** (unchanged pass rule: sleep beats awake by ≥ 0.10,
+    in ≥ 5 of 6 circuits). Dry run on seeds 24–29; one bug-fix pass only, no tuning.
+  - **If C4 also fails in the dry run:** the project is rescoped to the hippocampus. The
+    claim becomes "a hippocampal circuit with sleep replay": C4 and C5 recorded as failed; the
+    cortex is removed from the frozen circuit (`n_ctx = 0`, faster drug runs); D6 is scored on
+    hippocampal replay quality during sleep (replay selectivity × bursts, from
+    `brain_calibrate_sleep.py`), drug vs placebo, at most "partial". D1–D5 and A1–A5 do not
+    need the cortex and are unaffected.
+  - **Either way the decision is made by 30 Nov** and the drug layer starts on 1 Dec.
+  - **Not done now, possible later extension (only if time is left after the disease tests, not
+    scored):** a two-time-scale cortex that accumulates replay from many simulated nights with a
+    simplified learning rule, the standard approach in consolidation models (McClelland et al.
+    1995). This would be labelled exploratory.
