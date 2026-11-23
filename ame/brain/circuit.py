@@ -114,6 +114,10 @@ class Layout:
     # muscarinic drive (0 = no gating). The slow cortical links are not gated.
     ach_ltp: float = 0.0
     k_post_ctx: float = -1.0     # cortex -> cortex learning rule; -1 = same as k_post
+    # NMDA share of cortical recurrent synapses. Clustered input onto neocortical pyramidal
+    # dendrites triggers NMDA spikes/plateaus that turn one input volley into a burst (Schiller
+    # et al. 2000; Major, Larkum & Schiller 2013). -1 = same as the rest of the circuit (0.3).
+    nmda_ctx: float = -1.0
 
 
 def _pairs(n_pre: int, n_post: int, p: float, rng: np.random.Generator, no_self: bool = False,
@@ -243,6 +247,8 @@ class Hippocampus:
                 kp = L.k_post_ctx if (key == "ctx_rec" and L.k_post_ctx >= 0) else L.k_post
                 if kp >= 0:
                     S[key].namespace["k_post"] = kp
+                if key == "ctx_rec" and L.nmda_ctx >= 0:
+                    S[key].namespace["nmda_ratio"] = L.nmda_ctx
                 self.learning.append(key)
         # 5. inhibition
         i, j, g, f, t = build([("dgi_dg", o["dg_i"][0], L.n_dg_inh, "dg", L.p_from_inh, L.g_inh_dg, 0),

@@ -465,3 +465,21 @@ these right if its mechanism is right.
     touched. If no setting gives cortex-alone recall at least 0.20 above before-sleep on the
     stage-2 seeds, C5 is recorded as **failed** with those numbers and the project moves to the
     drug layer (most D/A tests read the hippocampus).
+- **2026-11-24, cortex search round 1: failed the target.** 48 settings, seeds 21–23, best 6
+  re-scored on 24–29 (results/brain_calibrate_cortex.log, brain_calibration_cortex.json).
+  - Stage 1 looked promising (cortex-alone 0.33 → 0.53 and 0.40 → 0.67), but on stage-2 seeds
+    the same settings gave +0.01 to +0.10 at best (e.g. 0.35 → 0.38, 0.62 → 0.72); one fell
+    (0.60 → 0.48). **No setting reached +0.20.** The stage-1 gains were mostly noise (10 memories ×
+    3 seeds); the two-stage design caught it.
+  - Two positives that held on stage 2: sleep left CA3 recall untouched (0.95 → 0.95 in all 6),
+    and the *connected* cortex improved after sleep (e.g. 0.72 → 0.88, 0.73 → 0.90).
+  - Stage-2 cortex already recalled ~half the memories alone before sleep (0.35–0.62), above the
+    0.3 the score allows.
+  - **Round 2 (the one fallback allowed by CLAUDE.md, pre-registered here before running):**
+    cortical NMDA plateaus. Neocortical pyramidal dendrites turn clustered input into NMDA
+    spikes/plateaus (Schiller et al. 2000; Major, Larkum & Schiller 2013), which should give more
+    spikes per cell per ripple and so more calcium-driven learning. New setting `nmda_ctx` (NMDA
+    share of cortex→cortex synapses; elsewhere 0.3), searched over 0.3–1.5, with g_ec_ctx capped
+    at 6.5 (was 8) so the cortex knows less before sleep. Same score, same seeds, same 48 trials,
+    same pass rule (stage-2 cortex-alone ≥ +0.20 over before-sleep). If it fails, **C5 is recorded
+    as failed** and D6 uses replay quality as its pre-registered proxy (score at most "partial").

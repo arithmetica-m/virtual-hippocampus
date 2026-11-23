@@ -33,6 +33,13 @@ FIXED = dict(n_ctx=400, ach_ltp=1.0)
 RANGES = dict(g_spont_ctx=(1.0, 2.0), g_idx=(3.0, 12.0), g_ec_ctx=(5.0, 8.0), eta_ctx=(1.0, 30.0),
               k_post_ctx=(1.0, 3.0), g_ctx_rec=(4.0, 25.0), w0_ctx=(0.02, 0.2), g_inh_ctx=(10.0, 30.0))
 LOG = ("eta_ctx", "g_ctx_rec", "w0_ctx")          # searched on a log scale
+# Round 2 (spec change log 2026-11-24): the one pre-registered fallback idea, cortical NMDA
+# plateaus. Adds nmda_ctx to the search; lower g_ec_ctx ceiling because round-1 stage-2 cortex
+# already knew ~half the memories before sleep.
+ROUND = sys.argv[2] if len(sys.argv) > 2 else "1"
+OUT = "" if ROUND == "1" else "_r" + ROUND
+if ROUND == "2":
+    RANGES = dict(RANGES, nmda_ctx=(0.3, 1.5), g_ec_ctx=(5.0, 6.5))
 
 
 def hippocampus():
@@ -113,14 +120,14 @@ def main():
         print("STAGE 1 (seeds 21-23), best 6:", flush=True)
         for x in s1[:6]:
             show(x)
-        with open(os.path.join(ROOT, "results", "brain_calibration_cortex_stage1.json"), "w") as f:
+        with open(os.path.join(ROOT, "results", f"brain_calibration_cortex{OUT}_stage1.json"), "w") as f:
             json.dump(s1, f, indent=1)
         s2 = evaluate(pool, [x["kw"] for x in s1[:6]], STAGE2_SEEDS)
     print("STAGE 2 (seeds 24-29), re-scored:", flush=True)
     for x in s2:
         show(x)
     keep = [dict(x, kw={k: x["kw"][k] for k in list(RANGES) + list(FIXED)}) for x in s2]
-    with open(os.path.join(ROOT, "results", "brain_calibration_cortex.json"), "w") as f:
+    with open(os.path.join(ROOT, "results", f"brain_calibration_cortex{OUT}.json"), "w") as f:
         json.dump(keep, f, indent=1)
 
 
