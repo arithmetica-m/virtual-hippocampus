@@ -443,3 +443,25 @@ these right if its mechanism is right.
     like the awake group.
   - Cortex strengths are tuned on training seeds 21–29 like everything else; C3–C5 are then run
     once on fresh seeds 51–56 together with the C1/C2 re-run.
+- **2026-11-23, cortex first results and two added mechanisms** (training seeds 21–22 only).
+  - **Cortex silent in sleep:** with no outside input the hippocampal links could not wake the
+    cortex (0.05 spikes/cell/s). Stronger links made cortical codes copy the hippocampus
+    (similarity 0.03 → 0.3–0.9), so that route was dropped. Added instead: a **cortical up-state
+    in sleep** (background excitation onto cortex during sleep only; Sirota et al. 2003;
+    Staresina et al. 2015), `g_spont_ctx`.
+  - **Sleep damaged the hippocampus:** with hippocampal links plastic in sleep, replay wired
+    memories together (links between unrelated cells 0.08 → 0.13–0.19; CA3 recall 100% → 40%).
+    With hippocampal learning off in sleep, CA3 recall stayed at 100%. Added: **acetylcholine
+    gates hippocampal learning** (`ach_ltp`; Huerta & Lisman 1993; Hasselmo 1999). Gate 0.8 still
+    damaged recall (40%); gate 1.0 protected it (100%). Cortical links are not gated.
+    Caveat for the drug tests: this gives muscarinic blockers (scopolamine) a direct route to
+    weaker hippocampal learning. That is real physiology but it will be stated in the D1 write-up.
+  - **Cortex hears replay but does not learn:** the cortex reactivated the same memory as CA3 in
+    ~65% of bursts, but with ~1 spike per cell, cortical links barely changed (0.31 → 0.34) and
+    cortex-alone recall stayed at 0.1–0.4. A single-spike cortical rule (`k_post_ctx` 2.5, the
+    week-1 default) did not change this at the strengths tried.
+  - **Next:** a two-stage search over cortical strengths and the up-state only
+    (scripts/brain_calibrate_cortex.py; seeds 21–23 then 24–29). The hippocampus setting is not
+    touched. If no setting gives cortex-alone recall at least 0.20 above before-sleep on the
+    stage-2 seeds, C5 is recorded as **failed** with those numbers and the project moves to the
+    drug layer (most D/A tests read the hippocampus).

@@ -108,6 +108,12 @@ class Layout:
     # threshold, and hippocampal ripples arrive during these windows (Sirota et al. 2003;
     # Staresina et al. 2015). Modelled as background excitation onto cortical cells in sleep.
     g_spont_ctx: float = 0.0
+    # Acetylcholine gates hippocampal learning: muscarinic activation facilitates LTP (Huerta &
+    # Lisman 1993), and in deep sleep, with acetylcholine low, the hippocampus replays without
+    # re-encoding (Hasselmo 1999). ach_ltp is the share of hippocampal learning speed that needs
+    # muscarinic drive (0 = no gating). The slow cortical links are not gated.
+    ach_ltp: float = 0.0
+    k_post_ctx: float = -1.0     # cortex -> cortex learning rule; -1 = same as k_post
 
 
 def _pairs(n_pre: int, n_post: int, p: float, rng: np.random.Generator, no_self: bool = False,
@@ -234,8 +240,9 @@ class Hippocampus:
                 S[key] = excitatory(self.cells, self.cells, r, learn="event", name=key, i=i, j=j)
                 S[key].g_unit = g * nS
                 S[key].namespace["eta"] = eta
-                if L.k_post >= 0:
-                    S[key].namespace["k_post"] = L.k_post
+                kp = L.k_post_ctx if (key == "ctx_rec" and L.k_post_ctx >= 0) else L.k_post
+                if kp >= 0:
+                    S[key].namespace["k_post"] = kp
                 self.learning.append(key)
         # 5. inhibition
         i, j, g, f, t = build([("dgi_dg", o["dg_i"][0], L.n_dg_inh, "dg", L.p_from_inh, L.g_inh_dg, 0),
@@ -291,8 +298,10 @@ class Hippocampus:
 
     def mode(self, ach: float, plastic: bool):
         self.ach = ach
+        gate = (1.0 - self.L.ach_ltp) + self.L.ach_ltp * muscarinic_drive(replace(self.r, ach=ach))
         for k in self.learning:
-            self.S[k].plastic = 1.0 if (plastic and self.can_learn) else 0.0
+            on = 1.0 if (plastic and self.can_learn) else 0.0
+            self.S[k].plastic = on * (1.0 if k == "ctx_rec" else gate)
         self.apply()
 
     def disconnect_hippocampus(self, off: bool = True):
