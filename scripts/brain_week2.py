@@ -8,8 +8,10 @@ C1  store and recall: 10 experiences are each shown once in learning mode, then 
     higher than in the same circuit with learning switched off (the control).
 C2  pattern separation: 5 pairs of experiences that share 80% of their input cells.
     Pass: DG codes are less similar than the inputs were (by >= 0.1), AND CA3 codes are less
-    similar with DG than with DG removed. "DG removed" = mossy fibres off, with the EC -> CA3
-    strength raised until CA3 is about as active as with DG (spec change log 2026-11-05).
+    similar with DG than with DG bypassed. "DG bypassed" = mossy fibres off and replaced by
+    mossy-like input straight from EC (same inputs per CA3 cell, same facilitation), strength
+    chosen to match CA3 activity with DG (spec change log 2026-11-24; the 2026-11-05 version,
+    raising EC -> CA3, left CA3 silent).
 Settings come from the memory calibration (training seeds 21-22); these tests use FRESH seeds
 41-44 (round 2; round 1 used 31-34), run in parallel; results are averaged with their spread.
 
@@ -73,12 +75,13 @@ def _pairs_run(kw, seed):
 
 
 def c2(seed):
-    """With DG; then DG removed, with EC -> CA3 raised (x1..x16) to match CA3 activity."""
+    """With DG; then DG bypassed: mossy-like input straight from EC (spec change log 2026-11-24),
+    strength x0.25..x2 of the mossy strength, the one closest to the DG circuit's CA3 activity kept."""
     kw = layout_kw()
     on = _pairs_run({**kw, "use_dg": True}, seed)
     best = None
-    for f in (1, 2, 4, 8, 16):
-        off = _pairs_run({**kw, "use_dg": False, "g_ec_ca3": kw["g_ec_ca3"] * f}, seed)
+    for f in (0.25, 0.5, 1, 2):
+        off = _pairs_run({**kw, "use_dg": False, "dg_bypass": f}, seed)
         off["ec_boost"] = f
         if best is None or abs(off["active"] - on["active"]) < abs(best["active"] - on["active"]):
             best = off
@@ -119,7 +122,7 @@ def main():
         "## C2 pattern separation (pairs sharing 80% of input cells)\n",
         "| | input similarity | DG similarity | CA3 similarity |", "|---|---|---|---|",
         f"| with DG | {ms_([r['ec'] for r in on])} | {ms_([r['dg'] for r in on])} | {ms_([r['ca3'] for r in on])} |",
-        f"| DG removed (EC→CA3 ×{[r['ec_boost'] for r in off]}) | {ms_([r['ec'] for r in off])} | – | {ms_([r['ca3'] for r in off])} |",
+        f"| DG bypassed (EC→CA3 mossy-like ×{[r['ec_boost'] for r in off]}) | {ms_([r['ec'] for r in off])} | – | {ms_([r['ca3'] for r in off])} |",
         f"\nCA3 activity (share of cells > 10 Hz): with DG {ms_([r['active'] for r in on])}, DG removed {ms_([r['active'] for r in off])}.",
         f"\n**C2 {'PASS' if c2_ok else 'FAIL'}**: DG makes inputs less similar by {sep:+.2f} (needs ≥ 0.10); "
         f"CA3 similarity is {ca3_gain:+.2f} lower with DG than without (needs > 0).\n",

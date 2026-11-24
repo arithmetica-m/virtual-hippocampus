@@ -514,3 +514,16 @@ these right if its mechanism is right.
     scored):** a two-time-scale cortex that accumulates replay from many simulated nights with a
     simplified learning rule, the standard approach in consolidation models (McClelland et al.
     1995). This would be labelled exploratory.
+- **2026-11-24, C2 control redesigned (before any C2 re-run).** The old "DG removed" control
+  (mossy fibres off, EC → CA3 raised) left CA3 near-silent even at ×16, so the CA3 half of C2
+  could not be judged. New control, **"DG bypassed"**: mossy fibres off and replaced by
+  mossy-like input straight from EC: the same number of inputs per CA3 cell (30), the same
+  facilitation, strength = mossy strength × {0.25, 0.5, 1, 2}, keeping the one whose CA3
+  activity is closest to the DG circuit's. It has its own random stream, so all other wiring is
+  identical. This removes DG's re-coding step but keeps a strong, sparse drive to CA3, which is
+  what the DG lesion question is about (Yassa & Stark 2011). It is a control-only option
+  (`dg_bypass`, off by default) and changes nothing in the circuit used for drugs.
+  Smoke test (seed 21, 3 patterns, not a result): CA3 cells > 10 Hz: with DG 5.2%, bypass ×1
+  7.3%, ×3 10.2% (old control: ~0%). **Pass rule unchanged:** DG lowers input similarity by
+  ≥ 0.10, and CA3 codes are less similar with DG than with the bypass. Run once at the freeze on
+  seeds 51–56 with C1.

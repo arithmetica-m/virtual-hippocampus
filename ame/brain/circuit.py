@@ -69,6 +69,11 @@ class Layout:
     ach_learn: float = 1.0
     ach_recall: float = 0.3
     use_dg: bool = True
+    # C2 control only (spec change log 2026-11-24). With use_dg False and dg_bypass > 0, CA3
+    # gets mossy-like input straight from EC instead: same number of inputs per CA3 cell, same
+    # facilitation, strength g_dg_ca3 x dg_bypass. CA3 is driven as strongly as with DG, but
+    # without DG's re-coding step, so the comparison isolates pattern separation.
+    dg_bypass: float = 0.0
     fixed_in: bool = False       # equal number of inputs per cell (homeostasis); removes hub cells
     # deep sleep (week 3): acetylcholine falls, so CA3 recurrent transmission is released from
     # suppression; dentate input is nearly absent and spontaneous activity seeds ripples
@@ -263,6 +268,16 @@ class Hippocampus:
             w = np.asarray(S["fixed"].w)
             w[self.tags["fixed"] == "mossy"] = 0.0
             S["fixed"].w = w
+            if L.dg_bypass > 0:
+                # own random stream, so the rest of the wiring is identical to the DG circuit
+                k_in = L.p_dg_ca3 * L.n_dg                     # mossy inputs per CA3 cell
+                i, j = _pairs(L.n_ec, L.n_ca3, min(1.0, k_in / L.n_ec),
+                              np.random.default_rng(seed + 200003), fixed_in=True)
+                S["bypass"] = excitatory(self.ec, self.cells, r, learn=False, name="bypass",
+                                         i=i, j=j + o["ca3"][0])
+                S["bypass"].g_unit = L.g_dg_ca3 * L.dg_bypass * nS
+                S["bypass"].f_inc = L.f_mossy
+                S["bypass"].w = 1.0
         self.S = S
         # Spontaneous background excitation onto CA3 only. Awake it is off; during deep sleep it
         # is the seed for sharp-wave ripples, which are generated inside CA3 by its own recurrent
