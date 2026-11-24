@@ -556,6 +556,20 @@ these right if its mechanism is right.
     sleep synaptic downscaling (Tononi & Cirelli 2014), pre-registered before running. If C3
     still fails by 30 Nov it is recorded as failed, and D2 (which relies on interference) is
     predicted in advance to fail.
+- **2026-11-24, C3–C5 version 2 dry run** (training seeds 24–26, results/brain_week3.md).
+  - **C3 pass:** CA3 recall of the first memories after 0/10/20 overlapping memories:
+    0.97 / 0.80 / 0.80 (drop 0.17, needs ≥ 0.15; no rise). Forgetting now comes from similar
+    memories competing, as in people. To be confirmed once on fresh seeds at the freeze.
+  - **C4 FAIL:** sleep − awake +0.00 (0 of 3). The connected cortex read-out fell to 0.00 in
+    every group once the overlapping memories were learned: it always recalled the newest
+    similar memory (an intrusion), so sleep had nothing it could change.
+  - **C5 FAIL** (cortex alone 0.57 → 0.40 after sleep, 0.43 after the awake gap).
+  - **Decision, by the rule written before this run:** C4 failed on version 2, so the
+    **hippocampus-only rescope applies, with no further tries.** C4 and C5 are recorded as
+    failed. The frozen circuit has no cortex (`n_ctx = 0`). D6 is scored on hippocampal replay
+    during sleep, drug vs placebo, at most "partial" (exact measure pre-registered before any
+    drug run). Sleep downscaling is not needed (C3 passes) and is not added.
+  - Good news for D2: forgetting by interference now exists, which D2 needs.
 - **2026-11-24, C2 control redesigned (before any C2 re-run).** The old "DG removed" control
   (mossy fibres off, EC → CA3 raised) left CA3 near-silent even at ×16, so the CA3 half of C2
   could not be judged. New control, **"DG bypassed"**: mossy fibres off and replaced by
