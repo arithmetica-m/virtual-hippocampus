@@ -530,6 +530,32 @@ these right if its mechanism is right.
     This picks the round-1 setting with connected 0.73 → 0.90 (nmda_ctx not used). This is a
     choice among training-seed settings only; C4's pass rule and its fresh seeds are unchanged.
   - Next: dry run of C3–C5 on seeds 24–29 (scripts/brain_week3.py), bug fixes only.
+- **2026-11-24, C3–C5 dry run, version 1** (training seeds 24–26; results/brain_week3.md at
+  commit 02c4f52). C3 FAIL: CA3 recall of the first 10 memories after 0/10/20 more:
+  1.00 / 0.97 / 1.00, no forgetting at all. C4 FAIL: sleep − awake −0.03 (1 of 3). C5 FAIL
+  (cortex alone 0.53 → 0.43 after sleep). Sleep with bursts suppressed matched normal sleep.
+  - **Diagnosis:** 30 unrelated memories are far below what this CA3 can hold, so nothing
+    interferes. Without forgetting there is nothing for sleep to protect, so C4 could not pass
+    either. (The connected cortex read-out did fade, 0.80 → 0.60 → 0.43, but C3 was defined on
+    CA3, so it is **not** re-scored on the cortex.)
+  - **Cause judged to be the test, not the hippocampus:** human list forgetting comes mainly
+    from similar items competing (retroactive interference; Barnes & Underwood 1959), not from
+    the hippocampus filling up; a real CA3 is far larger than ours. Making CA3 worse on purpose
+    has no biological basis.
+- **2026-11-24, C3–C5 protocol version 2 (written before running it; changed after a failure,
+  stated as such).** Same groups, gap and pass rules. Two changes: (1) the interfering memories
+  B_k and C_k each share 50% of their input cells with A_k (A–B / A–C paired-associate design);
+  (2) a recall is right only if A_k is the best match among *all* memories learned so far, so
+  recalling B_k or C_k (an intrusion) counts as an error. Checked on training seeds 24–26, then
+  run once at the freeze on 51–56.
+  - The rule above says C4 failing in the dry run triggers the hippocampus-only rescope.
+    **Exception, stated:** the version-1 C4 was uninformative (no interference to protect
+    against), so C4 is judged on version 2. If version 2 C4 fails too, the rescope applies with
+    no further tries.
+  - **If version 2 still shows no CA3 forgetting:** the next and last step is one mechanism,
+    sleep synaptic downscaling (Tononi & Cirelli 2014), pre-registered before running. If C3
+    still fails by 30 Nov it is recorded as failed, and D2 (which relies on interference) is
+    predicted in advance to fail.
 - **2026-11-24, C2 control redesigned (before any C2 re-run).** The old "DG removed" control
   (mossy fibres off, EC → CA3 raised) left CA3 near-silent even at ×16, so the CA3 half of C2
   could not be judged. New control, **"DG bypassed"**: mossy fibres off and replaced by

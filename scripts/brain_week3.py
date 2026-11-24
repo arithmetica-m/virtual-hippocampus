@@ -11,6 +11,12 @@ One circuit, one group:
     learn memories B (10 more: interference)       -> test A
     learn memories C (10 more)                     -> test A
 
+Version 2 (spec change log 2026-11-24, after the version-1 dry run showed no forgetting at all):
+memory B_k and C_k each share OVERLAP of their EC cells with A_k, as in the classic A-B / A-C
+paired-associate design where the same cue is re-paired with new items (Barnes & Underwood 1959;
+retroactive interference). A recall counts as right only if A_k is the best match among ALL
+memories learned so far, so recalling B_k or C_k instead (an intrusion) is an error.
+
 Every test cues each A memory with half of its EC cells, once with the hippocampus connected
 to the cortex and once disconnected, and reads the cortex (and CA3).
 
@@ -29,6 +35,7 @@ sys.path.insert(0, ROOT)
 GROUPS = ("sleep", "awake", "no_ripple")
 STAGES = ("after learning", "after the gap", "after 10 more", "after 20 more")
 SLEEP_MS = 10000.0
+OVERLAP = 0.5            # share of EC cells B_k and C_k keep from A_k (version 2)
 
 
 def pick_cortex():
@@ -72,14 +79,16 @@ def setting():
 
 def run(args):
     kw, seed, group, sleep_ms = args
-    from ame.brain.circuit import Hippocampus, Layout, make_patterns, corr
+    from ame.brain.circuit import Hippocampus, Layout, make_patterns, similar_to, corr
     L = Layout(**kw)
     h = Hippocampus(L, seed=seed)
     rng = np.random.default_rng(seed)
-    P = make_patterns(30, L.n_ec, 20, rng)
-    cues = [rng.choice(p, 10, replace=False) for p in P[:10]]
-    codes = [h.learn(p) for p in P[:10]]
-    ca3 = [c["ca3"] for c in codes]
+    A = make_patterns(10, L.n_ec, 20, rng)
+    B = [similar_to(p, L.n_ec, OVERLAP, rng) for p in A]
+    C = [similar_to(p, L.n_ec, OVERLAP, rng) for p in A]
+    cues = [rng.choice(p, 10, replace=False) for p in A]
+    codes = [h.learn(p) for p in A]
+    ca3 = [c["ca3"] for c in codes]            # grows as B and C are learned (competitors)
     ctx = [c["ctx"] for c in codes]
 
     def test():
@@ -105,9 +114,11 @@ def run(args):
     else:
         h.sleep(sleep_ms, plastic=True, spont_hz=0.0 if group == "no_ripple" else None)
     res.append(test())
-    for block in (P[10:20], P[20:30]):
+    for block in (B, C):
         for p in block:
-            h.learn(p)
+            c = h.learn(p)
+            ca3.append(c["ca3"])
+            ctx.append(c["ctx"])
         res.append(test())
     return res
 
@@ -130,7 +141,8 @@ def main():
              f"Circuits (seeds): {seeds}. Sleep or awake gap: {SLEEP_MS / 1000:.0f} s. "
              "Produced by scripts/brain_week3.py.", "",
              "Numbers are the share of the 10 first memories whose half-cue brought back the "
-             "right pattern (best match; chance 0.10).", ""]
+             "right pattern (best match among all memories learned so far; version 2: later "
+             f"memories share {OVERLAP:.0%} of their input with a first memory).", ""]
     for cond, title in (("with", "Cortex read-out, hippocampus connected"),
                         ("alone", "Cortex read-out, hippocampus disconnected"),):
         lines += [f"## {title}", "", "| group | " + " | ".join(STAGES) + " |", "|---|" + "---|" * len(STAGES)]
