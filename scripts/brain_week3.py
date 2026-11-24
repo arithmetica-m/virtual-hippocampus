@@ -38,20 +38,26 @@ def pick_cortex():
     cortex is kept only as the read-out for C4/D6 (recall with the hippocampus connected): take
     the setting with the largest connected-cortex gain after sleep among those where CA3 recall
     did not drop; ties go to the lower cortex-alone rate before sleep."""
-    for name in ("brain_calibration_cortex_r2.json", "brain_calibration_cortex.json"):
+    # Amended 2026-11-24 after round 2 was seen (logged in the spec): both rounds' stage-2 rows
+    # are pooled (same seeds 24-29), and a candidate must have a working connected cortex
+    # (recall >= 0.5 after sleep, chance 0.1) before gain is compared. The first version took
+    # round 2 alone and would have picked a near-chance cortex (0.13 -> 0.32).
+    rows = []
+    for name in ("brain_calibration_cortex.json", "brain_calibration_cortex_r2.json"):
         path = os.path.join(ROOT, "results", name)
         if os.path.exists(path):
-            break
-    else:
+            with open(path) as f:
+                rows += [dict(r, src=name) for r in json.load(f)]
+    if not rows:
         return None, "none"
-    with open(path) as f:
-        rows = json.load(f)
     hit = [r for r in rows if r["alone_after"] - r["alone_before"] >= 0.20]
     if hit:
-        return max(hit, key=lambda r: r["score"])["kw"], name + ": C5 target reached"
-    ok = [r for r in rows if r["ca3_after"] >= r["ca3_before"]] or rows
+        best = max(hit, key=lambda r: r["score"])
+        return best["kw"], best["src"] + ": C5 target reached"
+    ok = [r for r in rows if r["ca3_after"] >= r["ca3_before"] and r["with_after"] >= 0.5] or rows
     best = max(ok, key=lambda r: (r["with_after"] - r["with_before"], -r["alone_before"]))
-    return best["kw"], name + ": C5 target not reached, picked by connected-cortex gain"
+    return best["kw"], (best["src"] + f": C5 target not reached; connected cortex "
+                        f"{best['with_before']:.2f} -> {best['with_after']:.2f}")
 
 
 def setting():

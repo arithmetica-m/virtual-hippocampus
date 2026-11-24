@@ -514,6 +514,22 @@ these right if its mechanism is right.
     scored):** a two-time-scale cortex that accumulates replay from many simulated nights with a
     simplified learning rule, the standard approach in consolidation models (McClelland et al.
     1995). This would be labelled exploratory.
+- **2026-11-24, cortex search round 2 (cortical NMDA plateaus): failed. C5 recorded as FAILED.**
+  (results/brain_calibrate_cortex_r2.log, brain_calibration_cortex_r2.json)
+  - Stage 1 best was already short (cortex alone 0.33 → 0.47). Stage 2 (seeds 24–29): best
+    cortex-alone change +0.05 (0.07 → 0.12, chance 0.10); 3 of 6 settings got worse after sleep.
+  - Stronger cortical NMDA mostly broke the cortex: in 4 of 6 settings even connected recall was
+    near chance (0.10–0.32). Likely reason: the slow NMDA current smears activity across
+    memories, so cortical patterns stop being distinct. CA3 was again untouched (0.95 → 0.95).
+  - **C5: FAILED** (round 1 best +0.10, round 2 best +0.05; target +0.20). Per the entry above,
+    no round 3; the reason (one 10-s nap vs weeks of human consolidation) goes in the write-up.
+  - **Amendment to the cortex-picking rule, made after seeing round 2 (stated as such):** the
+    rule written this morning took round 2 alone and the largest connected gain, which would
+    have picked a near-chance cortex (0.13 → 0.32). Changed to: pool both rounds' stage-2 rows
+    (same seeds 24–29) and require connected recall ≥ 0.5 after sleep before comparing gains.
+    This picks the round-1 setting with connected 0.73 → 0.90 (nmda_ctx not used). This is a
+    choice among training-seed settings only; C4's pass rule and its fresh seeds are unchanged.
+  - Next: dry run of C3–C5 on seeds 24–29 (scripts/brain_week3.py), bug fixes only.
 - **2026-11-24, C2 control redesigned (before any C2 re-run).** The old "DG removed" control
   (mossy fibres off, EC → CA3 raised) left CA3 near-silent even at ×16, so the CA3 half of C2
   could not be judged. New control, **"DG bypassed"**: mossy fibres off and replaced by

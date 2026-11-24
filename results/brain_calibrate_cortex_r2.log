@@ -1,0 +1,14 @@
+STAGE 1 (seeds 21-23), best 6:
+-0.07 | cortex alone 0.33 -> 0.47 | cortex connected 0.57 -> 0.73 | CA3 0.93 -> 0.87 | g_spont_ctx 1.72 g_idx 8.67 g_ec_ctx 6.46 eta_ctx 3.1 k_post_ctx 1.8 g_ctx_rec 5.8 w0_ctx 0.0225 g_inh_ctx 14.3 nmda_ctx 1.4
+-0.13 | cortex alone 0.07 -> 0.13 | cortex connected 0.10 -> 0.20 | CA3 0.93 -> 0.87 | g_spont_ctx 1.63 g_idx 11.1 g_ec_ctx 6.16 eta_ctx 2.15 k_post_ctx 1.6 g_ctx_rec 19.8 w0_ctx 0.0202 g_inh_ctx 26.4 nmda_ctx 1.26
+-0.13 | cortex alone 0.07 -> 0.10 | cortex connected 0.10 -> 0.20 | CA3 0.93 -> 0.87 | g_spont_ctx 1.83 g_idx 11.3 g_ec_ctx 5.58 eta_ctx 1.6 k_post_ctx 2.52 g_ctx_rec 24.7 w0_ctx 0.0281 g_inh_ctx 24.3 nmda_ctx 1.29
+-0.17 | cortex alone 0.07 -> 0.10 | cortex connected 0.07 -> 0.13 | CA3 0.93 -> 0.87 | g_spont_ctx 1.12 g_idx 11.7 g_ec_ctx 5.99 eta_ctx 4.29 k_post_ctx 2.05 g_ctx_rec 19.8 w0_ctx 0.0442 g_inh_ctx 21.8 nmda_ctx 1.12
+-0.17 | cortex alone 0.23 -> 0.27 | cortex connected 0.87 -> 0.90 | CA3 0.93 -> 0.87 | g_spont_ctx 1.25 g_idx 4.69 g_ec_ctx 5.85 eta_ctx 1.14 k_post_ctx 2.18 g_ctx_rec 5.42 w0_ctx 0.0953 g_inh_ctx 10.4 nmda_ctx 0.673
+-0.20 | cortex alone 0.07 -> 0.07 | cortex connected 0.13 -> 0.13 | CA3 0.93 -> 0.87 | g_spont_ctx 1.44 g_idx 11.8 g_ec_ctx 5.77 eta_ctx 5.89 k_post_ctx 2.79 g_ctx_rec 15.6 w0_ctx 0.0762 g_inh_ctx 18.5 nmda_ctx 1.35
+STAGE 2 (seeds 24-29), re-scored:
++0.03 | cortex alone 0.07 -> 0.12 | cortex connected 0.10 -> 0.25 | CA3 0.95 -> 0.95 | g_spont_ctx 1.83 g_idx 11.3 g_ec_ctx 5.58 eta_ctx 1.6 k_post_ctx 2.52 g_ctx_rec 24.7 w0_ctx 0.0281 g_inh_ctx 24.3 nmda_ctx 1.29
+-0.13 | cortex alone 0.10 -> 0.08 | cortex connected 0.13 -> 0.32 | CA3 0.95 -> 0.95 | g_spont_ctx 1.63 g_idx 11.1 g_ec_ctx 6.16 eta_ctx 2.15 k_post_ctx 1.6 g_ctx_rec 19.8 w0_ctx 0.0202 g_inh_ctx 26.4 nmda_ctx 1.26
+-0.15 | cortex alone 0.12 -> 0.10 | cortex connected 0.10 -> 0.13 | CA3 0.95 -> 0.95 | g_spont_ctx 1.12 g_idx 11.7 g_ec_ctx 5.99 eta_ctx 4.29 k_post_ctx 2.05 g_ctx_rec 19.8 w0_ctx 0.0442 g_inh_ctx 21.8 nmda_ctx 1.12
+-0.20 | cortex alone 0.12 -> 0.08 | cortex connected 0.15 -> 0.12 | CA3 0.95 -> 0.95 | g_spont_ctx 1.44 g_idx 11.8 g_ec_ctx 5.77 eta_ctx 5.89 k_post_ctx 2.79 g_ctx_rec 15.6 w0_ctx 0.0762 g_inh_ctx 18.5 nmda_ctx 1.35
+-0.27 | cortex alone 0.32 -> 0.28 | cortex connected 0.83 -> 0.87 | CA3 0.95 -> 0.95 | g_spont_ctx 1.25 g_idx 4.69 g_ec_ctx 5.85 eta_ctx 1.14 k_post_ctx 2.18 g_ctx_rec 5.42 w0_ctx 0.0953 g_inh_ctx 10.4 nmda_ctx 0.673
+-0.43 | cortex alone 0.42 -> 0.35 | cortex connected 0.63 -> 0.70 | CA3 0.95 -> 0.95 | g_spont_ctx 1.72 g_idx 8.67 g_ec_ctx 6.46 eta_ctx 3.1 k_post_ctx 1.8 g_ctx_rec 5.8 w0_ctx 0.0225 g_inh_ctx 14.3 nmda_ctx 1.4
