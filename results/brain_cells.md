@@ -20,3 +20,5 @@ Each block on its own, compared with textbook physiology (not with any drug's me
 | P3 blocking NMDA prevents potentiation (fast rule) | pass | change +0.000 |
 | P4 timing matters: post-before-pre depresses (fast rule; Bi & Poo 1998) | pass | pre->post +0.398, post->pre -0.459 (emerges from the calcium rule) |
 | P5 fast rule agrees with exact rule on every protocol | pass | paired: +0.52 vs +0.40; pre_only: +0.00 vs +0.00; post_only: +0.00 vs +0.00; blocked: +0.00 vs +0.00; reverse: -1.16 vs -0.46 |
+| P6 circuit setting (k_post 1.01): single spikes do not potentiate, bursts do | pass | 1 spike -0.097, 2 spikes +0.333, 3-spike burst +0.794 |
+| P7 circuit setting: burst potentiation still needs both sides, NMDA, and pre-before-post | pass | pre only +0.000, post burst only -0.226, NMDA blocked -0.226, burst before pre -0.248 |

@@ -582,6 +582,11 @@ these right if its mechanism is right.
     and unit tests must pass.
   - Results go to results/calibration_final.md whatever they are; then `git tag freeze-v1`.
     A failure on fresh seeds is recorded as a failure, not re-tuned.
+- **2026-11-26, freeze result (fresh seeds 51–56, run once; results/calibration_final.md).**
+  18/18 building-block checks and 7/7 unit tests pass. **C1 pass** (85% right memory, +0.35
+  over no learning), **C2 pass** (DG +0.16; CA3 0.64 vs 0.79 with the bypass, CA3 equally active
+  in both), **C3 pass** (0.85 / 0.73 / 0.57). C4 and C5 failed earlier and stay failed. The
+  circuit is frozen: git tag `freeze-v1`.
 - **2026-11-24, C2 control redesigned (before any C2 re-run).** The old "DG removed" control
   (mossy fibres off, EC → CA3 raised) left CA3 near-silent even at ×16, so the CA3 half of C2
   could not be judged. New control, **"DG bypassed"**: mossy fibres off and replaced by
