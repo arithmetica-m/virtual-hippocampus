@@ -570,6 +570,18 @@ these right if its mechanism is right.
     during sleep, drug vs placebo, at most "partial" (exact measure pre-registered before any
     drug run). Sleep downscaling is not needed (C3 passes) and is not added.
   - Good news for D2: forgetting by interference now exists, which D2 needs.
+- **2026-11-26, the freeze (written before the fresh-seed run).**
+  - **Frozen setting:** results/frozen_setting.json = the round-2 hippocampus setting
+    (brain_calibration_sleep.json) + `ach_ltp = 1` + `n_ctx = 0` (no cortex). No setting is
+    changed after this; drug and disease work may not touch it.
+  - **Run once, fresh seeds 51–56, pass rules unchanged:** C1 (best match ≥ 80% and learning
+    gain ≥ +0.15; scripts/brain_week2.py), C2 (DG lowers input similarity by ≥ 0.10 and CA3
+    codes less similar with DG than with the DG bypass), C3 version 2 (drop ≥ 0.15 after 20
+    overlapping memories, no rise > 0.05; scripts/brain_week3.py 51 … 56). C4/C5 are not run
+    (recorded failed). Before that: all building-block checks (scripts/brain_cell_checks.py)
+    and unit tests must pass.
+  - Results go to results/calibration_final.md whatever they are; then `git tag freeze-v1`.
+    A failure on fresh seeds is recorded as a failure, not re-tuned.
 - **2026-11-24, C2 control redesigned (before any C2 re-run).** The old "DG removed" control
   (mossy fibres off, EC → CA3 raised) left CA3 near-silent even at ×16, so the CA3 half of C2
   could not be judged. New control, **"DG bypassed"**: mossy fibres off and replaced by

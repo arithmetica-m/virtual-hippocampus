@@ -68,6 +68,11 @@ def pick_cortex():
 
 
 def setting():
+    frozen = os.path.join(ROOT, "results", "frozen_setting.json")
+    if os.path.exists(frozen):                      # after the freeze: hippocampus only
+        print("setting: results/frozen_setting.json (no cortex)", flush=True)
+        with open(frozen) as f:
+            return json.load(f)["kw"]
     with open(os.path.join(ROOT, "results", "brain_calibration_sleep.json")) as f:
         kw = json.load(f)[0]["kw"]
     ctx, why = pick_cortex()
@@ -89,7 +94,8 @@ def run(args):
     cues = [rng.choice(p, 10, replace=False) for p in A]
     codes = [h.learn(p) for p in A]
     ca3 = [c["ca3"] for c in codes]            # grows as B and C are learned (competitors)
-    ctx = [c["ctx"] for c in codes]
+    none = np.zeros(1)                         # no cortex (frozen circuit): cortex numbers stay 0
+    ctx = [c.get("ctx", none) for c in codes]
 
     def test():
         out = {}
@@ -99,7 +105,7 @@ def run(args):
             own_x, own_h = [], []
             for k, cue in enumerate(cues):
                 h.recall(cue)
-                cx = [corr(h.last["ctx"], c) for c in ctx]
+                cx = [corr(h.last.get("ctx", none), c) for c in ctx]
                 ch = [corr(h.last["ca3"], c) for c in ca3]
                 hit_x += int(np.argmax(cx) == k); own_x.append(cx[k])
                 hit_h += int(np.argmax(ch) == k); own_h.append(ch[k])
@@ -118,7 +124,7 @@ def run(args):
         for p in block:
             c = h.learn(p)
             ca3.append(c["ca3"])
-            ctx.append(c["ctx"])
+            ctx.append(c.get("ctx", none))
         res.append(test())
     return res
 
@@ -166,6 +172,12 @@ def main():
     c5 = (s_after - s_before >= 0.20) and (s_after - a_after >= 0.20)
     lines += ["## Tests", "", "| test | result | numbers |", "|---|---|---|",
               f"| C3 memories fade as more are learned | {'pass' if c3 else 'FAIL'} | CA3 best-match rate after 0 / 10 / 20 more memories: {f0:.2f} / {f1:.2f} / {f2:.2f} |",
+              ]
+    if kw.get("n_ctx", 0) == 0:
+        lines += ["| C4, C5 | not run | no cortex in the frozen circuit; both recorded as FAILED in the "
+                  "2026-11-24 dry runs (spec change log) |", ""]
+    else:
+        lines += [
               f"| C4 sleep protects against later interference | {'pass' if c4 else 'FAIL'} | sleep minus awake: {d4.mean():+.2f}, higher in {(d4 > 0).sum()} of {n} circuits |",
               f"| C5 cortex holds the memory without the hippocampus | {'pass' if c5 else 'FAIL'} | cortex alone: before sleep {s_before:.2f}, after sleep {s_after:.2f}, after awake gap {a_after:.2f} |",
               ""]

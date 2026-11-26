@@ -27,13 +27,15 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 
-SEEDS = [41, 42, 43, 44]          # round 2 fresh seeds (31-34 were used for round 1)
+# Freeze run (2026-11-26): fresh seeds 51-56 and the frozen setting. Earlier rounds used 31-34
+# and 41-44 with results/brain_calibration_memory*.json.
+SEEDS = [int(a) for a in sys.argv[1:]] or [51, 52, 53, 54, 55, 56]
 N_MEM, K_ACTIVE = 10, 20
 
 
 def layout_kw():
-    with open(os.path.join(ROOT, "results", "brain_calibration_memory_r2.json")) as f:
-        return json.load(f)[0]["kw"]
+    with open(os.path.join(ROOT, "results", "frozen_setting.json")) as f:
+        return json.load(f)["kw"]
 
 
 def c1(args):
@@ -94,7 +96,7 @@ def ms_(xs):
 
 
 def main():
-    with Pool(8) as pool:
+    with Pool(12) as pool:
         r1 = pool.map(c1, [(s, l) for s in SEEDS for l in (True, False)])
         r2 = pool.map(c2, SEEDS)
     with open(os.path.join(ROOT, "results", "brain_week2_raw.json"), "w") as f:      # keep raw numbers first
@@ -111,7 +113,7 @@ def main():
     c2_ok = sep >= 0.1 and ca3_gain > 0
     lines = [
         "# Virtual brain, week 2: the hippocampus stores and recalls (calibration, no drugs)\n",
-        "Produced by scripts/brain_week2.py; 4 seeds each; ± is the standard error.\n",
+        f"Produced by scripts/brain_week2.py; seeds {SEEDS}; ± is the standard error.\n",
         "## C1 store and recall from half a cue\n",
         "| | recall (correlation with the stored code) | right memory is best match |",
         "|---|---|---|",

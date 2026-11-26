@@ -1,0 +1,31 @@
+{
+ "kw": {
+  "g_ec_dg": 13.914262774721813,
+  "g_inh_dg": 26.126086300733405,
+  "g_ec_inh": 1.5683467598025138,
+  "g_to_inh": 4.833896340727771,
+  "g_dg_ca3": 7.283390344110058,
+  "g_inh_ca3": 36.389119873296934,
+  "g_ec_ca3": 2.3819299041321895,
+  "learn_ms": 1000.0,
+  "fixed_in": true,
+  "spont_hz": 1000.0,
+  "g_to_inh_ca3": 3.093669024126721,
+  "p_mossy_i": 0.009810618278429039,
+  "g_mossy_i": 6.418629700311113,
+  "g_rec": 19.09341171546464,
+  "w0_rec": 0.04381267193802382,
+  "eta_rec": 23.363289233234667,
+  "eta_ec": 19.777251814001577,
+  "ach_recall": 0.3223956911671432,
+  "g_spont": 1.9534797233565486,
+  "f_mossy": 1.122479621212973,
+  "n_ca3": 800,
+  "n_ca3_inh": 120,
+  "k_post": 1.0118518164305017,
+  "b_ahp": 0.033480821053925795,
+  "n_ctx": 0,
+  "ach_ltp": 1.0
+ },
+ "note": "Frozen circuit (freeze-v1). Hippocampus setting from brain_calibration_sleep.json round 2; ach_ltp=1 (2026-11-23); no cortex (rescope 2026-11-24). Do not edit after the freeze tag."
+}
