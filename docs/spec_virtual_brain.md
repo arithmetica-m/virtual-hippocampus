@@ -587,6 +587,39 @@ these right if its mechanism is right.
   over no learning), **C2 pass** (DG +0.16; CA3 0.64 vs 0.79 with the bypass, CA3 equally active
   in both), **C3 pass** (0.85 / 0.73 / 0.57). C4 and C5 failed earlier and stay failed. The
   circuit is frozen: git tag `freeze-v1`.
+- **2026-11-26, Step B pre-registration: drug layer and D1–D6 protocols (written before any
+  drug was run on any seed).**
+  - **Bug fix after the freeze:** drugs that raise acetylcholine could not reach the circuit
+    (the brain-state level overwrote it). Added `Receptors.ach_gain` (multiplier on the
+    state's acetylcholine level), 1.0 without a drug. With 1.0 the arithmetic is unchanged
+    (x × 1.0 = x exactly), so the freeze results stand without a re-run; no setting changed.
+  - **Change to 6.1 (stated):** drug strength is not computed from brain concentrations.
+    Each drug is entered as its target and kind of action (data/drugs.json, sources given),
+    and every drug runs across the same sweep of **levels 0.1, 0.3, 0.5, 0.7, 0.9** = share of
+    the target engaged (receptor occupancy, or enzyme inhibition). Reason: brain concentrations
+    are uncertain, and a fixed sweep from light to near-complete covers the clinical range
+    without anyone choosing a dose. Rules (ame/brain/drugs.py): antagonist × (1 − level);
+    positive modulator × (1 + level); cholinesterase inhibitor: acetylcholine × 1/(1 − level)
+    (steady state = production / clearance). Memantine = plain NMDA antagonist (stated
+    simplification; A2 only). The resulting changes reproduce table 6.2.
+  - **Protocols (scripts/brain_drugs.py), frozen circuit, seeds 61–72, 12 circuits:**
+    - D1–D3: learn list 1 (10 memories) drug-free → drug on → learn list 2 (each list-2 memory
+      shares 50% of its input with a list-1 memory, as in C3) → test both lists with the drug on.
+      Read-out: share of half-cues whose best match among all 20 memories is right.
+      At each level, drug − placebo paired by circuit; "impaired" = below −2 SE, "worse"/"better"
+      likewise. **Pass:** list 2 impaired and list 1 not worse at ≥ 3 of 5 levels.
+      **Partial:** list 2 impaired at ≥ 3 levels but list 1 also worse. Else **fail.**
+      D2 additionally reports at how many levels list 1 is *better* (retrograde facilitation).
+    - D4: scopolamine at each level, with vs without donepezil at the same level. **Pass:**
+      donepezil improves list 2 over scopolamine alone (> 2 SE) at ≥ 3 of 5 levels.
+    - D5: placebo. The simulation is deterministic, so this is a pipeline check only, reported
+      as such; the noise floor is the spread across circuits.
+    - D6 (no cortex, proxy, at most **partial**): learn list 1 drug-free → 10-s gap asleep or
+      awake, physostigmine or placebo during the gap only → test drug-free. Replay strength =
+      summed selectivity of sleep bursts (definition of brain_calibrate_sleep.py). **Partial:**
+      drug in sleep lowers replay strength (< −2 SE) while the drug awake does not lower later
+      recall, at ≥ 3 of 5 levels. Else **fail.** Recall after the gap is reported too.
+  - Honesty note for D1 stays (acetylcholine gates learning, `ach_ltp`).
 - **2026-11-24, C2 control redesigned (before any C2 re-run).** The old "DG removed" control
   (mossy fibres off, EC → CA3 raised) left CA3 near-silent even at ×16, so the CA3 half of C2
   could not be judged. New control, **"DG bypassed"**: mossy fibres off and replaced by

@@ -302,7 +302,7 @@ class Hippocampus:
         """Push receptor strengths (a drug, or the mode's acetylcholine) into the circuit."""
         if receptors is not None:
             self.r = replace(receptors, ach=self.ach)
-        r = replace(self.r, ach=self.ach)
+        r = replace(self.r, ach=self.ach * self.r.ach_gain)
         for k, s in self.S.items():
             if k == "inh":
                 s.gaba_scale = r.gaba_a
@@ -319,7 +319,7 @@ class Hippocampus:
 
     def mode(self, ach: float, plastic: bool):
         self.ach = ach
-        gate = (1.0 - self.L.ach_ltp) + self.L.ach_ltp * muscarinic_drive(replace(self.r, ach=ach))
+        gate = (1.0 - self.L.ach_ltp) + self.L.ach_ltp * muscarinic_drive(replace(self.r, ach=ach * self.r.ach_gain))
         for k in self.learning:
             on = 1.0 if (plastic and self.can_learn) else 0.0
             self.S[k].plastic = on * (1.0 if k == "ctx_rec" else gate)

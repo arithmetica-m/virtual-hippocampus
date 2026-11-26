@@ -41,6 +41,11 @@ class Receptors:
     gaba_a: float = 1.0
     ach: float = 1.0        # acetylcholine level acting on muscarinic receptors (awake ~1, deep sleep ~0.1)
     muscarinic: float = 1.0 # share of muscarinic receptors not blocked
+    # Multiplier on the acetylcholine level set by the brain state. A cholinesterase inhibitor
+    # slows acetylcholine breakdown, so the level rises at every state, awake or asleep.
+    # 1.0 = no drug (added after the freeze, 2026-11-26: the level was otherwise overwritten by
+    # the state, so these drugs had no route into the circuit; with 1.0 nothing changes).
+    ach_gain: float = 1.0
 
 
 MG_MM = 1.0                                   # extracellular magnesium, mM
