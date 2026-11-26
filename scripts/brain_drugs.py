@@ -117,23 +117,47 @@ def diff(drug, placebo, key):
     return float(d.mean()), float(d.std(ddof=1) / np.sqrt(len(d)))
 
 
+PROGRESS = os.path.join(ROOT, "results", "drugs_healthy_progress.jsonl")
+
+
+def job(task):
+    """One simulation. task = (kind, key, seed, args); returns it with its result."""
+    kind, key, seed, args = task
+    r = gap_run(args) if kind == "gap" else lists_run(args)
+    return kind, key, seed, {k: float(v) for k, v in r.items()}
+
+
 def main():
-    jobs_l = [(s, {}) for s in SEEDS]
-    keys_l = [("placebo", 0.0)] * len(SEEDS)
+    """Every finished simulation is appended to PROGRESS at once, so an interrupted run
+    (battery, sleep, crash) restarts where it stopped: finished ones are skipped."""
+    tasks = []
+    for x in (0.0,) + LEVELS:                    # longest jobs (sleep) first
+        for st in ("sleep", "awake"):
+            tasks += [("gap", f"{st}@{x}", s, (s, st, x)) for s in SEEDS]
+    tasks += [("lists", "placebo@0.0", s, (s, {})) for s in SEEDS]
     for name, f in LIST_DRUGS.items():
         for x in LEVELS:
-            jobs_l += [(s, f(x)) for s in SEEDS]
-            keys_l += [(name, x)] * len(SEEDS)
-    jobs_g = [(s, st, x) for st in ("sleep", "awake") for x in (0.0,) + LEVELS for s in SEEDS]
-    with Pool(12) as pool:
-        res_g = pool.map(gap_run, jobs_g)        # longest jobs first
-        res_l = pool.map(lists_run, jobs_l)
-    L_ = {}
-    for k, r in zip(keys_l, res_l):
-        L_.setdefault(f"{k[0]}@{k[1]}", []).append(r)
-    G = {}
-    for (s, st, x), r in zip(jobs_g, res_g):
-        G.setdefault(f"{st}@{x}", []).append(r)
+            tasks += [("lists", f"{name}@{x}", s, (s, f(x))) for s in SEEDS]
+    done = {}
+    if os.path.exists(PROGRESS):
+        with open(PROGRESS, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    d = json.loads(line)
+                    done[(d["kind"], d["key"], d["seed"])] = d["r"]
+    todo = [t for t in tasks if (t[0], t[1], t[2]) not in done]
+    print(f"{len(tasks)} simulations, {len(done)} already done, {len(todo)} to run", flush=True)
+    if todo:
+        with Pool(12) as pool, open(PROGRESS, "a", encoding="utf-8") as out:
+            for n, (kind, key, seed, r) in enumerate(pool.imap_unordered(job, todo), 1):
+                out.write(json.dumps(dict(kind=kind, key=key, seed=seed, r=r)) + "\n")
+                out.flush()
+                done[(kind, key, seed)] = r
+                if n % 12 == 0:
+                    print(f"  {n}/{len(todo)} done", flush=True)
+    L_, G = {}, {}
+    for kind, key, seed, _ in tasks:              # fixed seed order, so drug and placebo pair up
+        (G if kind == "gap" else L_).setdefault(key, []).append(done[(kind, key, seed)])
     with open(os.path.join(ROOT, "results", "drugs_healthy_raw.json"), "w") as f:
         json.dump(dict(seeds=SEEDS, levels=LEVELS, lists=L_, gap=G), f, indent=1)
     report(L_, G)
