@@ -700,3 +700,7 @@ these right if its mechanism is right.
     touches the per-synapse disease changes.
   - Fresh seeds 81–92, run once. Activity (share of DG/CA3 cells > 10 Hz) reported for every
     condition. Results → `results/disease.md`.
+- **2026-11-28, AD2 trimmed to save time (before any counted disease run; only the training-seed
+  smoke test exists).** Levetiracetam levels 0.7 and 0.9 are not run, on diseased or healthy
+  circuits (they were reported only, never scored). Scored parts unchanged: AD1 all levels, AD2
+  levels 0.1–0.5, 12 seeds. 204 simulations instead of 252.

@@ -24,6 +24,7 @@ from ame.brain.drugs import LEVELS  # noqa: E402
 SEEDS = [int(a) for a in sys.argv[1:]] or list(range(81, 93))
 OVERLAP = 0.5
 AD2_INH = 0.5                      # AD2 circuit: middle of the AD1b sweep (pre-registered)
+LEV_LEVELS = LEVELS[:3]            # only the scored low levels are run (change log 2026-11-28, to save time)
 PROGRESS = os.path.join(ROOT, "results", "disease_progress.jsonl")
 
 
@@ -71,8 +72,9 @@ def tasks():
     for x in LEVELS:
         t += [(f"ec_loss@{x}", s, (s, x, 0.0, 0.0)) for s in SEEDS]
         t += [(f"inh_loss@{x}", s, (s, 0.0, x, 0.0)) for s in SEEDS]
-        t += [(f"lev_disease@{x}", s, (s, 0.0, AD2_INH, x)) for s in SEEDS]
-        t += [(f"lev_healthy@{x}", s, (s, 0.0, 0.0, x)) for s in SEEDS]
+        if x in LEV_LEVELS:
+            t += [(f"lev_disease@{x}", s, (s, 0.0, AD2_INH, x)) for s in SEEDS]
+            t += [(f"lev_healthy@{x}", s, (s, 0.0, 0.0, x)) for s in SEEDS]
     return t
 
 
@@ -99,7 +101,7 @@ def main():
     for key, seed, _ in T:                      # fixed seed order, so conditions pair up
         R.setdefault(key, []).append(done[(key, seed)])
     with open(os.path.join(ROOT, "results", "disease_raw.json"), "w") as f:
-        json.dump(dict(seeds=SEEDS, levels=LEVELS, ad2_inh=AD2_INH, results=R), f, indent=1)
+        json.dump(dict(seeds=SEEDS, levels=LEVELS, lev_levels=LEV_LEVELS, ad2_inh=AD2_INH, results=R), f, indent=1)
     report(R)
 
 
@@ -146,15 +148,14 @@ def report(R):
               "| level | diseased: similar | diseased: distinct | healthy: similar | healthy: distinct | DG active (diseased) |",
               "|---|---|---|---|---|---|"]
     better = 0
-    for x in LEVELS:
+    for x in LEV_LEVELS:
         D, Hd = R[f"lev_disease@{x}"], R[f"lev_healthy@{x}"]
         m, s = diff(D, P, "similar")
         m2, s2 = diff(D, P, "distinct")
         h1, hs1 = diff(Hd, H, "similar")
         h2, hs2 = diff(Hd, H, "distinct")
         ok = m > 2 * s
-        if x in LEVELS[:3]:
-            better += ok
+        better += ok
         lines.append(f"| {x} | {m:+.2f} ± {s:.2f}{' better' if ok else ''} | {m2:+.2f} ± {s2:.2f} | "
                      f"{h1:+.2f} ± {hs1:.2f} | {h2:+.2f} ± {hs2:.2f} | {mean(D, 'dg_active'):.3f} |")
     if not ms0 < -2 * ss0:
@@ -163,7 +164,7 @@ def report(R):
         v = "pass" if better >= 2 else ("partial" if better == 1 else "fail")
     verdicts["AD2"] = v
     lines += ["", f"**AD2 {v.upper()}**: similar memories better than untreated disease at {better}/3 of the lowest "
-                  "levels (needs ≥ 2). Healthy-circuit columns and levels 0.7–0.9 are reported, not scored.", "",
+                  "levels (needs ≥ 2). Healthy-circuit columns are reported, not scored; levels 0.7–0.9 were not run.", "",
               "## Summary", "", "| test | result |", "|---|---|"]
     lines += [f"| {k} | {v} |" for k, v in verdicts.items()]
     lines += ["", "Note: the hyperactivity in AD1b/AD2 is put in by weakening inhibition, so higher DG/CA3 "
