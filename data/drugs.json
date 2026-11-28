@@ -1,30 +1,72 @@
 {
  "note": "Target and kind of action only; strength is swept (ame/brain/drugs.py LEVELS), never chosen. Written 2026-11-26 before any drug was run. Only targets the circuit contains are listed (spec 7.5).",
  "drugs": {
-  "placebo": {"targets": [], "source": "control"},
+  "placebo": {
+   "targets": [],
+   "source": "control"
+  },
   "scopolamine": {
-   "targets": [{"target": "muscarinic", "action": "antagonist"}],
+   "targets": [
+    {
+     "target": "muscarinic",
+     "action": "antagonist"
+    }
+   ],
    "source": "Non-selective muscarinic receptor antagonist (IUPHAR/BPS Guide to Pharmacology)."
   },
   "lorazepam": {
-   "targets": [{"target": "gaba_a", "action": "positive_modulator"}],
+   "targets": [
+    {
+     "target": "gaba_a",
+     "action": "positive_modulator"
+    }
+   ],
    "source": "Benzodiazepine: positive allosteric modulator of GABA-A receptors, increases chloride current in the presence of GABA (IUPHAR/BPS Guide to Pharmacology)."
   },
   "ketamine": {
-   "targets": [{"target": "nmda", "action": "antagonist"}],
+   "targets": [
+    {
+     "target": "nmda",
+     "action": "antagonist"
+    }
+   ],
    "source": "NMDA receptor channel blocker (IUPHAR/BPS Guide to Pharmacology). Other actions are outside the model (spec 7.5)."
   },
   "donepezil": {
-   "targets": [{"target": "acetylcholinesterase", "action": "enzyme_inhibitor"}],
+   "targets": [
+    {
+     "target": "acetylcholinesterase",
+     "action": "enzyme_inhibitor"
+    }
+   ],
    "source": "Reversible acetylcholinesterase inhibitor (IUPHAR/BPS Guide to Pharmacology)."
   },
   "physostigmine": {
-   "targets": [{"target": "acetylcholinesterase", "action": "enzyme_inhibitor"}],
+   "targets": [
+    {
+     "target": "acetylcholinesterase",
+     "action": "enzyme_inhibitor"
+    }
+   ],
    "source": "Reversible cholinesterase inhibitor, short-acting (IUPHAR/BPS Guide to Pharmacology; Gais & Born 2004)."
   },
   "memantine": {
-   "targets": [{"target": "nmda", "action": "antagonist"}],
+   "targets": [
+    {
+     "target": "nmda",
+     "action": "antagonist"
+    }
+   ],
    "source": "Uncompetitive NMDA channel blocker (IUPHAR/BPS Guide to Pharmacology). Its preference for over-active channels (Johnson & Kotermanski 2006) is not modelled: stated simplification, used in A2 only."
+  },
+  "levetiracetam": {
+   "targets": [
+    {
+     "target": "glutamate_release",
+     "action": "release_inhibitor"
+    }
+   ],
+   "source": "Binds synaptic vesicle protein SV2A and lowers transmitter release (IUPHAR/BPS Guide to Pharmacology; Lynch et al. 2004, PNAS). Stated simplification: modelled as lower excitatory (AMPA and NMDA) transmission; added 2026-11-28 before any disease run, used in AD2 only."
   }
  }
 }

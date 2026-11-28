@@ -10,6 +10,7 @@ passes only if the predicted pattern holds at most levels (spec 7.4).
 
 Mapping rules, written once for all drugs:
   antagonist           (blocks a receptor)        scale  x (1 - level)
+  release inhibitor    (less transmitter release) AMPA and NMDA  x (1 - level)
   positive modulator   (strengthens a receptor)   scale  x (1 + level)      [up to ~2x]
   enzyme inhibitor     (slows acetylcholine       ach_gain = 1 / (1 - level)
                         breakdown)                 (steady state: level = production / clearance,
@@ -28,7 +29,8 @@ DATA = os.path.join(os.path.dirname(__file__), "..", "..", "data", "drugs.json")
 
 # receptor target -> Receptors field
 FIELD = {"muscarinic": "muscarinic", "nmda": "nmda", "gaba_a": "gaba_a", "ampa": "ampa",
-         "acetylcholinesterase": "ach_gain"}
+         "acetylcholinesterase": "ach_gain",
+         "glutamate_release": ("ampa", "nmda")}   # less release lowers both (levetiracetam, AD2)
 
 
 def load(path: str = DATA) -> dict:
@@ -40,7 +42,7 @@ def effect(action: str, level: float) -> float:
     """Multiplier on the target's Receptors field for one action at one level."""
     if not 0.0 <= level < 1.0:
         raise ValueError("level must be in [0, 1)")
-    if action == "antagonist":
+    if action in ("antagonist", "release_inhibitor"):
         return 1.0 - level
     if action == "positive_modulator":
         return 1.0 + level
@@ -58,6 +60,7 @@ def receptors(doses: dict[str, float], drugs: dict | None = None, base: Receptor
         if level == 0:
             continue
         for t in drugs[name]["targets"]:
-            f = FIELD[t["target"]]
-            r = replace(r, **{f: getattr(r, f) * effect(t["action"], level)})
+            fs = FIELD[t["target"]]
+            for f in (fs,) if isinstance(fs, str) else fs:
+                r = replace(r, **{f: getattr(r, f) * effect(t["action"], level)})
     return r
