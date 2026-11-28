@@ -660,3 +660,43 @@ these right if its mechanism is right.
     measure was chosen before the run.
   - **Tally: no test passed on evidence. D4 and D5 pass only by construction,
     D1 and D3 partial, D2 and D6 fail.** Step C goes ahead as planned; these results stand as is.
+- **2026-11-28, Step C rescope and pre-registration: disease tests in the hippocampus (written
+  before any disease run; only a mechanism check on training seed 21 was run: 50% EC loss cut
+  29,551 synapses and lowered DG activity 5.0% → 3.3% of cells; 50% inhibition loss raised it
+  5.0% → 6.2%).**
+  - **Rescope (decided with the user after D1–D6).** The drug tests failed mainly where the human
+    effect needs a cortex (old memories stored outside the hippocampus). Step C therefore tests
+    what the model has: the hippocampal changes of early Alzheimer's. Dropped as tests, with
+    reasons: **A1 donepezil** (restoring a lowered acetylcholine dial would pass almost by
+    construction, as D4 did; the "same decline rate / back to untreated path" parts are built in);
+    **A2 memantine** (its benefit depends on use-dependent block, which the mapping does not
+    model; a plain NMDA blocker hurts learning, as D3 showed); **A4 anti-amyloid and A5
+    verubecestat** (they would act by changing the rate of loss, which we would write in by
+    hand, so the test could not fail). These may appear in the demo as labelled what-ifs only.
+  - **Disease layer** (`ame/brain/disease.py`, applied to a built frozen circuit, per-synapse,
+    no shared dial, so no drug can cancel it exactly): `ec_loss` = share of EC layer II cells
+    dead (all their synapses cut; Gómez-Isla 1996); `inh_loss` = share of inhibitory strength
+    onto DG/CA3 lost (hyperactivity; Yassa 2010, Bakker 2012; interneuron failure, Palop & Mucke
+    2016). Each swept over LEVELS (0.1–0.9) separately. Hyperactivity is put in, not a result.
+  - **Memory set** per circuit: 10 distinct memories + 5 pairs of similar memories (each pair
+    shares 50% of its EC input), learned in a shuffled order; half-cues; best match among all 20
+    (as C1/C3). "Distinct accuracy" and "similar accuracy" = share of right best matches in each set.
+  - **AD1 (Yassa et al. 2010; Stark et al. 2013): telling similar memories apart fails before
+    plain recall.** Run separately for each dial (AD1a EC loss, AD1b inhibition loss), disease
+    minus healthy, paired by circuit, "impaired" = below −2 SE. **Pass:** similar accuracy
+    impaired while distinct accuracy is not, at ≥ 2 of 5 levels. **Partial:** similar impaired at
+    ≥ 2 levels but distinct always impaired with it. **Fail:** otherwise.
+  - **AD2 levetiracetam, low dose (Bakker et al. 2012): calming the overactive hippocampus
+    improves telling similar memories apart.** Mapping (new, stated simplification): levetiracetam
+    binds SV2A and lowers transmitter release (IUPHAR; Lynch et al. 2004) → excitatory
+    transmission (AMPA and NMDA) × (1 − level), drug on during learning and testing. Circuit: the
+    middle of the AD1b sweep, `inh_loss` = 0.5 (fixed now), placebo = AD1b at 0.5 (same circuits).
+    **Pass:** similar accuracy improves (> 2 SE) at ≥ 2 of the 3 lowest levels (0.1, 0.3, 0.5).
+    **Partial:** at exactly 1. **Fail:** at none. If AD1b at 0.5 shows no similar-memory
+    impairment, AD2 is reported "not testable". Also reported, not scored: the same drug on
+    healthy circuits, and levels 0.7–0.9.
+  - **Checked for "pass by construction":** AD1 can fail if the disease hurts both sets alike;
+    AD2 can fail if lowering excitation hurts learning (as NMDA block did in D3); no drug dial
+    touches the per-synapse disease changes.
+  - Fresh seeds 81–92, run once. Activity (share of DG/CA3 cells > 10 Hz) reported for every
+    condition. Results → `results/disease.md`.
