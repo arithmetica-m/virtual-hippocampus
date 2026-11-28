@@ -633,3 +633,30 @@ these right if its mechanism is right.
   7.3%, ×3 10.2% (old control: ~0%). **Pass rule unchanged:** DG lowers input similarity by
   ≥ 0.10, and CA3 codes are less similar with DG than with the bypass. Run once at the freeze on
   seeds 51–56 with C1.
+- **2026-11-28, Step B result: D1–D6 on the frozen circuit (seeds 61–72, run once;
+  results/drugs_healthy.md, raw data in drugs_healthy_raw.json).** Scored by the pre-registered
+  rules above, nothing changed after seeing results:
+  - **D1 scopolamine: PARTIAL.** List 2 impaired at 4/5 levels (−0.17 to −0.44 vs placebo 0.75),
+    but list 1 also worse at levels ≥ 0.5 (−0.17 to −0.25). In humans list 1 is mostly spared.
+    Likely reason: list 1 is tested with the drug on, and low acetylcholine also weakens recall here.
+  - **D2 lorazepam: FAIL.** Effects are small: list 2 impaired only at 0.7 and 0.9 (−0.07, −0.13);
+    list 1 slightly up (+0.03 to +0.08) but never > 2 SE, so no retrograde facilitation shown.
+    Lorazepam works through GABA-A only, ×(1 + level) ≤ 1.9, which this circuit tolerates.
+  - **D3 ketamine: PARTIAL.** List 2 impaired at 4/5 levels (−0.12 to −0.47); list 1 spared at
+    0.3 and 0.5 but worse at 0.7 and 0.9 (−0.14, −0.43).
+  - **D4 donepezil reverses scopolamine: PASS, but by construction, not evidence.** At the same
+    level, donepezil sets ach_gain = 1/(1 − x) and scopolamine sets muscarinic × (1 − x); the
+    muscarinic drive is ach × gain × muscarinic, so the two cancel exactly (scopolamine +
+    donepezil = placebo, +0.00 at every level). The pre-registered design ("same level for both")
+    could not fail. Reported as a design flaw. A real test would need donepezil levels independent
+    of scopolamine; not run, because choosing them now would be after seeing results.
+  - **D5: PASS** (pipeline check only, as pre-registered).
+  - **D6 physostigmine in sleep: FAIL** on the pre-registered proxy: replay strength not reduced
+    at any level (−0.43 to −3.31, all within 2 SE). Not counted, reported: recall after sleep with
+    the drug falls (0.89 placebo → −0.28 at 0.5, −0.72 at 0.7 and 0.9) while the drug in the awake
+    gap changes nothing (+0.00 at all levels), which is the human Gais & Born (2004) pattern. The
+    mechanism differs from the hypothesis: the drug makes sleep busier (up to +49 bursts) and the
+    bursts scramble memories instead of replaying fewer of them. Not used as a pass, since the
+    measure was chosen before the run.
+  - **Tally: no test passed on evidence. D4 and D5 pass only by construction,
+    D1 and D3 partial, D2 and D6 fail.** Step C goes ahead as planned; these results stand as is.
