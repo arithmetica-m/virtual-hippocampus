@@ -704,3 +704,25 @@ these right if its mechanism is right.
   smoke test exists).** Levetiracetam levels 0.7 and 0.9 are not run, on diseased or healthy
   circuits (they were reported only, never scored). Scored parts unchanged: AD1 all levels, AD2
   levels 0.1–0.5, 12 seeds. 204 simulations instead of 252.
+- **2026-11-29, Step C result: AD1 and AD2 (seeds 81–92, run once; results/disease.md, raw data
+  in disease_raw.json).** Scored by the pre-registered rules, nothing changed after seeing results.
+  Healthy: distinct memories 0.89, similar 0.77.
+  - **AD1a EC cell loss: PARTIAL.** Memory falls steadily with loss (similar −0.11 → −0.77,
+    distinct −0.21 → −0.79 from 30% to 90%), but distinct memories fall *more* than similar ones
+    at every level, the opposite of the patient pattern (similar confused first).
+  - **AD1b weakened DG/CA3 inhibition: PARTIAL.** Same: graded loss, distinct hit first
+    (−0.08 at 10% while similar unchanged). Reported, not scored: the overactivity we put in
+    (CA3 active 4.5% → 6.3% at 50%) makes memory worse in a dose-dependent way; the model could
+    have shown the opposite, so "hyperactivity hurts memory" is a genuine model output, in line with
+    Bakker et al. 2012 / Yassa et al. 2010.
+  - **AD2 levetiracetam: FAIL.** At 0.1 both sets improve a little (similar +0.08 ± 0.05,
+    distinct +0.12 ± 0.06), neither beyond 2 SE; at 0.3 and 0.5 memory collapses (similar −0.11,
+    −0.61). **Why:** the mapping lowers *all* excitatory transmission, including the drive onto
+    the inhibitory cells, so the drug raised DG/CA3 activity (DG 5.4% → 6.0% → 6.9%) instead of
+    calming it. The test therefore did not test "calming helps"; the mapping was wrong for this
+    question. Recorded as a fail; a fix (e.g. a drug acting only on excitatory cells) would be a
+    new, separately pre-registered test, not a re-score.
+  - **Why AD1 is reversed (possible reasons, not tested):** the patient task is recognising a
+    similar "lure" as new; our task is recalling from a half-cue. Distinct memories here depend on
+    every input cell they have, so losing input or adding noise hurts them first; similar pairs
+    already share half their input, so their errors are partly baked in at baseline (0.77).
