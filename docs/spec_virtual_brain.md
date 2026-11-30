@@ -726,3 +726,27 @@ these right if its mechanism is right.
     similar "lure" as new; our task is recalling from a half-cue. Distinct memories here depend on
     every input cell they have, so losing input or adding noise hurts them first; similar pairs
     already share half their input, so their errors are partly baked in at baseline (0.77).
+- **2026-11-30, corrections to how the Step B and Step C results were described.** No score or
+  raw number changes. The entries of 2026-11-28 and 2026-11-29 stay as written; where they differ
+  from this entry, this entry is right.
+  - **D6 does not reproduce Gais & Born (2004).** Muscarinic drive is clipped at 1 and is already 1
+    when awake (`ach_learn` = 1.0), so physostigmine could not act in the awake gap: all 12 circuits
+    equal placebo exactly at every level. That half was built in, the same kind of flaw as D4, and
+    the D6 rule's "awake drug harmless" part could not fail. Placebo sleep also gave no benefit over
+    the awake gap (recall -0.025 +/- 0.022), so there was no sleep benefit to block. What is left:
+    raising acetylcholine during simulated sleep lowers later recall.
+  - **AD1: "distinct memories fail first / opposite to patients" is not established.** The paired
+    difference between the two drops exceeds 2 SE at 2 of 10 settings (EC loss 0.5: -0.200 +/- 0.099;
+    inhibition loss 0.7: -0.225 +/- 0.077). This comparison was made after seeing the results. The
+    two sets also start from different baselines (0.89 and 0.77). Supported: both sets decline.
+  - **Causes given for failures are untested hypotheses:** the missing cortex (D1, D3, D6), weaker
+    drive to interneurons (AD2) and the task difference (AD1). For D1/D3 a drug effect on recall,
+    or a mismatch between reference codes recorded drug-free and recall on the drug, would also
+    lower list 1. For AD2 only the rise in DG/CA3 activity was measured.
+  - **AD1b:** weakening inhibition raised activity and lowered accuracy. That does not show that
+    activity caused the loss, or that the model matches patients.
+  - **The main score does not isolate learning.** In C1 the right memory was picked 90% of the time
+    without learning and 85% with it; learning showed in completeness (0.58 vs 0.23). D1-D4, AD1 and
+    AD2 were scored on "right memory" with no learning-off control, so a drop there is not by itself
+    evidence of impaired learning or storage. New experiments report completeness and run a
+    learning-off control in every condition.
