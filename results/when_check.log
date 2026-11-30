@@ -1,0 +1,15 @@
+12 simulations, 0 already done, 12 to run
+  12/12 done
+wall time for 12 jobs: 3.8 min (0.0 = read from the saved file)
+  ok    same scores as the D1/D3 code: placebo
+  ok    same scores as the D1/D3 code: {'scopolamine': 0.5}
+  ok    same scores as the D1/D3 code: {'ketamine': 0.5}
+  ok    scopolamine: learning is identical in 'learn' and 'both'
+  ok    scopolamine: recall-only learns exactly like placebo
+  ok    scopolamine: the drug changes learning when it is on
+  ok    ketamine: learning is identical in 'learn' and 'both'
+  ok    ketamine: recall-only learns exactly like placebo
+  ok    ketamine: the drug changes learning when it is on
+  ok    learning off changes no connection: ('placebo', 0.0, 'none')
+  ok    learning off changes no connection: ('scopolamine', 0.5, 'learn')
+ALL CHECKS PASS

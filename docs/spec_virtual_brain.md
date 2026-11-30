@@ -788,3 +788,53 @@ these right if its mechanism is right.
   - **Next:** test scopolamine and ketamine with the drug on at learning, recall, both or neither,
     with learning on and off, on new seeds. The "both" condition also checks D1 and D3 on new
     circuits. Its rules come first, in a separate entry.
+- **2026-11-30, pre-registration: when does a drug act, during learning, recall or both?**
+  (scripts/brain_when.py; written before any run on seeds 101-112. Only the protocol check on
+  training seed 21 has been run, and it is not a result.)
+  - **Idea: use the model's limits as tools.** A simulation is deterministic, so it cannot show
+    random placebo effects. It can do something a study in people cannot: take the same circuit,
+    memories and cues, and change only when the drug is on. Any difference within a circuit comes
+    from that change. A small circuit also lets us run every combination and measure each
+    connection change directly. With no cortex, the question is limited to what this hippocampal
+    circuit can do; nothing here is a claim about people.
+  - **Protocol:** the two-list design of D1/D3 (list 1 drug-free, list 2 overlapping it by 50%, then
+    test both). The drug is on at one of four times: none, learn (list 2 learning only), recall
+    (all recall tests only) or both (the D1/D3 protocol). Scopolamine and ketamine, all 5 levels.
+    Every condition runs with list 2 learning on and off (the list is still shown; list 1 is always
+    learned). 62 conditions x 12 new circuits = 744 simulations.
+  - **Protocol check (seed 21), all passed:** placebo and "both" (both drugs, level 0.5) give
+    exactly the scores of the D1/D3 code; "learn" and "both" make identical connection changes;
+    "recall" learns exactly like placebo; learning off changes no connection. The analysis code
+    gives the right answer on made-up data with known effects (tests/test_brain_when.py).
+  - **Question 1: do D1 and D3 hold up on new circuits?** "Both" vs "none" with learning on, scored
+    by "right memory" with the original rule: list 2 impaired (below -2 SE) and list 1 not worse at
+    3 or more of 5 levels = **pass = replicated**. Partial or fail = **did not replicate**, and is
+    reported that way next to the corrected result.
+  - **Question 2: at which step?** Outcome: the *gain from learning* = list 2 completeness with
+    learning on minus off, same circuit and condition. For "learn" and "recall" separately, the
+    change in gain from placebo, paired by circuit, beyond 2 SE in the same direction at 3 or more
+    of 5 levels: below = the drug at that step **reduces** the gain, above = **increases** it. If
+    each direction falls short of 3 levels = **no clear effect**, which is not evidence of no effect.
+    A drop that is equal with learning on and off is therefore not called an effect on learning.
+    "Both" is not used to answer this question. No drug or level is dropped or re-scored.
+  - **Built in by the model's rules, so expected, and not a discovery:**
+    - Scopolamine scales the learning rate directly (the gate is 1 - level when awake), and
+      ketamine scales the NMDA calcium signal that learning uses. Harm in "learn" is expected.
+    - Scopolamine during recall makes CA3 recurrent transmission stronger (0.742 at placebo, 0.768
+      to 0.974 across the levels), and also increases adaptation, which can act the other way.
+      D1's spared list 1 may come partly from this rule. "Recall" shows whether it matters.
+    - Ketamine also reduces NMDA current at recall, so an effect there is possible.
+    - What the rules do not settle: the size and level-dependence of each effect, whether the gain
+      survives at recall, whether list 1 is spared, and whether D1 and D3 replicate.
+  - **Reported, not scored:** completeness for both lists, list 2 with learning off, total connection
+    strengthening during list 2, CA3 firing at recall, and list 1 when list 2 is not learned (an
+    estimate of interference).
+  - **Limits:** reference codes are recorded in the state each list was learned in, so "learn" and
+    "recall" are tested in a different drug state from learning. Learning off controls for part
+    of this, not all of it (its codes are also formed without learning). "Learn" may act through
+    weaker learning, changed activity or both. The five levels share circuits, so they are not
+    independent tests. Connection change is the raw plastic weight, before the clip applied when a
+    synapse is used.
+  - Run once. The script refuses to start with uncommitted code and records the commit. Finished
+    simulations are saved one by one; restarting after an interruption only runs the missing ones.
+    Results -> results/when.md.

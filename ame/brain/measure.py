@@ -59,10 +59,12 @@ def recall(h, cue) -> tuple[np.ndarray, dict]:
 def score(out: np.ndarray, codes: list[np.ndarray], k: int) -> dict:
     """Score one recall of memory k. right: best match among all codes (NOT learning by itself);
     own: completeness, the match with its own code; margin: own minus the best other match.
-    A silent response scores 0 on `right`, instead of winning the tie as memory 0."""
+    A silent response scores 0 on `right`, instead of winning the tie as memory 0.
+    hit: the original D/AD rule (a tie goes to the first memory), used only to repeat those tests."""
     cs = np.array([corr(out, c) for c in codes])
     other = float(np.delete(cs, k).max())
-    return dict(right=float(cs[k] > other), own=float(cs[k]), margin=float(cs[k] - other))
+    return dict(right=float(cs[k] > other), hit=float(np.argmax(cs) == k), own=float(cs[k]),
+                margin=float(cs[k] - other))
 
 
 def input_only(cue, patterns, k: int) -> float:
