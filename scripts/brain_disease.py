@@ -1,8 +1,9 @@
 """
 Step C: early Alzheimer's disease in the frozen hippocampus (AD1, AD2). Protocols and pass rules:
 spec change log 2026-11-28, written before any disease run. Seeds 81-92, run once.
-Writes results/disease.md (+ _raw.json); every finished simulation is saved at once to
-results/disease_progress.jsonl, so an interrupted run restarts where it stopped.
+Writes results/disease_fixed.md (+ _raw.json; results/disease.md is the original run with the
+repeated-recall bug, spec change log 2026-11-30, kept as the record); every finished simulation is saved at once to
+results/disease_fixed_progress.jsonl, so an interrupted run restarts where it stopped.
 
 Memory set per circuit: 10 distinct memories + 5 pairs of similar memories (50% shared EC input),
 learned in a shuffled order; each tested with a half-cue; best match among all 20.
@@ -25,7 +26,7 @@ SEEDS = [int(a) for a in sys.argv[1:]] or list(range(81, 93))
 OVERLAP = 0.5
 AD2_INH = 0.5                      # AD2 circuit: middle of the AD1b sweep (pre-registered)
 LEV_LEVELS = LEVELS[:3]            # only the scored low levels are run (change log 2026-11-28, to save time)
-PROGRESS = os.path.join(ROOT, "results", "disease_progress.jsonl")
+PROGRESS = os.path.join(ROOT, "results", "disease_fixed_progress.jsonl")
 
 
 def frozen():
@@ -57,7 +58,8 @@ def run(args):
         dg_act.append((c["dg"] > 10).mean()); ca3_act.append((c["ca3"] > 10).mean())
     hit = np.zeros(20)
     for k, cue in enumerate(cues):
-        hit[k] = float(np.argmax([corr(h.recall(cue), c) for c in codes]) == k)
+        out = h.recall(cue)                    # one recall per cue, compared with every code
+        hit[k] = float(np.argmax([corr(out, c) for c in codes]) == k)
     return dict(distinct=hit[:10].mean(), similar=hit[10:].mean(),
                 dg_active=float(np.mean(dg_act)), ca3_active=float(np.mean(ca3_act)))
 
@@ -100,7 +102,7 @@ def main():
     R = {}
     for key, seed, _ in T:                      # fixed seed order, so conditions pair up
         R.setdefault(key, []).append(done[(key, seed)])
-    with open(os.path.join(ROOT, "results", "disease_raw.json"), "w") as f:
+    with open(os.path.join(ROOT, "results", "disease_fixed_raw.json"), "w") as f:
         json.dump(dict(seeds=SEEDS, levels=LEVELS, lev_levels=LEV_LEVELS, ad2_inh=AD2_INH, results=R), f, indent=1)
     report(R)
 
@@ -170,7 +172,7 @@ def report(R):
     lines += ["", "Note: the hyperactivity in AD1b/AD2 is put in by weakening inhibition, so higher DG/CA3 "
                   "activity there is a check of the mechanism, not a result."]
     out = "\n".join(lines)
-    with open(os.path.join(ROOT, "results", "disease.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "results", "disease_fixed.md"), "w", encoding="utf-8") as f:
         f.write(out)
     print(out.encode("ascii", "replace").decode())
 

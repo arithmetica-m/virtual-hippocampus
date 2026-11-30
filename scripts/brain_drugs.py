@@ -1,7 +1,9 @@
 """
 Step B: healthy-volunteer drug tests D1-D6 on the FROZEN circuit (results/frozen_setting.json,
 git tag freeze-v1). Protocols and pass rules: spec change log 2026-11-26, written before any
-drug was run. Seeds 61-72. Writes results/drugs_healthy.md (+ _raw.json).
+drug was run. Seeds 61-72. Writes results/drugs_healthy_fixed.md
+(+ _raw.json). results/drugs_healthy.md is the original run with the repeated-recall bug
+(spec change log 2026-11-30), kept as the record.
 
 List design (D1-D4), as in the human studies: list 1 is learned drug-free, then the drug is
 given, list 2 is learned, and both lists are tested with the drug still on. List 2 memories
@@ -59,7 +61,8 @@ def lists_run(args):
     codes += [h.learn(p)["ca3"] for p in B]
     hit, own = np.zeros(20), np.zeros(20)
     for k, cue in enumerate(cues):
-        cs = [corr(h.recall(cue), c) for c in codes]
+        out = h.recall(cue)                    # one recall per cue, compared with every code
+        cs = [corr(out, c) for c in codes]
         hit[k], own[k] = float(np.argmax(cs) == k), cs[k]
     return dict(list1=hit[:10].mean(), list2=hit[10:].mean(),
                 own1=own[:10].mean(), own2=own[10:].mean())
@@ -106,7 +109,8 @@ def gap_run(args):
     h.apply(Receptors())                       # drug gone by the morning test
     hit, own = [], []
     for k, cue in enumerate(cues):
-        cs = [corr(h.recall(cue), c) for c in codes]
+        out = h.recall(cue)                    # one recall per cue, compared with every code
+        cs = [corr(out, c) for c in codes]
         hit.append(float(np.argmax(cs) == k)); own.append(cs[k])
     return dict(bursts=bursts, replay=strength, recall=float(np.mean(hit)), own=float(np.mean(own)))
 
@@ -117,7 +121,7 @@ def diff(drug, placebo, key):
     return float(d.mean()), float(d.std(ddof=1) / np.sqrt(len(d)))
 
 
-PROGRESS = os.path.join(ROOT, "results", "drugs_healthy_progress.jsonl")
+PROGRESS = os.path.join(ROOT, "results", "drugs_healthy_fixed_progress.jsonl")
 
 
 def job(task):
@@ -158,7 +162,7 @@ def main():
     L_, G = {}, {}
     for kind, key, seed, _ in tasks:              # fixed seed order, so drug and placebo pair up
         (G if kind == "gap" else L_).setdefault(key, []).append(done[(kind, key, seed)])
-    with open(os.path.join(ROOT, "results", "drugs_healthy_raw.json"), "w") as f:
+    with open(os.path.join(ROOT, "results", "drugs_healthy_fixed_raw.json"), "w") as f:
         json.dump(dict(seeds=SEEDS, levels=LEVELS, lists=L_, gap=G), f, indent=1)
     report(L_, G)
 
@@ -240,7 +244,7 @@ def report(L_, G):
     lines += ["", "Honesty note (D1): acetylcholine gates hippocampal learning in this model (`ach_ltp`, "
               "Huerta & Lisman 1993; Hasselmo 1999), which gives scopolamine a direct route to weaker learning."]
     out = "\n".join(lines)
-    with open(os.path.join(ROOT, "results", "drugs_healthy.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "results", "drugs_healthy_fixed.md"), "w", encoding="utf-8") as f:
         f.write(out)
     print(out.encode("ascii", "replace").decode())
 

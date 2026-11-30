@@ -86,3 +86,5 @@ Placebo sleep: 179.2 replay bursts, replay strength 36.17; recall after sleep 0.
 Honesty note (D1): acetylcholine gates hippocampal learning in this model (`ach_ltp`, Huerta & Lisman 1993; Hasselmo 1999), which gives scopolamine a direct route to weaker learning.
 
 **Correction, 2026-11-30:** scores and numbers above are unchanged, but read the 2026-11-30 corrections in the change log of `docs/spec_virtual_brain.md` before interpreting them. D6's awake result is built in (the drug could not act awake), and D1-D4 have no learning-off control.
+
+**SUPERSEDED, 2026-11-30:** the recall scores above come from a scoring bug (each stored memory was compared with a different recall), so verdicts based on them are not valid. See the change log in `docs/spec_virtual_brain.md`. The original numbers are kept as a record.

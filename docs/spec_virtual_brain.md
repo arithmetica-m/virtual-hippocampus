@@ -750,3 +750,24 @@ these right if its mechanism is right.
     AD2 were scored on "right memory" with no learning-off control, so a drop there is not by itself
     evidence of impaired learning or storage. New experiments report completeness and run a
     learning-off control in every condition.
+- **2026-11-30, scoring bug found: D1-D4, D6's recall numbers, AD1 and AD2 are not valid as run.**
+  In `lists_run` and `gap_run` (scripts/brain_drugs.py) and `run` (scripts/brain_disease.py),
+  `h.recall(cue)` was inside the loop over stored codes. Each cue was therefore recalled 20 times
+  (10 in D6), and each stored code was compared with a *different* recall, one after another. The
+  rules call for one recall compared with all the codes. Found when a new script that recalls once
+  per cue ran far faster than expected (12 jobs in 2.4 min); confirmed by counting calls: 400
+  recalls for 20 cues, and 100 for 10 cues.
+  - **Affected:** every recall score in D1-D4, D6, AD1 and AD2, so all verdicts based on them and
+    everything said about them, including the recall and accuracy numbers in the corrections
+    entry above. The size and direction of the error are unknown until the rerun.
+  - **Not affected by this bug:** C1, C3 and the calibration searches (one recall per cue); C2
+    (scored on codes, not recall); D6 replay strength (measured before recall), so D6 still fails
+    its replay rule; activity measured during learning (AD1, AD2); the saturated awake drive in D6.
+    The freeze is unchanged.
+  - **Fix and rerun plan (written before any rerun):** one recall per cue. The circuit, drug and
+    disease rules, seeds, levels and pass rules all stay the same. This is a bug-fix rerun on seeds
+    that have been used before, so it is not independent confirmation. Corrected output goes to
+    new `*_fixed*` files, the original files are kept, and both versions are reported whichever
+    way the results move. The limits already listed (D4 and the D6 awake half are built in; no
+    learning-off control) still apply to the rerun.
+  - The inhibition check (training seeds 21-22) used one recall per cue. It is not a result.

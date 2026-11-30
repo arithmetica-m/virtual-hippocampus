@@ -51,3 +51,5 @@ Disease vs healthy, similar memories: -0.17 ± 0.07.
 Note: the hyperactivity in AD1b/AD2 is put in by weakening inhibition, so higher DG/CA3 activity there is a check of the mechanism, not a result.
 
 **Correction, 2026-11-30:** scores and numbers above are unchanged, but read the 2026-11-30 corrections in the change log of `docs/spec_virtual_brain.md` before interpreting them. Which memory set fails first is not established, and AD1-AD2 have no learning-off control.
+
+**SUPERSEDED, 2026-11-30:** the recall scores above come from a scoring bug (each stored memory was compared with a different recall), so verdicts based on them are not valid. See the change log in `docs/spec_virtual_brain.md`. The original numbers are kept as a record.

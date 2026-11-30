@@ -1,12 +1,15 @@
 """Checks for the follow-up controls: the dials do only what they claim to do."""
+import importlib
 import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 
 from ame.brain.cells import Receptors  # noqa: E402
 from ame.brain.circuit import Hippocampus, Layout, make_patterns  # noqa: E402
@@ -83,6 +86,50 @@ class TestDials(unittest.TestCase):
         learn(h, make_patterns(1, h.L.n_ec, 20, np.random.default_rng(21))[0])
         for k, w in weights(h).items():
             np.testing.assert_array_equal(w, start[k])
+
+
+class TestOneRecallPerCue(unittest.TestCase):
+    """Regression (2026-11-30): recall ran once per stored memory, so each was scored against a
+    different response. Every experiment must recall exactly once per cue."""
+
+    def count(self, module, func, args):
+        calls = []
+
+        class Fake:
+            def __init__(self, layout, seed=0):
+                self.L, self.rng = layout, np.random.default_rng(seed)
+
+            def apply(self, *a, **k):
+                pass
+
+            def rest(self, *a, **k):
+                pass
+
+            def awake_gap(self, *a, **k):
+                pass
+
+            def learn(self, p):
+                return {"ca3": self.rng.random(50), "dg": self.rng.random(50)}
+
+            def recall(self, cue, **k):
+                calls.append(1)
+                return self.rng.random(50)
+
+        with mock.patch.object(sys, "argv", ["x"]):
+            m = importlib.import_module(module)
+        with mock.patch("ame.brain.circuit.Hippocampus", Fake), \
+                mock.patch("ame.brain.disease.apply_disease", lambda *a, **k: {}):
+            getattr(m, func)(args)
+        return len(calls)
+
+    def test_drug_lists(self):
+        self.assertEqual(self.count("brain_drugs", "lists_run", (21, {})), 20)
+
+    def test_drug_gap(self):
+        self.assertEqual(self.count("brain_drugs", "gap_run", (21, "awake", 0.0)), 10)
+
+    def test_disease(self):
+        self.assertEqual(self.count("brain_disease", "run", (21, 0.0, 0.0, 0.0)), 20)
 
 
 if __name__ == "__main__":
