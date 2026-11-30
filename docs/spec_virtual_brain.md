@@ -771,3 +771,20 @@ these right if its mechanism is right.
     way the results move. The limits already listed (D4 and the D6 awake half are built in; no
     learning-off control) still apply to the rerun.
   - The inhibition check (training seeds 21-22) used one recall per cue. It is not a result.
+- **2026-11-30, corrected rerun of D1-D6, AD1 and AD2** (the plan in the entry above; run once on
+  the same seeds; results/drugs_healthy_fixed.md, disease_fixed.md and old_vs_fixed.md). Only the
+  scoring bug changed. D6 replay and activity during learning match the original runs exactly.
+  - **Verdicts, original -> corrected:** D1 partial -> **pass**; D2 fail -> fail; D3 partial ->
+    **pass**; D4 pass -> pass (still by construction, not evidence); D5 pipeline check; D6 fail ->
+    fail; AD1a and AD1b partial -> partial; AD2 fail -> **partial** (better at 0.1 only).
+  - **Withdrawn:** "distinct memories fail first" (a difference beyond 2 SE at 1 of 10 settings, in
+    the other direction) and "D1/D3 failed because there is no cortex" (both now pass, so there is
+    no failure to explain).
+  - **Limits:** the seeds were already used, so this is not independent confirmation. There is no
+    learning-off control, and learning and recall are not separated. AD2's benefit is not shown to
+    be specific to disease (+0.083 +/- 0.084 vs healthy), and activity rose, so calming does not
+    explain it. The extra checks are in old_vs_fixed.md; they were made after seeing the results
+    and are not scored.
+  - **Next:** test scopolamine and ketamine with the drug on at learning, recall, both or neither,
+    with learning on and off, on new seeds. The "both" condition also checks D1 and D3 on new
+    circuits. Its rules come first, in a separate entry.
