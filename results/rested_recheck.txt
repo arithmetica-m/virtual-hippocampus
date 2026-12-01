@@ -1,0 +1,16 @@
+placebo gain +0.168±0.012 list1 on +0.505±0.015 off +0.639±0.009
+placebo list2 on +0.434±0.012 right1 on +0.792±0.048 right2 on/off +0.667±0.054 +0.108±0.023
+scopolamine
+  0.1: gain change -0.025±0.004, own gain +0.142±0.009, list1 vs placebo +0.026±0.007, list1 vs no-list-2-learning -0.107±0.006, weakening 0.94x, recall list1 -0.009±0.003 (11/12 circuits lower)
+  0.3: gain change -0.072±0.007, own gain +0.095±0.008, list1 vs placebo +0.060±0.007, list1 vs no-list-2-learning -0.073±0.007, weakening 0.78x, recall list1 -0.032±0.006 (12/12 circuits lower)
+  0.5: gain change -0.117±0.010, own gain +0.050±0.006, list1 vs placebo +0.079±0.011, list1 vs no-list-2-learning -0.054±0.008, weakening 0.59x, recall list1 -0.037±0.005 (12/12 circuits lower)
+  0.7: gain change -0.148±0.011, own gain +0.020±0.006, list1 vs placebo +0.094±0.010, list1 vs no-list-2-learning -0.040±0.008, weakening 0.38x, recall list1 -0.058±0.005 (12/12 circuits lower)
+  0.9: gain change -0.163±0.012, own gain +0.004±0.003, list1 vs placebo +0.123±0.012, list1 vs no-list-2-learning -0.011±0.005, weakening 0.13x, recall list1 -0.070±0.006 (12/12 circuits lower)
+  levels counted q1,q2,q3: 5 5 5
+ketamine
+  0.1: gain change -0.021±0.006, own gain +0.147±0.013, list1 vs placebo +0.043±0.007, list1 vs no-list-2-learning -0.091±0.006, weakening 1.21x, recall list1 -0.003±0.006 (6/12 circuits lower)
+  0.3: gain change -0.079±0.008, own gain +0.089±0.010, list1 vs placebo +0.095±0.011, list1 vs no-list-2-learning -0.039±0.005, weakening 1.85x, recall list1 -0.025±0.015 (7/12 circuits lower)
+  0.5: gain change -0.151±0.010, own gain +0.017±0.007, list1 vs placebo +0.100±0.012, list1 vs no-list-2-learning -0.034±0.005, weakening 2.82x, recall list1 -0.105±0.016 (12/12 circuits lower)
+  0.7: gain change -0.197±0.013, own gain -0.030±0.006, list1 vs placebo +0.114±0.013, list1 vs no-list-2-learning -0.019±0.007, weakening 2.52x, recall list1 -0.278±0.020 (12/12 circuits lower)
+  0.9: gain change -0.189±0.012, own gain -0.022±0.003, list1 vs placebo +0.139±0.012, list1 vs no-list-2-learning +0.005±0.003, weakening 0.64x, recall list1 -0.420±0.014 (12/12 circuits lower)
+  levels counted q1,q2,q3: 5 5 3

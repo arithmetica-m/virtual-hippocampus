@@ -970,3 +970,40 @@ these right if its mechanism is right.
   - **Run:** once, about 5 hours (an estimate from the check). The script refuses to start with
     uncommitted code, saves each simulation with its code version, won't mix versions, and
     reruns only missing or cut-off ones. Results -> results/rested.md.
+- **2026-12-01, result: drug effects in a rested circuit** (results/rested.md; seeds 121-132; all 264
+  planned simulations, no duplicates, all from code b9d2ac9; scored by the rules above, unchanged).
+  - **Valid:** placebo learned list 2 (gain +0.168 +/- 0.012) and all copies of a circuit share the
+    same scoring codes. Learning off changed no connection (132 copies). **All 5 levels pass the
+    recovery check for both drugs** (differences at most 0.001). Standby paused the run several
+    times; the worker processes continued where they were.
+  - **Verdicts (both drugs):** (1) less is learned (5/5 levels); (2) the pattern holds (5/5);
+    (3) the drug only at recall impairs list 1: scopolamine 5/5, ketamine 3/5 (0.5, 0.7 and 0.9;
+    3 is the minimum). scripts/brain_rested_recheck.py, which does not use the experiment's
+    analysis code, gives the same level counts (results/rested_recheck.txt).
+  - **What this adds:** reduced learning remains after a 15 s rest, with no measurable leftover when
+    learning was off. So the carry-over found in when.md is not needed to explain it. Leftovers that
+    appear only with learning on cannot be ruled out. when.md is not re-scored.
+  - **Expected, not discoveries:** question 1 (the drugs act on the learning rule) and question 2
+    (less list-2 learning also means less interference). Question 2 is weak evidence.
+  - **Question 3:** copies share connections by design, so this is a recall effect. At 0.9, list 1
+    completeness changes by -0.070 (scopolamine) and -0.420 (ketamine), from 0.505 with placebo.
+    Scopolamine's effect is small but appears in 11 or 12 of 12 circuits at every level, with more
+    CA3 activity (1.05x to 1.33x). Ketamine at 0.7 and 0.9 is flagged QUIET (CA3 0.23x and 0.07x),
+    and list 2 falls even with learning off, so it is a general loss of response, not loss of a
+    specific memory. It repeats the drug timing finding on new circuits. Why scopolamine impairs
+    recall was not tested, and neither recall effect has been compared with human data yet.
+  - **Extra checks, not scored (chosen after seeing the result):** at ketamine 0.7 and 0.9 the gain
+    itself is slightly negative (-0.030 +/- 0.006 and -0.022 +/- 0.003): list 2 is recalled slightly
+    less completely than if it had never been learned. Strengthening is 0.04x and 0.00x of placebo,
+    but weakening is 2.52x and 0.64x, so learning shifts towards weakening. That is consistent with
+    the calcium rule (a smaller signal can weaken a connection), but the cause was not isolated. It
+    is a property of this model, not a claim about people. List 1 is 0.639 if list 2 is never
+    learned and 0.505 after placebo learning. With a drug during learning it moves back towards
+    0.639, which fits less interference and is not evidence that a drug improves memory.
+  - **Limits:** one model design, 12 circuits, instant drug removal, a 15 s rest (not hours or days),
+    and levels that are not human doses. Three questions and two drugs also raise the chance of a
+    false alarm (see the rules), and ketamine's question 3 has only the minimum number of levels.
+    The earlier D1-D6 and AD verdicts do not change.
+  - **For later scripts:** h.recall also simulates a 150 ms rest after each cue. With a restore
+    before every cue it is thrown away: wasted time, with no effect on these scores. Remove it in
+    the next experiment only, then rerun the protocol check.
