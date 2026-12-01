@@ -838,3 +838,52 @@ these right if its mechanism is right.
   - Run once. The script refuses to start with uncommitted code and records the commit. Finished
     simulations are saved one by one; restarting after an interruption only runs the missing ones.
     Results -> results/when.md.
+- **2026-12-01, drug timing result** (seeds 101-112, commit 11cd156; results/when.md). All 744
+  simulations finished (paused once and resumed with the same code). In every circuit, "learn" and
+  "both" made identical connection changes, "recall" learned exactly like placebo, and learning off
+  changed no connection.
+  - **Question 1 (scored): D1 replicated (4/5 levels) and D3 replicated (3/5, the minimum)** on new
+    circuits, by the original rule. D3 misses at 0.1 (list 2 not clearly impaired) and 0.9 (list 1
+    impaired, -0.39).
+  - **Question 2 (scored): learning only, both drugs: "reduces the gain from learning" (5/5 levels).
+    Recall only, both drugs: "no clear effect".** For ketamine, recall only does reduce the gain at
+    2 of 5 levels (0.7: -0.12, 0.9: -0.22), so this is not evidence of no effect. Read the learning
+    verdicts with the carry-over problem below.
+  - **Carry-over problem, found after seeing the results (a design flaw, not scored).** Recall
+    starts 150 ms after list 2, before the cells have recovered. Switching the drug off does not
+    reset that state, so "learn" is not free of the drug phase at recall. Sign of it: with no
+    list 2 learning and no drug at recall, list 1 completeness was still higher after earlier
+    scopolamine (+0.016 to +0.024) and, less, after ketamine (+0.004 to +0.010).
+    Diagnostic (scripts/brain_carryover.py; training seed 21, 3 memories per list, scopolamine 0.9,
+    first cue only): connection weights were identical, but recall gave 337 spikes after placebo and
+    203 after scopolamine. With 10 s of rest first: 119 and 122. Several cell states differ, and slow
+    after-spike adaptation (tau 1.5 s; about 90% left after 150 ms) is the main suspect, but which
+    state causes it was not tested. This is one circuit and one cue, so the size is not a general
+    estimate. The placebo response also changes with rest (337 to 119), so recall soon after
+    learning depends on recent activity even without a drug. D1-D3, AD1 and AD2 use the same
+    short gap, so their recall scores may depend on it too. This was not tested.
+  - **What carry-over cannot explain:** connection strengthening, measured before recall, falls with
+    level when the drug is on during list 2 (scopolamine 0.88x to 0.09x of placebo; ketamine 0.88x to
+    0.00x). It is expected from the model's rules. "Recall" and placebo are identical until the
+    drug is switched on for recall, with the same connections and cell states, so differences
+    between them come from the drug at recall.
+  - **Extra checks, made after seeing the results (not scored):**
+    - The suspicion that scopolamine's stronger recall connections spared list 1 in D1 is **not
+      supported**: recall only never improved list 1 (completeness 0.00 to -0.03; right memory
+      -0.02 to -0.12).
+    - Ketamine in recall only, with exactly the same connections as placebo: at 0.9, list 1
+      completeness -0.38, right memory -0.575, and CA3 firing 0.24 Hz (placebo 2.43). In this model,
+      high ketamine stops stored memories from being expressed, without changing the connections.
+      That the connections are unchanged is by design; the size of the effect is the result. List 2
+      also falls with learning off (-0.26), so this is a general loss of response, not a specific
+      loss of learned memory.
+    - Less interference from list 2 may help list 1. List 1 completeness is +0.08 higher when list 2
+      is not learned, and +0.02 to +0.10 higher when either drug is on only during list 2. Part of
+      the scopolamine benefit remains when list 2 is not learned (above), so carry-over is mixed in
+      and the cause is not established.
+    - For scopolamine, much of the drop in gain in "learn" comes from a higher learning-off score
+      (at 0.9: -0.10 with learning on, +0.15 with it off). For ketamine the learning-off score
+      barely changes (at most +0.02). The gain alone therefore overstates the fall in scopolamine's
+      list 2 score.
+  - **No result is re-scored.** Next: a separate experiment with a rest before recall, limited to
+    what carry-over affects. Its rules come first, on new seeds.
