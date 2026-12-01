@@ -887,3 +887,86 @@ these right if its mechanism is right.
       list 2 score.
   - **No result is re-scored.** Next: a separate experiment with a rest before recall, limited to
     what carry-over affects. Its rules come first, on new seeds.
+- **2026-12-01, pre-registration: drug effects in a rested circuit** (scripts/brain_rested.py;
+  written before any run on seeds 121-132. Only the protocol check on training seeds 21 and 22 has
+  been run. It is not a result, and the limits below were not changed after seeing it.)
+  - **Why, and where the 150 ms gap came from:** `rest_ms` was set on 2026-11-05. The 1.5 s
+    after-spike adaptation was added on 2026-11-13, and the gap was never re-checked. Acetylcholine
+    switches that adaptation off while learning and scopolamine brings it back, so it is the main
+    suspect for the carry-over (entry above), but it was not isolated. This experiment removes
+    carry-over whatever its cause; it does not identify the cause.
+  - **Protocol.** List 1 (10 memories) is learned drug-free. List 2 (10, each sharing 50% of its
+    input with one list-1 memory) is learned with the drug or placebo, or shown with learning off.
+    The drug is removed, the circuit rests for 15 s (10 x tau_ahp, the longest time constant found
+    in the model; chosen from the model, not from results), and the rested state is saved. Every
+    cue starts from that saved state with its own fixed random input, so cues cannot affect each
+    other. Copies of one circuit share wiring, memories, cues and random input at each step.
+    Removing a drug instantly is a simplification.
+  - **Scoring target:** list 1's codes as learned (drug-free, the same in every copy), and list-2
+    "common" codes: after list 1, each item is shown drug-free with learning off, and the circuit
+    is then restored. Every copy is scored against the same 20 codes. The old target, the code each
+    copy formed while learning, is reported too but not scored: it depends on the drug.
+  - **Conditions:** placebo, and scopolamine or ketamine at 5 levels during list 2, each with list
+    2 learning on and off: 22 conditions x 12 circuits = 264 simulations. Each placebo copy is also
+    tested with each drug and level on only during recall, from the same saved state.
+  - **The experiment is valid only if** placebo learns list 2 (gain from learning, on minus off,
+    above 2 SE) **and** all copies of a circuit share the same scoring codes. If not, every
+    question is "not testable".
+  - **Recovery check, for each drug and level:** with learning off no connection changes, so after
+    the drug is removed the copy should match placebo. A level is clean only if, for both lists,
+    |mean difference in completeness| + 2 SE is at most 0.02. The limit is about 7% of the earlier
+    placebo gain (0.27); it was set before the check. Levels that fail cannot count towards questions
+    1 and 2, and fewer than 3 clean levels makes those two "not testable". Limit: this can only be
+    done with learning off, so it cannot rule out leftovers that appear only with learning on.
+  - **Scored, separately for each drug (nothing is re-scored or dropped afterwards):**
+    1. **Is less learned?** Change from placebo in the gain from learning list 2 (completeness
+       against the common codes, tested drug-free after the rest): beyond 2 SE in the same
+       direction at 3 or more of 5 levels (clean levels only). Otherwise "no clear effect", which
+       is not evidence of no effect.
+    2. **Does the pattern hold?** At 3 or more levels, all of: clean, gain reduced beyond 2 SE, and
+       list 1 spared, meaning the list 1 change from placebo (learning on) minus 2 SE is at or
+       above -0.05. A missing significant drop does not count as "spared".
+    3. **Does the drug at recall impair older memories?** In the rested placebo circuit (learning
+       on), list 1 completeness with the drug only at recall minus drug-free, beyond 2 SE in the
+       same direction at 3 or more of 5 levels. The recovery check does not apply: no drug was
+       given before.
+  - **Built in or expected, so not a discovery:** scopolamine lowers the learning rate and ketamine
+    lowers the NMDA signal that learning needs, so question 1 is expected. In question 2, once the
+    circuit has recovered, the drug's main route to list 1 is the connection changes made during
+    list 2. A drug that blocks those also reduces interference with list 1, so "spared" is expected
+    and is weak evidence. It is not guaranteed: a drug could increase weakening of connections.
+    In the rested state, placebo copies with learning on have the same connections whatever drug is
+    given at recall, by design. For ketamine, question 3 repeats an extra finding of the drug timing
+    run (recall only) on new circuits. What is measured is the size, the levels and whether
+    it holds up. Scopolamine was not expected to help recall of older memories (that run).
+  - **Safeguards modelled on human studies (not medical advice; levels are not human doses, and
+    nothing here can guide treating a person):** an identical placebo copy for every treated copy,
+    a drug-free rest before testing, a recovery check, and monitoring. CA3 activity during list 2
+    (treated copy vs placebo) and during recall-only tests is reported and flagged QUIET below 50% of
+    placebo. The cut-off is arbitrary, was chosen in advance, and is not a safety threshold. Flags
+    never remove a level or change a score. The D3 result stays as it is.
+  - **Protocol check, seeds 21 and 22, drugs at level 0.9 (all checks pass):** repeated cues give
+    identical responses; testing changes no connection; learning off changes no connection;
+    placebo learning changes connections; all copies of a circuit share the same scoring codes;
+    the rest leaves under 0.1% of the slow adaptation. For information only: leftover effects
+    with learning off were at most 0.0081 in completeness, and placebo gains were +0.203 and
+    +0.180. The list-1 advantage with no list-2 learning (0.13 to 0.15 here) is the reason for
+    the note on question 2. Two circuits are too few to show that the recovery check will pass.
+    tests/test_brain_rested.py checks the analysis on made-up data, including cases where each
+    safeguard must withhold a verdict.
+  - **False alarms (checked before the run):** all 5 levels are compared with the same placebo
+    copies, so they are not independent. If there is no real effect and the paired differences
+    are normally distributed (12 circuits), simulations give a wrong "worse" at 3 or more of 5
+    levels in 0.03% (unrelated levels) to 3.6% (identical levels) of cases. For the full 5 levels
+    the limit is 5.9%, however the levels are related (Markov: 5 x 3.54% / 3), or 11.8% for
+    either direction. These limits are per question and drug; with three questions and two
+    drugs, the chance of at least one false alarm is higher, so size and consistency matter more
+    than a bare verdict. In the D1 and D3 re-tests, list 2 was 4.6 to 14.7 SE below placebo at
+    every level that counted.
+  - **Test fixed:** the made-up data in tests/test_brain_when.py was seeded with Python's `hash()`,
+    which changes on every run, so its no-effect test could pass or fail by luck (it failed on
+    2026-12-01, before this commit). It is now repeatable. Both analysis tests also check the
+    false-alarm rate on 300 no-effect datasets. No experiment code or result was affected.
+  - **Run:** once, about 5 hours (an estimate from the check). The script refuses to start with
+    uncommitted code, saves each simulation with its code version, won't mix versions, and
+    reruns only missing or cut-off ones. Results -> results/rested.md.

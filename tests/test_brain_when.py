@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+import zlib
 
 import numpy as np
 
@@ -11,14 +12,16 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts")]
 import brain_when as W  # noqa: E402
 
 
-def fake(learn=0.0, recall=0.0, floor=0.0, list1=0.0):
+def fake(learn=0.0, recall=0.0, floor=0.0, list1=0.0, rep=0):
     """Made-up results with a known effect of the drug.
     learn / recall: change in the gain from learning when the drug is on in that phase.
     floor: change in completeness with or without learning (so NOT a change in learning)."""
     R = {}
     for c in W.conditions():
         drug, x, when, on = c
-        rng = np.random.default_rng(abs(hash((drug, x, when, on))) % 2**32)
+        # zlib, not hash(): Python's hash of text changes every run, so the data did too, and this
+        # test could pass or fail by luck (found 2026-12-01)
+        rng = np.random.default_rng(zlib.crc32(repr((c, rep)).encode()))
         rows = []
         for s in range(12):
             base = 0.02 * np.sin(s)                        # differences between circuits
@@ -36,11 +39,17 @@ class TestAnalysis(unittest.TestCase):
     def verdicts(self, **kw):
         return W.analyse(fake(**kw))["scopolamine"]
 
-    def test_no_effect(self):
-        o = self.verdicts()
-        self.assertEqual(o["step_verdict"]["learn"], "no clear effect")
-        self.assertEqual(o["step_verdict"]["recall"], "no clear effect")
-        self.assertEqual(o["rep_verdict"], "fail")
+    def test_no_effect_rarely_gives_a_false_alarm(self):
+        n, step, rep = 300, 0, 0
+        for i in range(n):
+            a = W.analyse(fake(rep=i))
+            for d in W.DRUGS:
+                o = a[d]
+                step += sum(o["step_verdict"][w] != "no clear effect" for w in ("learn", "recall"))
+                rep += o["rep_verdict"] == "pass"
+        # upper limits on the true rates: 11.8% (either direction) and 5.9% (worse only)
+        self.assertLess(step / (4 * n), 0.118)
+        self.assertLess(rep / (2 * n), 0.059)
 
     def test_learning_only(self):
         o = self.verdicts(learn=-0.15)

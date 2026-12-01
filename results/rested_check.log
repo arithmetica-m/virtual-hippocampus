@@ -1,0 +1,18 @@
+12 simulations, 0 already done, 12 to run
+  12/12 done
+wall time for 12 jobs: 34.2 min (0.0 = read from the saved file); job minutes: placebo 34.0, drug 12.0
+  ok    every copy: repeating all cues gives identical responses
+  ok    every copy: testing changed no connection
+  ok    learning off changed no connection
+  ok    learning on changed connections (placebo)
+  ok    all copies of a circuit share the same scoring codes
+  ok    the rest leaves under 0.1% of the slow adaptation
+  ok    placebo copies include every recall-only test (10 plus drug-free)
+For information only (2 circuits, level 0.9):
+  seed 21: placebo gain from learning +0.203
+    scopolamine: leftover effect list 1 +0.0017, list 2 -0.0081; slow adaptation 6.56e-11 -> 2.98e-15 (end of list 2 -> rested)
+    ketamine: leftover effect list 1 +0.0000, list 2 +0.0000; slow adaptation 0.00e+00 -> 0.00e+00 (end of list 2 -> rested)
+  seed 22: placebo gain from learning +0.180
+    scopolamine: leftover effect list 1 +0.0002, list 2 +0.0006; slow adaptation 6.93e-11 -> 3.15e-15 (end of list 2 -> rested)
+    ketamine: leftover effect list 1 +0.0000, list 2 +0.0000; slow adaptation 0.00e+00 -> 0.00e+00 (end of list 2 -> rested)
+ALL CHECKS PASS
