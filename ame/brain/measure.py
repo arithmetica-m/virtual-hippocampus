@@ -56,6 +56,18 @@ def recall(h, cue) -> tuple[np.ndarray, dict]:
     return out, {"dg": activity(dg, h.L.test_ms), "ca3": activity(out, h.L.test_ms)}
 
 
+def recall_quick(h, cue) -> tuple[np.ndarray, dict]:
+    """The same as recall(), without the 150 ms rest the circuit adds after every cue. Use it ONLY
+    when the next step restores a saved state, which throws that rest away. The counts are taken
+    before that rest, so they are identical (tests/test_brain_measure.py checks this)."""
+    t0 = float(h.net.t / ms)
+    h.mode(h.L.ach_recall, plastic=False)
+    h._present(cue, h.L.test_ms)
+    out = h._counts("ca3", t0, t0 + h.L.test_ms)
+    dg = h._counts("dg", t0, t0 + h.L.test_ms)
+    return out, {"dg": activity(dg, h.L.test_ms), "ca3": activity(out, h.L.test_ms)}
+
+
 def score(out: np.ndarray, codes: list[np.ndarray], k: int) -> dict:
     """Score one recall of memory k. right: best match among all codes (NOT learning by itself);
     own: completeness, the match with its own code; margin: own minus the best other match.

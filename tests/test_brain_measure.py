@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from ame.brain.cells import Receptors  # noqa: E402
 from ame.brain.circuit import Hippocampus, Layout, make_patterns  # noqa: E402
 from ame.brain.drugs import receptors  # noqa: E402
-from ame.brain.measure import Inhibition, activity, input_only, learn, recall, score  # noqa: E402
+from ame.brain.measure import Inhibition, activity, input_only, learn, recall, recall_quick, score  # noqa: E402
 
 
 FROZEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "frozen_setting.json")
@@ -78,6 +78,27 @@ class TestDials(unittest.TestCase):
         self.assertEqual(out.shape, code.shape)
         for k, w in weights(h).items():                 # testing must not teach
             np.testing.assert_array_equal(w, kept[k])
+
+    def test_quick_recall_matches_recall(self):
+        """recall_quick drops only the rest after the cue, so from the same saved state and random
+        input it must give exactly the same response, with weak inhibition too."""
+        import brian2 as b2
+        h = frozen()
+        dial = Inhibition(h)
+        p = make_patterns(1, h.L.n_ec, 20, np.random.default_rng(21))[0]
+        learn(h, p)
+        h.net.store("x")
+        for dg, ca3 in ((1.0, 1.0), (0.1, 1.0), (1.0, 0.1)):
+            got = []
+            for f in (recall, recall_quick):
+                h.net.restore("x")
+                dial.set(dg=dg, ca3=ca3)
+                b2.seed(7)
+                out, act = f(h, p[:10])
+                got.append((np.array(out), act))
+            np.testing.assert_array_equal(got[0][0], got[1][0])
+            self.assertEqual(got[0][1], got[1][1])
+        self.assertGreater(got[0][0].sum(), 0, "a silent response would prove nothing")
 
     def test_learning_off_changes_no_weights(self):
         h = frozen()

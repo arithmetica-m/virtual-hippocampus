@@ -1007,3 +1007,75 @@ these right if its mechanism is right.
   - **For later scripts:** h.recall also simulates a 150 ms rest after each cue. With a restore
     before every cue it is thrown away: wasted time, with no effect on these scores. Remove it in
     the next experiment only, then rerun the protocol check.
+- **2026-12-03, pre-registration: weakened inhibition during learning, recall or both**
+  (scripts/brain_inhibition.py, rewritten; the old version only had a check. Written before any run
+  on seeds 141-152. Only the protocol check on training seeds 21 and 22 has been run; it is not a
+  result, and the limits below were set in the script before it ran.)
+  - **Why:** early Alzheimer's makes DG and CA3 overactive (Yassa 2010; Bakker 2012), linked to
+    failing inhibition (Palop & Mucke 2016), and these people confuse similar memories more. AD1b
+    weakened inhibition everywhere and could not say how memory failed. In a person inhibition is
+    weak all the time; in the model it is a reversible dial, so identical copies can have it weak
+    only while storing, only while recalling, or both. People cannot be tested this way.
+  - **What the model can and cannot represent:** one kind of interneuron per area with fixed
+    connections; the dial scales every inhibitory synapse onto DG or CA3 principal cells
+    (feedforward and feedback together). Not modelled: interneuron types (PV, SST), plaques,
+    tangles, cell death, a cortex, or years of decline. Weakening and restoring inhibition
+    instantly is a simplification; the disease does not switch off. Results are about this circuit.
+  - **Protocol:** 12 memories per circuit, 4 distinct and 4 similar pairs (50% shared input),
+    learned once in a shuffled order. Scoring codes: each memory shown to the untrained circuit,
+    normal inhibition, learning off, then undone (the same codes in every copy). Inhibition is
+    weakened by 10, 30, 50, 70 or 90% onto DG or onto CA3 (separately) while the 12 are learned,
+    with learning on or off; then it is restored, the circuit rests for 15 s, and the rested state
+    is saved. Every cue starts from that state with its own fixed random input. 22 conditions x 12
+    circuits = 264 simulations. Normal copies are also tested with each site and level weakened
+    only at recall; weakened copies are also tested with the same weakening at recall ("both").
+  - **Faster recall, same answers:** the circuit's recall also simulates a 150 ms rest after each cue,
+    which the next restore throws away. `recall_quick` (ame/brain/measure.py) leaves it out. A unit
+    test (normal and weakened inhibition) and the protocol check show identical responses.
+  - **Valid only if** the normal circuit learns (gain from learning, on minus off, above 2 SE) and
+    all copies of a circuit share the same scoring codes; otherwise every question is "not testable".
+  - **Recovery check, per site and level:** with learning off, a copy weakened while learning and
+    tested normally must match the normal copy: |mean| + 2 SE at most 0.02 in completeness, for
+    distinct and similar memories. Only clean levels count for questions 1, 2 and 4, and fewer than 3
+    clean levels makes them "not testable". It cannot rule out leftovers that need learning on.
+  - **Scored, separately for DG and CA3 (beyond 2 SE in the same direction at 3 or more of 5 levels;
+    otherwise "no clear effect", which is not evidence of no effect):**
+    1. **Weak in both phases (as in the disease):** change in the gain from learning vs normal.
+    2. **Weak only while learning, tested normally:** the same measure.
+    3. **Weak only while recalling, after normal learning:** the same measure (both normal copies
+       are tested with the same weakening, so a general change in activity is subtracted).
+    4. **Similar memories confused (weak in both, learning on):** change in completeness against the
+       memory's own code minus against its pair's code, vs normal. A drop = more confused.
+  - **Built in or expected, so not a discovery:** weaker inhibition makes the weakened area more
+    active; activity is reported and flagged QUIET (< 0.5x) or HIGH (> 2x normal), arbitrary
+    cut-offs that never change a score. The direction of questions 1 to 3 is not predicted: more
+    active cells can make recall MORE complete (the earlier check hinted at this for CA3), which is
+    why question 4 asks about confusion. Question 4 is the model's version of the human finding;
+    it can fail. The gain subtraction does not remove every activity effect, so a change in
+    question 3 may partly reflect activity, not memory.
+  - **Runaway activity (rule added after the check, before the counted run; no limit changed):** in
+    the check, 90% loss onto CA3 in both phases drove CA3 to about 230 Hz in recall (normal about 2 Hz),
+    a seizure-like state; recall-only at 90% did not (3 to 5 Hz). Scores in such a state reflect a
+    circuit out of control, not the loss of particular memories. So for every verdict the report
+    states how many of the levels it counts are flagged HIGH, and a verdict carried by HIGH levels is
+    described that way. Levels are never dropped and scores are not changed. The script is unchanged,
+    so the check stays tied to the committed code. (People with Alzheimer's have more seizure-like
+    activity than others, Vossel 2013; that link is not tested here.)
+  - **False alarms:** 8 verdicts (4 questions x 2 sites). Each has at most an 11.8% chance of a
+    false alarm in either direction when there is no effect (limit from 2026-12-01; the 300
+    no-effect datasets in tests/test_brain_inhibition.py stay under it), so at least one false
+    alarm across all 8 is likely enough that size and consistency matter more than a bare verdict.
+  - **Protocol check (seeds 21 and 22, 90% loss; for information only):**
+    All 8 checks pass: repeated cues give identical responses; testing changes no connection; quick
+    recall gives the same response as recall (normal and 90% loss); learning off changes no connection;
+    normal learning changes connections; all copies share the same scoring codes; the rest leaves under
+    0.1% of the slow adaptation; normal copies include all 11 test sets. Leftover effect with learning
+    off was 0.0000 at 90% loss for both sites. Normal gains were +0.074 and +0.240 (large differences
+    between circuits) and similar-pair margins +0.056 and +0.258. CA3 in recall at 90% loss: DG weak in
+    both phases 1.66 and 1.44 Hz, DG recall only 2.75 and 2.06 Hz; CA3 weak in both phases 233.9 and
+    223.1 Hz (runaway), CA3 recall only 5.32 and 2.92 Hz (normal 2.61 and 1.78 Hz). Job times (4 to 12 at
+    once): normal copies about 23-25 min, weakened copies about 6 min.
+  - **Run:** once, plugged in; the script refuses uncommitted code, saves each simulation with its
+    code version, won't mix versions, and reruns only missing or cut-off ones. Results ->
+    results/inhibition.md. If it validates, the next step tests a drug (levetiracetam, AD2) in this
+    circuit, given at learning or at recall, rules first.
