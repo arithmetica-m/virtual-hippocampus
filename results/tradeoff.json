@@ -1,0 +1,516 @@
+{
+ "sources": {
+  "rested_progress.jsonl": "b9d2ac9",
+  "inhibition_progress.jsonl": "0bb3b6c"
+ },
+ "circuits": [
+  12,
+  12
+ ],
+ "cutoffs": {
+  "quiet": 0.5,
+  "high": 2.0
+ },
+ "points": [
+  {
+   "intervention": "scopolamine",
+   "phase": "learning",
+   "level": 0.1,
+   "mem": -0.02512359168181275,
+   "se": 0.004045065008051763,
+   "activity": 1.0334129129287044,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "scopolamine",
+   "phase": "recall",
+   "level": 0.1,
+   "mem": -0.00889231677897282,
+   "se": 0.0027783483953003033,
+   "activity": 1.0508865308336444,
+   "activity_where": "at recall",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "scopolamine",
+   "phase": "learning",
+   "level": 0.3,
+   "mem": -0.07223105237289247,
+   "se": 0.007140056461899098,
+   "activity": 1.0656899761261214,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "scopolamine",
+   "phase": "recall",
+   "level": 0.3,
+   "mem": -0.0321180295225916,
+   "se": 0.006322589636632363,
+   "activity": 1.1328383677436125,
+   "activity_where": "at recall",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "scopolamine",
+   "phase": "learning",
+   "level": 0.5,
+   "mem": -0.11718790818375842,
+   "se": 0.009809919760178117,
+   "activity": 1.0984613442991913,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "scopolamine",
+   "phase": "recall",
+   "level": 0.5,
+   "mem": -0.037385046857615144,
+   "se": 0.004559125878423805,
+   "activity": 1.2074674260659275,
+   "activity_where": "at recall",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "scopolamine",
+   "phase": "learning",
+   "level": 0.7,
+   "mem": -0.14778146958720073,
+   "se": 0.01078506263010656,
+   "activity": 1.1301915168852477,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "scopolamine",
+   "phase": "recall",
+   "level": 0.7,
+   "mem": -0.05834400604045337,
+   "se": 0.005124277793891736,
+   "activity": 1.2737679538032118,
+   "activity_where": "at recall",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "scopolamine",
+   "phase": "learning",
+   "level": 0.9,
+   "mem": -0.16344599114068048,
+   "se": 0.01172861565073488,
+   "activity": 1.162810386714765,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "scopolamine",
+   "phase": "recall",
+   "level": 0.9,
+   "mem": -0.07022057945418722,
+   "se": 0.0056227393545578664,
+   "activity": 1.3265190810364897,
+   "activity_where": "at recall",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "ketamine",
+   "phase": "learning",
+   "level": 0.1,
+   "mem": -0.020759159589145707,
+   "se": 0.00602232015488497,
+   "activity": 1.0761071905598265,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "ketamine",
+   "phase": "recall",
+   "level": 0.1,
+   "mem": -0.0026266829569716135,
+   "se": 0.0056475343632937484,
+   "activity": 0.9713869207038004,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "ketamine",
+   "phase": "learning",
+   "level": 0.3,
+   "mem": -0.07857301157433455,
+   "se": 0.00785000910764959,
+   "activity": 1.1969700156705196,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "ketamine",
+   "phase": "recall",
+   "level": 0.3,
+   "mem": -0.025445858826860502,
+   "se": 0.014781631173551867,
+   "activity": 0.8279825066955963,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "ketamine",
+   "phase": "learning",
+   "level": 0.5,
+   "mem": -0.15084858431669942,
+   "se": 0.009853815945049235,
+   "activity": 1.2708423167127667,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "ketamine",
+   "phase": "recall",
+   "level": 0.5,
+   "mem": -0.10528000661520137,
+   "se": 0.01607588786636782,
+   "activity": 0.546586658530246,
+   "activity_where": "at recall",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "ketamine",
+   "phase": "learning",
+   "level": 0.7,
+   "mem": -0.19700444872929074,
+   "se": 0.01286988189665195,
+   "activity": 1.2387124932953315,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "ketamine",
+   "phase": "recall",
+   "level": 0.7,
+   "mem": -0.2781937348251002,
+   "se": 0.019924165616734067,
+   "activity": 0.227311251991728,
+   "activity_where": "at recall",
+   "cls": "worse, circuit quiet (shutdown)"
+  },
+  {
+   "intervention": "ketamine",
+   "phase": "learning",
+   "level": 0.9,
+   "mem": -0.18918243505936957,
+   "se": 0.0117799205266412,
+   "activity": 1.1118654228410967,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "ketamine",
+   "phase": "recall",
+   "level": 0.9,
+   "mem": -0.42000870708503996,
+   "se": 0.014061588202599644,
+   "activity": 0.0707981602648857,
+   "activity_where": "at recall",
+   "cls": "worse, circuit quiet (shutdown)"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "learning",
+   "level": 0.1,
+   "mem": 0.007768798739719013,
+   "se": 0.00686079953284237,
+   "activity": 1.0022883721797329,
+   "activity_where": "while learning",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "recall",
+   "level": 0.1,
+   "mem": -0.005643853468375382,
+   "se": 0.006590147351170807,
+   "activity": 1.017446808510638,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "both",
+   "level": 0.1,
+   "mem": 0.0030314801948475695,
+   "se": 0.00959598247116028,
+   "activity": 1.0132446808510636,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "learning",
+   "level": 0.3,
+   "mem": 0.007369899275323923,
+   "se": 0.008269231822457753,
+   "activity": 0.9836458289639873,
+   "activity_where": "while learning",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "recall",
+   "level": 0.3,
+   "mem": -0.006438438984743569,
+   "se": 0.007726911728424834,
+   "activity": 1.02156914893617,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "both",
+   "level": 0.3,
+   "mem": 0.002764668878147391,
+   "se": 0.011131936415307114,
+   "activity": 0.9992287234042553,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "learning",
+   "level": 0.5,
+   "mem": 0.015656155085365952,
+   "se": 0.01026012050534498,
+   "activity": 0.9629945517167453,
+   "activity_where": "while learning",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "recall",
+   "level": 0.5,
+   "mem": -0.007535648957870148,
+   "se": 0.0076410871258949485,
+   "activity": 1.0595478723404255,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "both",
+   "level": 0.5,
+   "mem": 0.004274576885294347,
+   "se": 0.013335912932906136,
+   "activity": 0.9824734042553189,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "learning",
+   "level": 0.7,
+   "mem": 0.01777281809946365,
+   "se": 0.008509908317716757,
+   "activity": 0.924134170383524,
+   "activity_where": "while learning",
+   "cls": "better, activity in normal range"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "recall",
+   "level": 0.7,
+   "mem": -0.027985299182454286,
+   "se": 0.006649574029348454,
+   "activity": 1.0961436170212764,
+   "activity_where": "at recall",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "both",
+   "level": 0.7,
+   "mem": -0.015615973647064935,
+   "se": 0.010363060564503535,
+   "activity": 0.9988563829787233,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "learning",
+   "level": 0.9,
+   "mem": -0.014683389226642807,
+   "se": 0.007053764901492799,
+   "activity": 0.7167778228305907,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "recall",
+   "level": 0.9,
+   "mem": -0.046052892064402016,
+   "se": 0.00806433069390291,
+   "activity": 1.1810638297872338,
+   "activity_where": "at recall",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "weak DG inhibition",
+   "phase": "both",
+   "level": 0.9,
+   "mem": -0.05301305893726136,
+   "se": 0.009814034740441202,
+   "activity": 0.8135106382978723,
+   "activity_where": "at recall",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "learning",
+   "level": 0.1,
+   "mem": 0.0031062308990550866,
+   "se": 0.004969502471261266,
+   "activity": 1.0321956721335925,
+   "activity_where": "while learning",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "recall",
+   "level": 0.1,
+   "mem": -0.0017579282204431372,
+   "se": 0.0007436056444685334,
+   "activity": 1.0259308510638296,
+   "activity_where": "at recall",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "both",
+   "level": 0.1,
+   "mem": 0.0026901907558132174,
+   "se": 0.004658118081285193,
+   "activity": 1.1271542553191487,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "learning",
+   "level": 0.3,
+   "mem": -0.010557706320833657,
+   "se": 0.005147817787423772,
+   "activity": 1.1129132236219668,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "recall",
+   "level": 0.3,
+   "mem": -0.003356690530913332,
+   "se": 0.0018112811258605538,
+   "activity": 1.0768351063829786,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "both",
+   "level": 0.3,
+   "mem": -0.01150137676104442,
+   "se": 0.007126959159491869,
+   "activity": 1.526941489361702,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "learning",
+   "level": 0.5,
+   "mem": -0.046761409463730426,
+   "se": 0.005449408047929399,
+   "activity": 1.2405960021066074,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "recall",
+   "level": 0.5,
+   "mem": -0.004449873236263641,
+   "se": 0.0032814889593442346,
+   "activity": 1.152287234042553,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "both",
+   "level": 0.5,
+   "mem": -0.05690137560687827,
+   "se": 0.005126002539891327,
+   "activity": 2.1111170212765953,
+   "activity_where": "at recall",
+   "cls": "worse, circuit over-active"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "learning",
+   "level": 0.7,
+   "mem": -0.13353140555310716,
+   "se": 0.008948277467202613,
+   "activity": 1.4805674790154875,
+   "activity_where": "while learning",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "recall",
+   "level": 0.7,
+   "mem": 0.00040837991861397,
+   "se": 0.0033209189757234946,
+   "activity": 1.2980851063829786,
+   "activity_where": "at recall",
+   "cls": "no clear change"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "both",
+   "level": 0.7,
+   "mem": -0.14213162604067178,
+   "se": 0.00815847485146109,
+   "activity": 3.0608776595744676,
+   "activity_where": "at recall",
+   "cls": "worse, circuit over-active"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "learning",
+   "level": 0.9,
+   "mem": -0.2320594196485859,
+   "se": 0.00915260188998971,
+   "activity": 2.190936927615666,
+   "activity_where": "while learning",
+   "cls": "worse, circuit over-active"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "recall",
+   "level": 0.9,
+   "mem": -0.02700264623633847,
+   "se": 0.007843258266695652,
+   "activity": 1.6864361702127657,
+   "activity_where": "at recall",
+   "cls": "worse, activity in normal range"
+  },
+  {
+   "intervention": "weak CA3 inhibition",
+   "phase": "both",
+   "level": 0.9,
+   "mem": -0.255613611828204,
+   "se": 0.01049949787413137,
+   "activity": 131.13300531914894,
+   "activity_where": "at recall",
+   "cls": "worse, circuit over-active"
+  }
+ ]
+}

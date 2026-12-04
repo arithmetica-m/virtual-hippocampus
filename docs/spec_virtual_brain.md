@@ -1171,3 +1171,20 @@ these right if its mechanism is right.
     the DG mismatch, the timing confound, the CA3 runaway). (3) A reproducibility report and the
     write-up. A GABA-A inhibition-rescue test only if time allows, labelled as a mechanism test, not
     a levetiracetam substitute or a treatment.
+- **2026-12-04, intervention trade-off map** (scripts/tradeoff_map.py -> results/tradeoff.json,
+  results/tradeoff.md, docs/tradeoff_map.html; page template scripts/tradeoff_page.html). A summary
+  view of results already scored by their own rules, from saved data only (rested.md, code b9d2ac9;
+  inhibition.md, code 0bb3b6c); no new simulations and no new verdicts. Older experiments are left
+  out (leftover-activity confound).
+  - **Each point:** one intervention, phase (learning only, recall only, both) and level, 12 circuits.
+    Memory = the pre-registered completeness measure for that phase vs its control; activity = CA3
+    firing vs control in the phase the change was present. Classes use the existing cut-offs (2 SE;
+    QUIET < 0.5x, HIGH > 2x).
+  - **Counts (50 points):** memory worse with activity in the normal range 25; no clear change 18;
+    worse with CA3 over-active 4 (all weak CA3 inhibition at 50-90%); worse with the circuit switched
+    off 2 (ketamine at recall, 0.7 and 0.9); better 1 (weak DG inhibition while learning at 0.7, a
+    single level; that question's verdict was "no clear effect").
+  - **Reading:** in this model abnormal CA3 activity is a poor marker of memory damage: half of all
+    points lose memory with activity in range. So a rescue must be judged on memory and activity
+    together, and bringing activity back into range would not by itself show memory is restored.
+    This framing was chosen after the results were known.
