@@ -1127,3 +1127,47 @@ these right if its mechanism is right.
   - **Next (rules first):** levetiracetam (AD2) in the circuit with weak CA3 inhibition, given while
     learning or while recalling. The prediction from this result is that it helps more at learning;
     it is not assumed. Note the CA3 runaway at 0.9: the drug test should use levels below runaway.
+- **2026-12-04, where the model breaks: a levetiracetam stand-in, stopped at the check** (code 1daf84b:
+  ame/brain/release.py, tests/test_brain_release.py, scripts/brain_release_check.py ->
+  results/release_check.txt; one training circuit, seed 21; no rules were written and no counted
+  run was made, so this is a documented check, not a result).
+  - **Motivation:** levetiracetam is being tried in early Alzheimer's to calm DG/CA3 overactivity
+    (Bakker 2012). The plan was to test it in the weak-CA3 circuit (70% loss, below runaway),
+    given while learning, while recalling or both, and to count a rescue only if memory improved
+    without the circuit going quiet or running away.
+  - **Why a new mechanism:** levetiracetam is not a receptor blocker. It binds SV2A on synaptic
+    vesicles and, in hippocampal slices, deepens short-term depression in a frequency-dependent way
+    (PMC3174821). AD2 had modelled it as a fixed cut to AMPA and NMDA, which it is not. The stand-in:
+    each spike of an excitatory cell uses up a share (the level) of its available release, which
+    recovers over 1 s (the circuit's own short-term time scale, not fitted). Busier cells keep less.
+    It adds its own objects to the built circuit; with the drug off the circuit is exactly the
+    frozen one (unit test). The level is per-spike depletion, not a human dose.
+  - **What the check showed (mean firing while learning; healthy CA3 about 1.8 Hz, weak-CA3
+    untreated 2.6 Hz):**
+    - acting on the input (EC) synapses too: the circuit goes silent (CA3 0.37 Hz at level 0.1,
+      0 at 0.3): input cells fire fast and run out of release first;
+    - excitatory synapses only, input held fixed: activity RISES at every level (CA3 3.8, 6.9,
+      9.2 Hz; DG 2.6, 4.6, 7.6 Hz at 0.1, 0.3, 0.5) while CA3 interneurons slow (24.8 -> 21.3,
+      16.4, 11.6 Hz);
+    - inhibitory terminals too (SV2A is on those vesicles as well): close to runaway (CA3 29 to
+      60 Hz at 0.1 to 0.3).
+    No variant moved activity towards the healthy level, so there was no rescue window to test.
+  - **Why (by inspection, not tested further):** in this model the interneurons are driven only
+    by local excitatory synapses, so a drug that lowers release also lowers the drive to the
+    brakes; with inhibition recruited this way, less release means less inhibition and more net
+    activity. This probably also explains AD2's "activity went up, not down".
+  - **Conclusion:** the current model and this simplified release mechanism cannot reproduce the
+    expected net effect of levetiracetam. That does not show levetiracetam cannot be modelled;
+    it points to what is missing: separate interneuron types and inputs, how SV2A and the drug's
+    effect differ between terminals, slow drug loading, and selectivity for abnormal bursts. It was
+    stopped rather than run, because a counted run would test a drug that does the opposite of
+    levetiracetam's main (anti-seizure) effect. No therapeutic conclusion is drawn. (Reported
+    elsewhere, not checked here: levetiracetam also reduces inhibitory currents in a
+    frequency-dependent way.)
+  - **Next:** no new long run. (1) An intervention trade-off map from the saved rested-protocol
+    results (rested.md, inhibition.md): memory change against CA3 activity, with quiet,
+    over-active and runaway states marked; the older experiments have the leftover-activity
+    confound and are left out. (2) The demo, with a "Where the model breaks" section (this entry,
+    the DG mismatch, the timing confound, the CA3 runaway). (3) A reproducibility report and the
+    write-up. A GABA-A inhibition-rescue test only if time allows, labelled as a mechanism test, not
+    a levetiracetam substitute or a treatment.
