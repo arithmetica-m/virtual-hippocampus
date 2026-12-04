@@ -1,0 +1,26 @@
+results 264 | unique 264 | planned set True | commits {'0bb3b6c': 264}
+learning-off copies that changed a connection: 0 of 132
+same codes in every copy of a circuit: True
+normal gain +0.244±0.008^ | normal pair margin +0.148±0.008^
+
+== DG ==
+0.1: clean True | Q1 +0.003±0.010  | Q2 +0.008±0.007  | Q3 -0.006±0.007  | Q4 +0.014±0.009  (3/12 circuits lower) | CA3 Hz both 1.01x, learning 1.00x, recall-only 1.02x | EXTRA Q4 with learning off +0.003±0.005 
+0.3: clean True | Q1 +0.003±0.011  | Q2 +0.007±0.008  | Q3 -0.006±0.008  | Q4 +0.010±0.010  (5/12 circuits lower) | CA3 Hz both 1.00x, learning 0.98x, recall-only 1.02x | EXTRA Q4 with learning off +0.006±0.006 
+0.5: clean True | Q1 +0.004±0.013  | Q2 +0.016±0.010  | Q3 -0.008±0.008  | Q4 +0.025±0.009^ (2/12 circuits lower) | CA3 Hz both 0.98x, learning 0.96x, recall-only 1.06x | EXTRA Q4 with learning off +0.012±0.005^
+0.7: clean True | Q1 -0.016±0.010  | Q2 +0.018±0.009^ | Q3 -0.028±0.007v | Q4 +0.027±0.007^ (1/12 circuits lower) | CA3 Hz both 1.00x, learning 0.92x, recall-only 1.10x | EXTRA Q4 with learning off +0.025±0.005^
+0.9: clean True | Q1 -0.053±0.010v | Q2 -0.015±0.007v | Q3 -0.046±0.008v | Q4 +0.055±0.009^ (1/12 circuits lower) | CA3 Hz both 0.81x, learning 0.72x, recall-only 1.18x | EXTRA Q4 with learning off +0.042±0.008^
+  q1: none (1 down, 0 up), levels beyond 2 SE [0.9], HIGH among them 0
+  q2: none (1 down, 1 up), levels beyond 2 SE [0.7, 0.9], HIGH among them 0
+  q3: none (2 down, 0 up), levels beyond 2 SE [0.7, 0.9], HIGH among them 0
+  q4: UP (0 down, 3 up), levels beyond 2 SE [0.5, 0.7, 0.9], HIGH among them 0
+
+== CA3 ==
+0.1: clean True | Q1 +0.003±0.005  | Q2 +0.003±0.005  | Q3 -0.002±0.001v | Q4 -0.003±0.004  (8/12 circuits lower) | CA3 Hz both 1.13x, learning 1.03x, recall-only 1.03x | EXTRA Q4 with learning off +0.000±0.000 
+0.3: clean True | Q1 -0.012±0.007  | Q2 -0.011±0.005v | Q3 -0.003±0.002  | Q4 -0.025±0.008v (11/12 circuits lower) | CA3 Hz both 1.53x, learning 1.11x, recall-only 1.08x | EXTRA Q4 with learning off +0.000±0.000 
+0.5: clean True | Q1 -0.057±0.005v | Q2 -0.047±0.005v | Q3 -0.004±0.003  | Q4 -0.058±0.005v (12/12 circuits lower) | CA3 Hz both 2.11x, learning 1.24x, recall-only 1.15x | EXTRA Q4 with learning off +0.000±0.001 
+0.7: clean True | Q1 -0.142±0.008v | Q2 -0.134±0.009v | Q3 +0.000±0.003  | Q4 -0.102±0.005v (12/12 circuits lower) | CA3 Hz both 3.06x, learning 1.48x, recall-only 1.30x | EXTRA Q4 with learning off -0.000±0.001 
+0.9: clean True | Q1 -0.256±0.010v | Q2 -0.232±0.009v | Q3 -0.027±0.008v | Q4 -0.147±0.008v (12/12 circuits lower) | CA3 Hz both 131.13x, learning 2.19x, recall-only 1.69x | EXTRA Q4 with learning off -0.000±0.001 
+  q1: DOWN (3 down, 0 up), levels beyond 2 SE [0.5, 0.7, 0.9], HIGH among them 3
+  q2: DOWN (4 down, 0 up), levels beyond 2 SE [0.3, 0.5, 0.7, 0.9], HIGH among them 1
+  q3: none (2 down, 0 up), levels beyond 2 SE [0.1, 0.9], HIGH among them 0
+  q4: DOWN (4 down, 0 up), levels beyond 2 SE [0.3, 0.5, 0.7, 0.9], HIGH among them 3

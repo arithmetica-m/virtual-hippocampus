@@ -1079,3 +1079,51 @@ these right if its mechanism is right.
     code version, won't mix versions, and reruns only missing or cut-off ones. Results ->
     results/inhibition.md. If it validates, the next step tests a drug (levetiracetam, AD2) in this
     circuit, given at learning or at recall, rules first.
+- **2026-12-04, result: weakened inhibition during learning, recall or both** (results/inhibition.md;
+  seeds 141-152; all 264 planned simulations, no duplicates, all from code 0bb3b6c; scored by the
+  rules of 2026-12-03, unchanged). scripts/brain_inhibition_recheck.py, which does not use the
+  experiment's analysis code, gives the same 8 verdicts (results/inhibition_recheck.txt).
+  - **Valid:** the normal circuit learned (gain +0.244 +/- 0.008), all copies of a circuit share the
+    same codes, learning off changed no connection (132 copies), and **all 10 site x level
+    combinations pass the recovery check** (differences 0.000). Standby paused the run for about
+    2.4 h; the workers continued where they were.
+  - **CA3 (inhibition onto CA3 weakened):**
+    1. Weak in both phases: **the gain from learning is reduced** (0.5, 0.7, 0.9; 3/5, the minimum;
+       -0.057, -0.142, -0.256). **All 3 counted levels are HIGH** (CA3 in recall 2.11x, 3.06x and
+       131x normal; 131x is the runaway seen in the check), so by the runaway rule this verdict is
+       carried by over-active states.
+    2. Weak only while learning, tested normally: **reduced** (0.3 to 0.9; 4/5; -0.011, -0.047,
+       -0.134, -0.232). Recall here is normal; CA3 activity while learning is 1.11x to 1.48x at
+       0.3 to 0.7 and HIGH (2.19x) only at 0.9, so 1 of 4 counted levels is HIGH.
+    3. Weak only while recalling: **no clear effect** (0.1 and 0.9 only; at most -0.027).
+    4. Similar memories: **more confused** (0.3 to 0.9; 4/5; -0.025, -0.058, -0.102, -0.147; lower in
+       11, 12, 12 and 12 of 12 circuits). 3 of the 4 counted levels are HIGH; at 0.3 (CA3 1.53x, not
+       HIGH) the effect is small. This is the model's version of the human finding, and it could
+       have failed.
+  - **DG (inhibition onto DG weakened):** questions 1 to 3 **no clear effect** (1, 2 with mixed
+    directions, and 2 levels). Question 4: **similar memories are LESS confused** (0.5, 0.7, 0.9; 3/5,
+    the minimum; +0.025, +0.027, +0.055), the opposite of the human finding. No counted level is
+    HIGH (CA3 0.81x to 1.00x).
+  - **Extra checks, not scored (chosen after seeing the result):**
+    - CA3: the learning-only effect is nearly as large as the both-phase effect at every level
+      (-0.047 vs -0.057, -0.134 vs -0.142, -0.232 vs -0.256), and recall-only is close to zero. So in
+      this model most of the damage happens while memories are stored, not while they are recalled.
+      Weakening CA3 at recall in an untrained circuit does not change the similar-pair measure
+      (0.000), so the extra confusion needs learning. Strengthening while learning rises (1.22x to
+      5.70x of normal) while recall gets worse: more change, less specific. The cause was not isolated.
+    - DG: with learning off, weakening DG at recall alone also raises the similar-pair measure
+      (+0.012, +0.025, +0.042 at 0.5 to 0.9), about half to all of the learning-on effect. So DG's
+      "less confused" is partly a change in how the untrained circuit responds, not only memory.
+  - **What this adds:** the protocol can separate storage from recall, which cannot be done in people.
+    In this model weak CA3 inhibition harms storage and makes similar memories more confused, and
+    restoring it only at recall does little for memories stored while it was weak. Weak DG
+    inhibition does not reproduce the human pattern (DG overactivity is part of the human finding;
+    here it is not harmful), which goes on the "what the model got wrong" list.
+  - **Limits:** one model design with one interneuron type per area; instant on/off inhibition; a
+    15 s rest; 12 circuits; levels are not amounts of disease. Most CA3 effects at the larger
+    losses come with HIGH activity. 8 verdicts at up to 11.8% false-alarm risk each: the 3 CA3
+    verdicts are large and consistent across circuits; DG question 4 has only the minimum 3 levels.
+    No claim about people; earlier verdicts do not change.
+  - **Next (rules first):** levetiracetam (AD2) in the circuit with weak CA3 inhibition, given while
+    learning or while recalling. The prediction from this result is that it helps more at learning;
+    it is not assumed. Note the CA3 runaway at 0.9: the drug test should use levels below runaway.
