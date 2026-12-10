@@ -1188,3 +1188,13 @@ these right if its mechanism is right.
     points lose memory with activity in range. So a rescue must be judged on memory and activity
     together, and bringing activity back into range would not by itself show memory is restored.
     This framing was chosen after the results were known.
+- **2026-12-10, demo and portfolio documents** (no new experiment, no new verdicts).
+  - **Demo** (docs/demo/, https://claude.ai/artifact/A8poGWXPwzqWeo5HiMjcXx): replays real spikes from counted circuit 141 of the inhibition
+    experiment, healthy against changed, for 7 conditions and all 12 memories. scripts/demo_data.py
+    reruns that circuit with spike recording and refuses to write unless every score equals the
+    counted run; all 35 did. Recordings denser than 6,000 spikes (only the runaway) keep every k-th
+    spike for display, and the page says so; rates and scores use all spikes.
+  - **VIRTUAL_BRAIN.md:** the one-page story, findings, the 9 problems found by our own checks (with
+    the post hoc cortex rule of 695d703 included), limits, and a ledger of experiments with their
+    rules and result commits. requirements-brain.txt lists the versions installed now; the
+    November runs' versions were not recorded. docs/video_script.md: a 2-minute script over the demo.

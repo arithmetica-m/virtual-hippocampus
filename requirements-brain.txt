@@ -1,0 +1,6 @@
+# The virtual hippocampus (ame/brain, scripts/brain_*.py): versions installed in December 2026, when the demo data and tests were last run
+brian2==2.10.1
+numpy==2.5.3
+scipy==1.18.1
+sympy==1.14.0
+Cython==3.1.3

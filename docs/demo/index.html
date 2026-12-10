@@ -86,7 +86,7 @@ ol li{margin-bottom:6px}
 <div><b>1,580</b>model neurons, fed by 200 input cells</div>
 <div><b>12</b>new circuits per experiment</div>
 <div><b>264</b>simulations per experiment</div>
-<div><b>5</b>failures found, reported and kept</div>
+<div><b>9</b>problems found by our own checks, all kept on record</div>
 </div>
 <nav class="nav"><a href="#rig">The circuit</a><a href="#found">What we found</a><a href="#breaks">Where the model breaks</a><a href="#method">How it was tested</a></nav>
 </div></header>
@@ -134,6 +134,8 @@ ol li{margin-bottom:6px}
 <div class="card"><h3>Weak DG brakes do the opposite of people</h3><p>With 70 to 90% of DG inhibition lost, similar memories were slightly less mixed up, not more. Part of this appears even with nothing learned, so it is partly how the circuit responds, not memory.</p></div>
 <div class="card"><h3>CA3 runs away</h3><p>With 90% of CA3 inhibition lost while storing and recalling, CA3 fired 131 times its normal rate, a seizure-like state. Scores there describe a circuit out of control, so the report flags every verdict that relies on it. Pick "CA3 runaway" above to see it.</p></div>
 <div class="card"><h3>Levetiracetam could not be represented</h3><p>The drug makes busy synapses release less. Built that way, it never calmed the circuit: acting on the input it silenced everything, and on the circuit's own synapses activity went up, because here the brake cells are driven by the same synapses. We stopped instead of running a test of a drug doing the opposite of the real one. A limit of this model, not proof the drug cannot be modelled.</p></div>
+<div class="card"><h3>A scoring bug</h3><p>Each cue was recalled once per stored memory instead of once, which invalidated several early drug and disease scores. A timing check gave it away; the affected tests were rerun and both versions kept.</p></div>
+<div class="card"><h3>A test that could not fail</h3><p>At equal strengths, donepezil and scopolamine cancel exactly by construction, so that "pass" proved nothing. It is reported as a design flaw, and one rule was changed after a failure; both are marked in the record.</p></div>
 <div class="card"><h3>Earlier: no cortex, sleep did not help</h3><p>Memories never moved from the hippocampus to a cortex (best +0.10 against a +0.20 target), and sleep did not improve recall (+0.00). Both failures were recorded and the model was cut down to the hippocampus.</p></div>
 </div>
 </div></section>

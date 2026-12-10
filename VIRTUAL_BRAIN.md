@@ -1,0 +1,84 @@
+# A virtual hippocampus for testing memory drugs and early Alzheimer's changes
+
+**Live demo:** <https://claude.ai/artifact/A8poGWXPwzqWeo5HiMjcXx> (real recordings from a tested circuit, healthy vs changed)
+**Trade-off map:** <https://claude.ai/artifact/4XX7cdh2F3yTi9JFh4HnCk> · **Full log of every decision:** [docs/spec_virtual_brain.md](docs/spec_virtual_brain.md)
+
+## The question
+
+When a drug or an early-Alzheimer's change harms memory, does the damage happen **while memories are stored** or **while they are recalled**? In a person the drug or the disease is present the whole time, so the two cannot be separated. In a simulation they can: copy one circuit, and change only *when* the change is switched on.
+
+## What I built
+
+A spiking model of the hippocampus's memory circuit in Brian2: 200 entorhinal input cells feeding the dentate gyrus (600 cells) and CA3 (800 cells), with 180 inhibitory interneurons. Neurons are adaptive exponential integrate-and-fire cells with AMPA, NMDA, GABA-A and muscarinic acetylcholine receptors. Learning uses an NMDA-calcium rule, so it emerges from spike timing rather than being programmed. The circuit stores a memory from one exposure and recalls it from half the input.
+
+- **Drugs** enter only as receptor changes (scopolamine blocks muscarinic receptors, ketamine blocks NMDA), swept from 10% to 90% of the target, never tuned.
+- **Early Alzheimer's** enters as weaker inhibition onto DG or CA3, the change linked to the overactivity seen in people with early disease, also swept.
+- **Frozen before testing:** the circuit was tuned on training circuits, then frozen (`git tag freeze-v1`, 26 Nov 2026). Every experiment since runs on new circuits.
+
+## How it was tested
+
+1. **Rules before results.** Each experiment's questions, measures and pass rules are committed before the run; the script refuses uncommitted code and tags every simulation with its code version.
+2. **Same brain, different history.** Copies of one circuit share wiring, memories and random input; only the change differs. Copies with learning switched off show whether anything is left over.
+3. **12 new circuits per experiment, 264 or more simulations,** and an effect counts only if it holds beyond 2 standard errors at 3 or more of 5 strengths.
+4. **Checked twice.** A separate script recomputes every verdict without the analysis code. The demo's recordings come from a rerun whose 35 scores equal the counted run exactly.
+
+## What I found (in this model)
+
+| Finding | Evidence |
+|---|---|
+| **Weak CA3 inhibition damages memories while they are stored, not while they are recalled.** | Lost only while storing: −0.134 in what was learned at 70% loss (4 of 5 strengths). Lost only at recall: no clear effect. Lost in both: −0.142, almost all explained by storing. ([results/inhibition.md](results/inhibition.md)) |
+| **Similar memories get mixed up, as in people with early Alzheimer's.** | Weak CA3 inhibition made similar memories more confused at 4 of 5 strengths, in 12 of 12 circuits at 50 to 90%. This could have failed. |
+| **Blocking drugs reduce learning; at recall they act differently.** | Both drugs during storing: less learned at 5 of 5 strengths (expected from the learning rule). Only at recall: scopolamine impairs older memories a little (−0.070 at 90%); ketamine a lot (−0.420) but by switching the circuit off (CA3 at 0.07× normal). ([results/rested.md](results/rested.md)) |
+| **Activity is a poor sign of memory damage.** | 25 of 50 tested conditions lost memory with CA3 activity in the normal range. So a treatment that only calms activity would not show memory is rescued. (Framing chosen after seeing the results; [results/tradeoff.md](results/tradeoff.md)) |
+
+## Where the model breaks
+
+Each of these was found by a check and kept in the record.
+
+| Problem | What happened | What I did |
+|---|---|---|
+| No cortex | Memories never moved to a model cortex (best +0.10, target +0.20) | Recorded as failed after two searches; model cut to the hippocampus by a rule written in advance |
+| Sleep did not help | Sleep minus awake: +0.00 | Recorded as failed |
+| A rule changed after a failure | The rule for choosing the cortex setting was amended after round 2 failed | Marked "post hoc" in the commit and the log (`695d703`) |
+| A test that could not fail | Donepezil and scopolamine at equal strength cancel exactly by construction (D4) | Reported as a design flaw, not counted |
+| Scoring bug | Each cue was recalled once per stored memory instead of once | Found by a timing check; affected tests rerun; both versions kept ([results/old_vs_fixed.md](results/old_vs_fixed.md)) |
+| Recall started too soon | Recall began 0.15 s after learning, before cells recovered | Found by a check; all later experiments rest the circuit 15 s first |
+| Weak DG inhibition does the opposite of people | Similar memories slightly *less* mixed up (3 of 5 strengths) | Reported as a model discrepancy |
+| CA3 runaway | 90% loss of CA3 inhibition: CA3 fires 131× normal, a seizure-like state | Every verdict that relies on it is flagged |
+| Levetiracetam could not be represented | A release-reducing stand-in raised activity instead of calming it, because the model's inhibitory cells are driven by the same synapses | Stopped before a counted run; a limit of this model, not proof the drug cannot be modelled ([results/release_check.txt](results/release_check.txt)) |
+
+## Limits
+
+One model design with one inhibitory cell type per area; drugs and inhibition switched on and off instantly; rests of seconds, not days; 12 circuits per experiment. Strengths are model settings, not human doses. Every result describes this model circuit, not people, and nothing here is medical advice.
+
+## What I would do next
+
+Give the model separate interneuron types with their own inputs, the missing piece that made levetiracetam impossible to represent, then test whether a drug given only while memories are stored can protect them in the weak-CA3 circuit, with the rules written first.
+
+## Reproduce it
+
+Windows 11, Python 3.12.5, 12 cores. Brian2 compiles models with Cython, which needs a C++ compiler (on Windows, the Visual Studio Build Tools with the Windows SDK).
+
+```bash
+pip install -r requirements-brain.txt
+python -m unittest tests.test_brain_cells tests.test_brain tests.test_brain_measure tests.test_brain_when tests.test_brain_rested tests.test_brain_inhibition tests.test_brain_release
+python scripts/brain_cell_checks.py            # physiology checks for the building blocks
+python scripts/brain_inhibition.py --check     # protocol check on training circuits 21 and 22
+python scripts/brain_inhibition.py --run       # the counted experiment: ~4 h awake, resumes if stopped
+python scripts/brain_inhibition_recheck.py     # independent recalculation of the verdicts
+python scripts/brain_rested.py --run           # the drug experiment (rested protocol)
+python scripts/tradeoff_map.py                 # trade-off map from saved results (seconds)
+python scripts/demo_data.py                    # demo recordings, checked against the counted run (~5 min)
+```
+
+| Experiment | Circuits (seeds) | Rules committed | Result committed | Report |
+|---|---|---|---|---|
+| Freeze: recall, pattern separation, forgetting | 51-56 | `eacf924` | `f4f89a4` | results/calibration_final.md |
+| D1-D6 drugs (corrected rerun) | 61-72 | `500958c` | `178ab79` | results/drugs_healthy_fixed.md |
+| Drug timing (learning, recall, both) | 101-112 | `11cd156` | `ab325e2` | results/when.md |
+| Drugs in a rested circuit | 121-132 | `b9d2ac9` | `77413c9` | results/rested.md |
+| Weak inhibition at learning, recall or both | 141-152 | `0bb3b6c` | `e1f70e3` | results/inhibition.md |
+| Levetiracetam stand-in (stopped at the check) | 21 (training) | none (no counted run) | `5174647` | results/release_check.txt |
+| Trade-off map (summary of saved results) | 121-152 | none (no new verdicts) | `8a00e65` | results/tradeoff.md |
+
+Raw data for every counted simulation is in `results/*_progress.jsonl`, one line per simulation, each with its code version.
