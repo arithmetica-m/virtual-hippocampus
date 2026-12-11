@@ -1198,3 +1198,28 @@ these right if its mechanism is right.
     the post hoc cortex rule of 695d703 included), limits, and a ledger of experiments with their
     rules and result commits. requirements-brain.txt lists the versions installed now; the
     November runs' versions were not recorded. docs/video_script.md: a 2-minute script over the demo.
+- **2026-12-11, plan: why did the cortex not learn from replay? A replay diagnostic** (written
+  before it is run; scripts/replay_diagnostic.py). Descriptive, no verdicts; it changes no result.
+  C4 and C5 stay failed, and the frozen circuit is not touched.
+  - **Why:** round 2 raised cortical NMDA without first separating three possible causes:
+    (a) too little replay reaches the cortex; (b) replay reaches it but no longer carries the
+    memory; (c) the memory arrives but the learning rule cannot use it.
+  - **What is rerun:** the 12 cortex settings of rounds 1 and 2 (stage 2), on their seeds 24-29,
+    step for step as in scripts/brain_calibrate_cortex.py, with read-only measurements added.
+    The runs are deterministic, so the mean recall numbers must equal the logged ones; if any
+    differs, the run is a failed reproduction and nothing is read from it.
+  - **Per replay burst** (the D6 burst definition: 10 ms CA3 bins after 300 ms with more than 24
+    CA3 spikes): which memory CA3 replays (most of its strong cells active) and by how much; how
+    many cortical cells fire in the 20 ms from the burst start, and how many spikes each; and
+    whether the cortex's pattern is closest to the cortical code of the same memory (chance 0.10).
+  - **Weight change:** cortical recurrent and hippocampus-to-cortex links, between cells that both
+    belong to the same memory's code ("within") and all others ("between"), over the whole sleep,
+    compared with the change one awake exposure makes to the same memory's links. A memory's
+    code = cells firing above 10 Hz while it was learned, as in D6.
+  - **Reading rule (fixed now):** cortex active cells per burst below 20% of a code's size, as a
+    median across bursts: (a) too little replay. Otherwise, if the cortex matches CA3's memory in
+    30% of bursts or fewer: (b) the information is lost. Otherwise, if sleep's within-minus-between
+    change is less than 25% of one awake exposure's: (c) the learning step fails, read as too
+    little drive if active cortical cells fire under 1.5 spikes per burst on average, and as a rule
+    mismatch if they fire more. If none applies, the cause is not among the three.
+    Each setting is classified; the summary reports how many fall in each class.
