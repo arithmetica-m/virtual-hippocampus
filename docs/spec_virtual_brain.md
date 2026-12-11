@@ -1270,3 +1270,12 @@ these right if its mechanism is right.
   - **Limits stated in advance:** a stand-in, not cortex; event counts are not nights; one 60 s
     sleep, not repeated nights; hippocampal learning off in sleep; distinct memories only (no
     interference test).
+- **2026-12-11, receiver result** (results/receiver.md, receiver_raw.json; circuits 161-172, run
+  once; calibration on 21-23 chose rate 0.01, gain 3, committed before the run). **Q1 yes:** real
+  replay built recall without the hippocampus, +0.232 +/- 0.018 at 800 events (none 0.162).
+  **Q2 yes:** more than shuffled replay, +0.086 +/- 0.022 (shuffled kept up until 200 events).
+  **Q3 turns down:** best at 400 events (+0.252), 800 slightly lower. **Q4:** 28% of the upper
+  bound (clean repetition reaches 0.987). Descriptive: memories replayed more gained more (r =
+  +0.82). After the result (not scored): the 2 most-replayed memories took 43% of bursts and were
+  rebuilt almost fully; rarely replayed memories gained ~0; in circuit 167 the others lost a little.
+  Reading: replay transfers memories selectively, favouring what it replays most.
