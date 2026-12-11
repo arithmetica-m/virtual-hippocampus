@@ -1223,3 +1223,12 @@ these right if its mechanism is right.
     little drive if active cortical cells fire under 1.5 spikes per burst on average, and as a rule
     mismatch if they fire more. If none applies, the cause is not among the three.
     Each setting is classified; the summary reports how many fall in each class.
+- **2026-12-11, replay diagnostic result** (results/replay_diagnostic.md; 72 simulations, all
+  logged recall numbers reproduced exactly). Classes by the rule above: (c) learning step fails,
+  too little drive: 5 (4 of them round 1); (b) memory lost on the way: 4 (all round 2); none of the
+  three: 3. Round 1: replay carried the memory (cortex matched CA3's memory in 38-71% of bursts,
+  chance 10%) but cortical cells fired ~1 spike per burst. Round 2's stronger NMDA raised firing
+  to 5-6.5 spikes but the match fell to 9-14%. Where sleep matched one awake exposure's link change
+  (r1-5, r2-6), recall alone still moved little: one 10 s sleep is worth about one exposure.
+  Conclusion: not a missing setting; the cortex needed both faithful replay and far more of it
+  than a 10 s sleep gives. This motivates the receiver test below.
