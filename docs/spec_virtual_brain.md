@@ -1232,3 +1232,41 @@ these right if its mechanism is right.
   (r1-5, r2-6), recall alone still moved little: one 10 s sleep is worth about one exposure.
   Conclusion: not a missing setting; the cortex needed both faithful replay and far more of it
   than a 10 s sleep gives. This motivates the receiver test below.
+- **2026-12-11, pre-registration: can a simple second memory system learn from hippocampal replay
+  alone?** (ame/brain/receiver.py, scripts/replay_record.py, receiver_experiment.py,
+  receiver_report.py; written before any counted circuit is recorded.) A new, separately labelled
+  experiment; C4 and C5 stay failed and the frozen circuit is unchanged.
+  - **Receiver (a computational stand-in for the cortex, not cortical neurons):** 1,000 units, 5%
+    active (top-k). It sees each experience once through a fixed random projection of the EC
+    pattern, forms its own code, and links that code one-shot to the memory's CA3 code (index
+    links). Its own links start as random background; each event (the awake exposure, or one
+    replay burst) strengthens the links among its active units by `rate`. In sleep it receives
+    only CA3 bursts, never labels: a burst drives it through the index links, the top-k units
+    become active, and their links strengthen. Test, hippocampus disconnected: a half cue drives
+    it through the direct path; 5 completion steps mix that input with its own links (`gain`).
+  - **Design checks already made on toy data (not results):** without background links one
+    exposure already gave the same link pattern as any amount of replay, so replay could not
+    matter; and noise at test destroyed information no learning could restore. Both were
+    changed before any real replay was used.
+  - **Replay:** frozen circuit, 10 distinct memories (as C1/D6), 0.5 s rest, 60 s sleep with
+    hippocampal learning off; bursts by the D6 definition, in time order. Recorded once per circuit.
+  - **Conditions at doses 0, 25, 50, 100, 200, 400, 800 events:** none (dose 0), genuine (the first
+    N bursts), shuffled (each burst's cells replaced by as many random CA3 cells), perfect (N
+    events of the true CA3 codes, memories in shuffled order; the upper bound). A circuit with
+    fewer than 800 bursts uses all it has at the higher doses, stated in the report.
+  - **Main measure:** completeness = share of a memory's receiver code rebuilt from its half cue
+    (0-1), mean over the 10 memories. Best-match rate is kept but not scored (it is already near
+    1 without replay on toy data).
+  - **Calibration (training circuits 21-23 only, never genuine or shuffled):** rate in {0.01, 0.03,
+    0.1} x gain in {1, 3}; keep settings with none <= 0.40 and perfect at 800 >= 0.80; take the lowest
+    none (ties: smaller rate, then gain). If none qualifies: stop, no counted run.
+  - **Counted circuits 161-172, run once, scored by scripts/receiver_report.py:**
+    Q1 real replay builds recall alone: genuine(800) - none >= +0.10 and beyond 2 SE = "yes";
+    beyond 2 SE but smaller = "small"; else "no clear effect". Q2 content not activity:
+    genuine(800) - shuffled(800) > 0 beyond 2 SE = "yes", else "not shown". Q3 dose: doses
+    beyond 2 SE above none; "turns down" if 800 is below the best dose beyond 2 SE, "plateau" if
+    800 vs 400 is within 2 SE, else "still rising". Q4 share of the upper bound at 800, reported.
+    Descriptive: correlation between how often a memory is replayed and its gain.
+  - **Limits stated in advance:** a stand-in, not cortex; event counts are not nights; one 60 s
+    sleep, not repeated nights; hippocampal learning off in sleep; distinct memories only (no
+    interference test).
