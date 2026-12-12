@@ -88,6 +88,6 @@ python scripts/demo_data.py                    # demo recordings, checked agains
 | Trade-off map (summary of saved results) | 121-152 | none (no new verdicts) | `8a00e65` | results/tradeoff.md |
 | Replay diagnostic (old cortex, descriptive) | 24-29 (training) | `73176fa` | `8432445` | results/replay_diagnostic.md |
 | Replay receiver | 161-172 (calibration 21-23) | `340b211` | `e368e2e` | results/receiver.md |
-| Even replay | 173-184 | `2cfd2cd` | see git log | results/even_replay.md |
+| Even replay | 173-184 | `2cfd2cd` | `3ef4afc` | results/even_replay.md |
 
 Raw data for every counted simulation is in `results/*_progress.jsonl`, one line per simulation, each with its code version.
