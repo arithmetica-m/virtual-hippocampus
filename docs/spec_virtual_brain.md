@@ -1274,8 +1274,10 @@ these right if its mechanism is right.
   once; calibration on 21-23 chose rate 0.01, gain 3, committed before the run). **Q1 yes:** real
   replay built recall without the hippocampus, +0.232 +/- 0.018 at 800 events (none 0.162).
   **Q2 yes:** more than shuffled replay, +0.086 +/- 0.022 (shuffled kept up until 200 events).
-  **Q3 turns down:** best at 400 events (+0.252), 800 slightly lower. **Q4:** 28% of the upper
+  **Q3 turns down:** best at 400 events (+0.252); 800 vs 400 -0.021 +/- 0.007, lower in 9 of 12 (small; not
+  evidence that more replay damages memory). **Q4:** 28% of the upper
   bound (clean repetition reaches 0.987). Descriptive: memories replayed more gained more (r =
   +0.82). After the result (not scored): the 2 most-replayed memories took 43% of bursts and were
   rebuilt almost fully; rarely replayed memories gained ~0; in circuit 167 the others lost a little.
-  Reading: replay transfers memories selectively, favouring what it replays most.
+  Reading: replay transfers memories selectively; memories replayed more gained more. That uneven
+  replay *causes* the 28% is not shown (association only); tested next.
