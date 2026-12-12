@@ -30,7 +30,7 @@ A spiking model of the hippocampus's memory circuit in Brian2: 200 entorhinal in
 | **Similar memories get mixed up, as in people with early Alzheimer's.** | Weak CA3 inhibition made similar memories more confused at 4 of 5 strengths, in 12 of 12 circuits at 50 to 90%. This could have failed. |
 | **Blocking drugs reduce learning; at recall they act differently.** | Both drugs during storing: less learned at 5 of 5 strengths (expected from the learning rule). Only at recall: scopolamine impairs older memories a little (−0.070 at 90%); ketamine a lot (−0.420) but by switching the circuit off (CA3 at 0.07× normal). ([results/rested.md](results/rested.md)) |
 | **The cortex failed for two competing reasons, not one missing setting.** | Rerunning all 12 old cortex settings (every November number reproduced exactly): replay carried the memory to the cortex (matched in 38-71% of bursts, chance 10%), but cortical cells fired about once per burst, too little to learn. Making the cortex fire more (5-6 spikes) destroyed the match (9-14%, chance). ([results/replay_diagnostic.md](results/replay_diagnostic.md)) |
-| **Real replay can teach a second memory system, but selectively.** | A simple stand-in for the cortex, fed only recorded replay from 12 new circuits: recall without the hippocampus rose from 0.16 to 0.39 (+0.23 ± 0.02), more than with shuffled replay (+0.09 ± 0.02), with rules and settings fixed first. It gave 28% of the improvement clean repetition gives. The 2 most-replayed memories took 43% of replay and were rebuilt almost fully; the rest gained little (an association, found after the result; whether even replay would help is the next test). ([results/receiver.md](results/receiver.md)) |
+| **Real replay can teach a second memory system, but selectively.** | A simple stand-in for the cortex, fed only recorded replay from 12 new circuits: recall without the hippocampus rose from 0.16 to 0.39 (+0.23 ± 0.02), more than with shuffled replay (+0.09 ± 0.02), with rules and settings fixed first. It gave 28% of the improvement clean repetition gives. The 2 most-replayed memories took 43% of replay and were rebuilt almost fully; the rest gained little (an association). Spreading replay evenly, tested on 12 more new circuits, made transfer slightly *worse* (−0.04 ± 0.02): neglected memories gained, favoured ones lost more, and the bursts of neglected memories turned out to be weaker copies ([results/even_replay.md](results/even_replay.md)). The original result replicated (+0.23 ± 0.02). ([results/receiver.md](results/receiver.md)) |
 | **Activity is a poor sign of memory damage.** | 25 of 50 tested conditions lost memory with CA3 activity in the normal range. So a treatment that only calms activity would not show memory is rescued. (Framing chosen after seeing the results; [results/tradeoff.md](results/tradeoff.md)) |
 
 ## Where the model breaks
@@ -55,7 +55,7 @@ One model design with one inhibitory cell type per area; drugs and inhibition sw
 
 ## What I would do next
 
-Test whether replay that is spread more evenly across memories (or memories tagged as important) transfers more of them, and add similar memories to see whether the receiver confuses them. Separately, give the model separate interneuron types with their own inputs, the missing piece that made levetiracetam impossible to represent, then test whether a drug given only while memories are stored can protect them in the weak-CA3 circuit, with the rules written first.
+Find what makes CA3 replay some memories more faithfully than others (even spreading did not help), and add similar memories to see whether the receiver confuses them. Separately, give the model separate interneuron types with their own inputs, the missing piece that made levetiracetam impossible to represent, then test whether a drug given only while memories are stored can protect them in the weak-CA3 circuit, with the rules written first.
 
 ## Reproduce it
 
@@ -72,6 +72,7 @@ python scripts/brain_rested.py --run           # the drug experiment (rested pro
 python scripts/replay_diagnostic.py            # why the old cortex did not learn (~40 min)
 python scripts/replay_record.py 21 22 23 161 162 163 164 165 166 167 168 169 170 171 172   # record replay (~16 min)
 python scripts/receiver_experiment.py --calibrate 21 22 23 && python scripts/receiver_experiment.py --run
+python scripts/replay_record.py 173 174 175 176 177 178 179 180 181 182 183 184 && python scripts/even_replay.py
 python scripts/tradeoff_map.py                 # trade-off map from saved results (seconds)
 python scripts/demo_data.py                    # demo recordings, checked against the counted run (~5 min)
 ```
@@ -87,5 +88,6 @@ python scripts/demo_data.py                    # demo recordings, checked agains
 | Trade-off map (summary of saved results) | 121-152 | none (no new verdicts) | `8a00e65` | results/tradeoff.md |
 | Replay diagnostic (old cortex, descriptive) | 24-29 (training) | `73176fa` | `8432445` | results/replay_diagnostic.md |
 | Replay receiver | 161-172 (calibration 21-23) | `340b211` | `e368e2e` | results/receiver.md |
+| Even replay | 173-184 | `2cfd2cd` | see git log | results/even_replay.md |
 
 Raw data for every counted simulation is in `results/*_progress.jsonl`, one line per simulation, each with its code version.

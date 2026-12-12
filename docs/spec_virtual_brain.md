@@ -1303,3 +1303,12 @@ these right if its mechanism is right.
     least-replayed +0.125, most-replayed -0.085. Not a result; nothing was changed after it.
   - **Limits:** reused bursts for rarely replayed memories (repeating the same burst is not new
     replay); labels come from overlap with the codes, so they are imperfect; a stand-in, not cortex.
+- **2026-12-12, even-replay result** (results/even_replay.md, even_replay_raw.json; circuits 173-184,
+  run once). **Q0 yes:** the receiver result replicated on new circuits (+0.228 +/- 0.015, was
+  +0.232). **Q1 worse:** even replay transferred less than natural replay at 800 events (-0.038 +/-
+  0.016; at 400 -0.017 +/- 0.013, not scored). **Q2:** the 5 least-replayed memories gained
+  (+0.085 +/- 0.017) and the 5 most-replayed lost more (-0.162 +/- 0.030). **Q3:** 27% vs 23% of
+  clean repetition's improvement. After the result (not scored): bursts of rarely replayed
+  memories activate less of their code (43% vs 62%) and lead the runner-up by less (0.10 vs 0.21).
+  Reading: the uneven number of replays is not by itself the limit; replay quality goes with
+  frequency, and the receiver result's association is not explained by frequency alone.
