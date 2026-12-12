@@ -1281,3 +1281,25 @@ these right if its mechanism is right.
   rebuilt almost fully; rarely replayed memories gained ~0; in circuit 167 the others lost a little.
   Reading: replay transfers memories selectively; memories replayed more gained more. That uneven
   replay *causes* the 28% is not shown (association only); tested next.
+- **2026-12-12, pre-registration: does spreading replay evenly across memories transfer more of
+  them?** (scripts/even_replay.py; written before circuits 173-184 are recorded.) Follows from
+  the receiver result, where memories replayed more gained more (an association only).
+  - **Same receiver and setting** (results/receiver_setting.json, rate 0.01, gain 3; not changed).
+    Replay recorded from the frozen circuit as before (scripts/replay_record.py, 60 s sleep).
+  - **Conditions at 400 and 800 events:** none; natural (first N bursts, as before); even (N real
+    bursts, N/10 per memory: each burst is labelled with the memory whose strong CA3 cells it
+    activates most, bursts touching no code are not used; a memory's own bursts are used in time
+    order and reused if it has fewer than N/10 in the recording; a memory with none gets none and
+    the others share its events); perfect (upper bound). The receiver adds up link changes, so
+    event order cannot matter; only which bursts and how many.
+  - **Q0 replication:** natural(800) - none >= +0.10 beyond 2 SE = "yes" (beyond 2 SE but smaller:
+    "small"; else "no"). **Q1:** even(800) - natural(800) beyond 2 SE positive = "yes", negative =
+    "worse", else "no clear effect" (400 reported, not scored). **Q2:** even - natural at 800 for
+    each circuit's 5 least-replayed memories (by labelled bursts among the first 800) and its 5
+    most-replayed, each "gain"/"lose"/"no clear effect" by 2 SE. **Q3:** share of the improvement
+    clean repetition gives, natural vs even, reported.
+  - **Disclosed:** before writing this entry the script was run once as a pipeline check on
+    training circuits 21-23 (results/even_replay_check.md): even - natural +0.020 +/- 0.033 at 800;
+    least-replayed +0.125, most-replayed -0.085. Not a result; nothing was changed after it.
+  - **Limits:** reused bursts for rarely replayed memories (repeating the same burst is not new
+    replay); labels come from overlap with the codes, so they are imperfect; a stand-in, not cortex.
