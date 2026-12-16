@@ -76,25 +76,33 @@ ol li{margin-bottom:6px}
 .src{font-size:13px;color:var(--mute)}
 .loading{color:var(--mute);padding:20px 0}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.howto{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0 18px;background:rgba(255,255,255,.02)}
+.howto summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.howto p{margin:10px 0 0;font-size:.95rem}
+.howto[open] summary{margin-bottom:2px}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap">
 <h1>A virtual hippocampus for testing memory drugs and early Alzheimer's changes</h1>
-<p>A spiking model of the brain's memory circuit, built to ask a question you cannot ask in a person: does a drug or a disease change damage memories while they are being stored, or while they are being recalled? Below are real recordings from one of the tested circuits, replayed.</p>
+<p>When a drug or early Alzheimer's harms someone's memory, nobody can say which half of memory broke, because the drug or the disease is present while a memory is being formed <em>and</em> while it is being recalled. This is a simulated hippocampus built so that those two moments can be separated: the same circuit is copied, and the change is switched on during storing only, or recall only. Everything below is a recording of that circuit running, not an illustration.</p>
 <div class="figs">
 <div><b>1,580</b>model neurons, fed by 200 input cells</div>
 <div><b>12</b>new circuits per experiment</div>
 <div><b>264</b>simulations per experiment</div>
 <div><b>9</b>problems found by our own checks, all kept on record</div>
 </div>
-<nav class="nav"><a href="#rig">The circuit</a><a href="#found">What we found</a><a href="#breaks">Where the model breaks</a><a href="#method">How it was tested</a></nav>
+<nav class="nav"><a href="#rig">The circuit</a><a href="#found">What we found</a><a href="#use">What it is for</a><a href="#breaks">Where the model breaks</a><a href="#method">How it was tested</a></nav>
 </div></header>
 
 <main>
 <section class="band" id="rig"><div class="wrap">
 <h2>Store a memory, then recall it from half a clue</h2>
-<p>Pick a change. Left is the healthy circuit, right the changed one: the same neurons, the same wiring, the same memories and the same random input. Only the change differs. Amber dots are excitatory cells that have fired, building up as the replay runs; blue dots flash when inhibitory cells (the brakes) fire; rings in CA3 mark the cells that make up the chosen memory, so a good recall fills the rings.</p>
+<p>Pick a change below. On the left is the healthy circuit and on the right the changed one, and the two are identical in every other way: same neurons, same wiring, same memories, same random input. Whatever differs between the panels is caused by the change alone, which is the one advantage a simulation has over a patient.</p>
+<details class="howto" open><summary>How to read the picture</summary>
+<p><b>One dot is one neuron, and where it sits means nothing.</b> Neurons in this model have no position; they are wired to each other at random, so cell 5 is no closer to cell 6 than to cell 400. The grid is only a way of fitting every cell on screen at once. Since the arrangement is ours to choose, we use it: the cells that make up the memory being tested are drawn together at the top of each column, above a faint line, and everything else sits below it. Recall is then something you can see rather than read off a number, because a memory coming back properly means the top block lights up and little else does.</p>
+<p>The three columns are the path a signal travels: <b>EC input</b> (200 cells carrying the experience in), <b>DG</b> (600 cells, which keep similar experiences apart) and <b>CA3</b> (800 cells, which store the memory and complete it from a fragment). The thin strips underneath hold the inhibitory cells, 180 of them, which hold the circuit back and are the part weakened in the early-Alzheimer's conditions. Amber means an excitatory cell has fired, and it deepens the more that cell fires; blue flashes mark inhibitory cells firing, which happens too often to accumulate.</p>
+<p>A recall lasts 200&nbsp;ms of simulated time and is played back twenty times slower so it is watchable. Storing a memory takes a full second and is played back six times slower.</p></details>
 <div class="pick" id="pick" role="group" aria-label="Choose a change to the circuit"></div>
 <p class="about" id="about"></p>
 <div class="ctl">
@@ -107,7 +115,7 @@ ol li{margin-bottom:6px}
 <div class="panel"><h3>Healthy</h3><p class="sub" id="lsub">normal inhibition</p><div class="fig"><canvas id="cL" role="img" aria-label="Healthy circuit replay"></canvas></div><div class="res" id="rL"></div></div>
 <div class="panel"><h3 id="rtitle">Changed</h3><p class="sub" id="rsub"></p><div class="fig"><canvas id="cR" role="img" aria-label="Changed circuit replay"></canvas></div><div class="res" id="rR"></div></div>
 </div>
-<div class="key" style="margin-top:10px"><span><i style="background:var(--spike)"></i>excitatory cell that has fired (deeper = more spikes)</span><span><i style="background:var(--inh)"></i>inhibitory cell firing</span><span><i style="border:1px solid rgba(255,255,255,.5);background:#2a3650"></i>cell of the chosen memory (CA3)</span><span>Recall replays 200 ms at 1/20 speed; storing replays 1 s at 1/6 speed.</span></div>
+<div class="key" style="margin-top:10px"><span><i style="background:var(--spike)"></i>excitatory cell that has fired (deeper = more spikes)</span><span><i style="background:var(--inh)"></i>inhibitory cell firing</span><span><i style="border:1px solid rgba(255,255,255,.5);background:#2a3650"></i>a cell belonging to this memory: these are grouped above the line, so recall fills the top block</span><span>Recall replays 200 ms at 1/20 speed; storing replays 1 s at 1/6 speed.</span></div>
 
 <h3 style="margin-top:26px">The 12 memories</h3>
 <p class="src">How completely each memory comes back from half its input (0 = not at all, 1 = exactly). Bar: the changed circuit; black tick: healthy. Click a memory to replay it. Pairs share half their input, so they are easy to confuse.</p>
@@ -117,36 +125,43 @@ ol li{margin-bottom:6px}
 
 <section class="band alt" id="found"><div class="wrap">
 <h2>What we found</h2>
-<p>Each result was scored by rules written before the run, on 12 circuits never used before, with every circuit compared against an identical copy of itself.</p>
+<p>Each of these was scored by rules written down and committed before the run, on 12 circuits the model had never been tuned on, with every circuit compared against an identical copy of itself. The numbers describe this model; they are not claims about people, and nothing here is medical advice.</p>
 <div class="cards">
-<div class="card"><h3>Weak CA3 brakes damage memories while they are stored</h3><div class="big">−0.134</div><p>Change in how much was learned with 70% of CA3 inhibition lost only while storing (4 of 5 strengths). Lost only at recall: no clear effect. Lost in both: −0.142, almost all of it explained by storing.</p></div>
-<div class="card"><h3>Similar memories get mixed up, as in early Alzheimer's</h3><div class="big">12 of 12</div><p>circuits mixed up similar memories more at 50 to 90% loss of CA3 inhibition (4 of 5 strengths). This could have failed; it is the model's version of a finding in people.</p></div>
-<div class="card"><h3>Blocking drugs: learning versus recall</h3><div class="big">5 of 5</div><p>strengths at which scopolamine and ketamine reduced learning when given while storing. Given only at recall, scopolamine impaired older memories a little (−0.070 at 90%); ketamine a lot (−0.420), but by switching the circuit off, not by erasing memories.</p></div>
-<div class="card"><h3>Activity is a poor sign of memory damage</h3><div class="big">25 of 50</div><p>tested conditions lost memory while CA3 activity stayed in the normal range. So a treatment that only calms activity would not show that memory is rescued. <a href="https://claude.ai/artifact/4XX7cdh2F3yTi9JFh4HnCk">The trade-off map</a> shows all 50.</p></div>
+<div class="card"><h3>Weak CA3 brakes damage memories while they are stored</h3><div class="big">−0.134</div><p>With 70% of CA3 inhibition taken away while memories were being stored, the circuit learned this much less than its own healthy copy, and the effect held at four of the five strengths tested. Taking the same inhibition away at recall instead changed nothing we could measure, and taking it away during both came to −0.142, which is almost entirely the storing half.</p></div>
+<div class="card"><h3>Similar memories get mixed up, as in early Alzheimer's</h3><div class="big">12 of 12</div><p>circuits confused similar memories more than their healthy copies once 50 to 90% of CA3 inhibition was gone, and the effect held at four of the five strengths. People in the early stages of Alzheimer's show the same kind of confusion, so this is the model agreeing with something known. It was free to disagree, and in the dentate gyrus it did.</p></div>
+<div class="card"><h3>Blocking drugs: learning versus recall</h3><div class="big">5 of 5</div><p>strengths, out of five, at which both scopolamine and ketamine cut how much the circuit learned when they were present during storing. At recall the two drugs behaved quite differently: scopolamine cost older memories a little (−0.070 at the strongest setting) while ketamine cost them a great deal (−0.420), though it did so by shutting CA3 down to a fourteenth of its normal firing rather than by damaging anything stored.</p></div>
+<div class="card"><h3>Activity is a poor sign of memory damage</h3><div class="big">25 of 50</div><p>of the drug and disease conditions we tested lost memory while CA3 firing stayed inside its normal range. That matters for how a treatment would be judged, because if memory and activity come apart this easily, then showing that a drug has calmed an overactive circuit is not the same as showing it has saved the memory. <a href="https://claude.ai/artifact/4XX7cdh2F3yTi9JFh4HnCk">The trade-off map</a> plots all 50.</p></div>
 </div>
+</div></section>
+
+<section class="band" id="use"><div class="wrap">
+<h2>What this is good for, and what it is not</h2>
+<p>A model this size cannot tell anyone which drug to take, and it is worth being blunt about that. There is no cortex in it, one second of simulated sleep is nothing like a night of real sleep, and a strength of 0.7 here is a setting in a config file rather than a dose in milligrams. Nothing on this page predicts what a compound would do in a person.</p>
+<p>What it can do is take a question apart in a way a clinical study cannot. A patient cannot have their disease switched off for the hour in which they form a memory and switched back on for the hour in which they recall it, but a simulated circuit can, and the answer here was lopsided enough to be interesting: weakening CA3 inhibition did its damage almost entirely while memories were being laid down. If that held in a real hippocampus it would say something about when a protective treatment would have to act, which is the sort of question that shapes how a trial gets designed rather than which molecule goes into it.</p>
+<p>The second useful thing is a warning about measurements. Overactivity in the hippocampus is a popular target in early Alzheimer's precisely because it is easy to see and easy to treat, but in this model memory and activity came apart in half the conditions we tried, which makes a calm-looking circuit poor evidence of a rescued memory. We would have liked to test that directly on levetiracetam, the drug most associated with that idea, and we could not: the model has one type of inhibitory cell driven by the same synapses the drug acts on, so our stand-in made the circuit more active instead of less. That failure is described below rather than buried, because it marks the edge of what this particular model can be asked.</p>
 </div></section>
 
 <section class="band" id="breaks"><div class="wrap">
 <h2>Where the model breaks</h2>
-<p>Each of these was found by a check, reported, and kept. A model is only useful if you know where it stops being right.</p>
+<p>These are the things that went wrong, and they are on the page because the boundaries of a model are part of what the model tells you. Each one was caught by a check we ran ourselves rather than by the results looking odd, and each is still in the record with the result it affected.</p>
 <div class="cards">
 <div class="card"><h3>Recall started too soon</h3><p>Recall began 0.15 s after learning, before the cells had recovered, so leftovers could pass for drug effects. Found by our own check; every later experiment rests the circuit 15 s first, and that is the only protocol the results above use.</p></div>
-<div class="card"><h3>Weak DG brakes do the opposite of people</h3><p>With 70 to 90% of DG inhibition lost, similar memories were slightly less mixed up, not more. Part of this appears even with nothing learned, so it is partly how the circuit responds, not memory.</p></div>
+<div class="card"><h3>Weak DG brakes do the opposite of people</h3><p>Weakening inhibition in the dentate gyrus should have made similar memories harder to tell apart, and instead it made them very slightly easier, at three of the five strengths. Some of the effect is there even when the circuit has learned nothing at all, which means part of what we are measuring is how the circuit responds rather than what it remembers. We report it as a place where the model and people disagree.</p></div>
 <div class="card"><h3>CA3 runs away</h3><p>With 90% of CA3 inhibition lost while storing and recalling, CA3 fired 131 times its normal rate, a seizure-like state. Scores there describe a circuit out of control, so the report flags every verdict that relies on it. Pick "CA3 runaway" above to see it.</p></div>
 <div class="card"><h3>Levetiracetam could not be represented</h3><p>The drug makes busy synapses release less. Built that way, it never calmed the circuit: acting on the input it silenced everything, and on the circuit's own synapses activity went up, because here the brake cells are driven by the same synapses. We stopped instead of running a test of a drug doing the opposite of the real one. A limit of this model, not proof the drug cannot be modelled.</p></div>
-<div class="card"><h3>A scoring bug</h3><p>Each cue was recalled once per stored memory instead of once, which invalidated several early drug and disease scores. A timing check gave it away; the affected tests were rerun and both versions kept.</p></div>
+<div class="card"><h3>A scoring bug</h3><p>For a while the code recalled each cue once for every memory stored rather than once in total, which quietly invalidated the recall scores in several early drug and disease tests. It surfaced because a newer script ran far faster than it should have, and counting the calls confirmed it. Everything affected was rerun, and both the original and corrected versions are still published.</p></div>
 <div class="card"><h3>A test that could not fail</h3><p>At equal strengths, donepezil and scopolamine cancel exactly by construction, so that "pass" proved nothing. It is reported as a design flaw, and one rule was changed after a failure; both are marked in the record.</p></div>
-<div class="card"><h3>Earlier: no cortex, sleep did not help</h3><p>Memories never moved from the hippocampus to a cortex (best +0.10 against a +0.20 target), and sleep did not improve recall (+0.00). Both failures were recorded and the model was cut down to the hippocampus.</p></div>
+<div class="card"><h3>Earlier: no cortex, sleep did not help</h3><p>The first version of this project included a model cortex, on the theory that sleep would hand memories over to it. That never happened: the best setting reached +0.10 against a target of +0.20, and sleep beat quiet rest by exactly nothing. Both were recorded as failures and the model was cut back to the hippocampus by a rule written in advance. Much later we went back and found out why, which is described in <a href="../VIRTUAL_BRAIN.md">the write-up</a>: replay did reach the cortex carrying the right memory, but its cells barely responded, and making them respond harder destroyed the memory in the signal.</p></div>
 </div>
 </div></section>
 
 <section class="band alt" id="method"><div class="wrap">
 <h2>How it was tested</h2>
 <div class="cards">
-<div class="card"><h3>Frozen first, tested after</h3><p>The circuit was tuned on training circuits, then frozen. Every experiment uses new circuits it was never tuned on.</p></div>
-<div class="card"><h3>Rules before results</h3><p>For each experiment the questions, measures and pass rules were committed before the run; the script refuses to run uncommitted code and tags each simulation with its code version.</p></div>
-<div class="card"><h3>Same brain, different history</h3><p>Copies of one circuit share wiring, memories and random input, so a difference can only come from the change. Copies with learning switched off check that nothing is left over.</p></div>
-<div class="card"><h3>Checked twice</h3><p>Each result is recomputed by a separate script that does not reuse the analysis code. The recordings on this page come from a rerun of circuit 141 whose scores matched the counted run exactly.</p></div>
+<div class="card"><h3>Frozen first, tested after</h3><p>The circuit was tuned on a set of training circuits and then frozen under a git tag, after which no setting was touched again. Every experiment since has run on circuits the model had never seen.</p></div>
+<div class="card"><h3>Rules before results</h3><p>Before each experiment ran, its question, its measure and the rule for what would count as an effect were written out and committed, so the result could not be chosen after the fact. The scripts refuse to run uncommitted code, and every single simulation is stamped with the version it came from.</p></div>
+<div class="card"><h3>Same brain, different history</h3><p>Each experiment compares copies of one circuit that share their wiring, their memories and even their random input, so any difference between them has only one possible source. Further copies run with learning switched off, which catches anything left over from an earlier step masquerading as a result.</p></div>
+<div class="card"><h3>Checked twice</h3><p>Every verdict is recalculated by a second script that shares no code with the first, and the two have agreed each time. The recordings on this page come from re-running circuit 141 with spike recording switched on, and all 35 of its scores came back identical to the counted run.</p></div>
 </div>
 <h3 style="margin-top:22px">Run it yourself</h3>
 <pre>python scripts/brain_inhibition.py --run      # the inhibition experiment (about 4 h, 12 cores)
@@ -174,7 +189,7 @@ function layout(W, H) {
   // EC -> DG -> CA3 left to right; interneurons as a strip under DG and CA3
   const pad = 14, top = 26, gap = W < 420 ? 10 : 18;
   const ecW = W * 0.14, dgW = W * 0.33, ca3W = W - ecW - dgW - 2 * gap - 2 * pad;
-  const mainH = H - top - 66;
+  const mainH = H - top - 66 - SPLIT;
   const box = (x, w, n, cols, y, h) => {
     const rows = Math.ceil(n / cols), sx = w / cols, sy = h / rows;
     return {x, y, w, h, n, cols, sx, sy, r: Math.max(1.1, Math.min(sx, sy) * 0.36)};
@@ -187,7 +202,23 @@ function layout(W, H) {
   g.ca3_i = box(g.ca3.x, ca3W, D.n.ca3_i, 30, top + mainH + 24, 30);
   return g;
 }
-const pos = (b, j) => [b.x + (j % b.cols + 0.5) * b.sx, b.y + (Math.floor(j / b.cols) + 0.5) * b.sy];
+const SPLIT = 22;        // blank strip between a memory's own cells and the rest
+const pos = (b, j, k) => [b.x + (j % b.cols + 0.5) * b.sx,
+  b.y + (Math.floor(j / b.cols) + 0.5) * b.sy + (k !== undefined && j >= k ? SPLIT : 0)];
+// Cells have no place in the model: they are wired at random, so where a dot sits is our choice.
+// We use that freedom: the cells belonging to the memory on test are drawn first, as one block, so
+// a good recall fills the block and a wrong recall lights cells below it.
+const ORDER = {};
+function ranks(kind, mem) {
+  const key = kind + ":" + mem;
+  if (ORDER[key]) return ORDER[key];
+  const n = kind === "ca3" ? D.n.ca3 : D.n.ec;
+  const sel = new Set(kind === "ca3" ? D.codes[mem] : D.patterns[mem]);
+  const rank = new Int32Array(n);
+  let a = 0, b = sel.size;
+  for (let j = 0; j < n; j++) rank[j] = sel.has(j) ? a++ : b++;
+  return (ORDER[key] = {rank, k: sel.size});
+}
 
 function setup(id) {
   const cv = $(id), ctx = cv.getContext("2d");
@@ -218,11 +249,23 @@ function draw(side) {
   const lastE = new Float32Array(D.off.ca3_i[1]).fill(-1e9), cnt = new Uint16Array(D.off.ca3_i[1]);
   if (R) { const t = R.r.t, ii = R.r.i, e = R.r.every || 1; for (let k = 0; k < t.length && t[k] / 2 <= tNow; k++) { lastE[ii[k]] = t[k] / 2; cnt[ii[k]] += e; } }
   const code = new Set(D.codes[state.mem]);
+  const ca3R = ranks("ca3", state.mem), ecR = ranks("ec", state.mem);
   // labels and links
   ctx.font = "600 12px 'Red Hat Text', sans-serif"; ctx.fillStyle = "#a3adc2"; ctx.textBaseline = "alphabetic";
   const lab = (t, x, y) => { ctx.fillText(t, x, y); };
+  const divider = (b, k, text) => {        // caption in the gap below this memory's own cells
+    const y = b.y + Math.ceil(k / b.cols) * b.sy + SPLIT * 0.55;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(b.x - 2, y - 8); ctx.lineTo(b.x + b.w + 2, y - 8); ctx.stroke();
+    ctx.font = "600 9.5px 'Red Hat Text', sans-serif"; ctx.fillStyle = "#7f8ba3";
+    ctx.textBaseline = "middle"; ctx.fillText(text, b.x, y + 1);
+    ctx.restore();
+    ctx.font = "600 12px 'Red Hat Text', sans-serif"; ctx.fillStyle = "#a3adc2"; ctx.textBaseline = "alphabetic";
+  };
   lab("EC input", g.ec.x, 16); lab("DG", g.dg.x, 16); lab("CA3", g.ca3.x, 16);
-  lab("DG brakes", g.dg_i.x, g.dg_i.y - 6); lab("CA3 brakes", g.ca3_i.x, g.ca3_i.y - 6);
+  lab(g.dg_i.w > 190 ? "DG brakes" : "brakes", g.dg_i.x, g.dg_i.y - 6);
+  lab(g.ca3_i.w > 190 ? "CA3 brakes" : "brakes", g.ca3_i.x, g.ca3_i.y - 6);
   const lossAt = area => {      // inhibition lost onto an area in the phase shown
     if (state.phase === "store") return cond.copy[0] === area ? cond.copy[1] : 0;
     if (cond.test === "same") return cond.copy[0] === area ? cond.copy[1] : 0;
@@ -230,20 +273,20 @@ function draw(side) {
   };
   for (const [area, b] of [["dg", g.dg_i], ["ca3", g.ca3_i]]) {
     const loss = lossAt(area);
-    if (loss > 0) { ctx.fillStyle = "#ff6b6b"; ctx.textAlign = "right"; ctx.fillText(`−${Math.round(loss * 100)}% strength`, b.x + b.w, b.y - 6); ctx.textAlign = "left"; }
+    if (loss > 0) { ctx.fillStyle = "#ff6b6b"; ctx.textAlign = "right"; ctx.fillText(`−${Math.round(loss * 100)}%${b.w > 190 ? " strength" : ""}`, b.x + b.w, b.y - 6); ctx.textAlign = "left"; }
   }
   // EC: cue or pattern cells lit (input is a rate, not recorded spikes)
   const ecOn = new Set(state.phase === "store" ? D.patterns[state.mem] : D.cues[state.mem]);
   for (let j = 0; j < D.n.ec; j++) {
-    const [x, y] = pos(g.ec, j);
+    const [x, y] = pos(g.ec, ecR.rank[j], ecR.k);
     const on = ecOn.has(j);
     ctx.fillStyle = on ? `rgba(255,176,32,${0.55 + 0.45 * Math.abs(Math.sin((tNow + j * 7) / 9))})` : "#243049";
     ctx.beginPath(); ctx.arc(x, y, g.ec.r, 0, 6.283); ctx.fill();
   }
   // excitatory cells keep their colour once they have fired (deeper with more spikes), and flash on
   // each spike; inhibitory cells only flash (they fire too often to accumulate)
-  const dot = (b, j, tl, n, inh, ring) => {
-    const [x, y] = pos(b, j), a = tl > -1e8 ? Math.exp(-(tNow - tl) / 12) : 0;
+  const dot = (b, j, tl, n, inh, ring, k) => {
+    const [x, y] = pos(b, j, k), a = tl > -1e8 ? Math.exp(-(tNow - tl) / 12) : 0;
     let fill = ring ? "#2a3650" : "#1c2638";
     if (inh) { if (a > 0.02) fill = `rgba(79,163,255,${0.3 + 0.7 * a})`; }
     else if (n > 0) fill = `rgba(255,176,32,${Math.min(1, 0.45 + 0.18 * n + 0.4 * a)})`;
@@ -253,8 +296,14 @@ function draw(side) {
   };
   for (const k of ["dg", "ca3", "dg_i", "ca3_i"]) {
     const [a] = D.off[k], b = g[k];
-    for (let j = 0; j < b.n; j++) dot(b, j, lastE[a + j], cnt[a + j], k.endsWith("_i"), k === "ca3" && code.has(j));
+    for (let j = 0; j < b.n; j++) {
+      const slot = k === "ca3" ? ca3R.rank[j] : j;
+      dot(b, slot, lastE[a + j], cnt[a + j], k.endsWith("_i"), k === "ca3" && code.has(j),
+          k === "ca3" ? ca3R.k : undefined);
+    }
   }
+  divider(g.ec, ecR.k, "other input cells");
+  divider(g.ca3, ca3R.k, "other CA3 cells");
   // arrows between areas
   ctx.strokeStyle = "#4d5870"; ctx.fillStyle = "#4d5870"; ctx.lineWidth = 1.5;
   const arrow = (x1, y, x2) => { ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - 5, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - 6, y - 4); ctx.lineTo(x2 - 6, y + 4); ctx.fill(); };
