@@ -90,6 +90,6 @@ python scripts/demo_data.py                    # demo recordings, checked agains
 | Replay diagnostic (old cortex, descriptive) | 24-29 (training) | `73176fa` | `8432445` | results/replay_diagnostic.md |
 | Replay receiver | 161-172 (calibration 21-23) | `340b211` | `e368e2e` | results/receiver.md |
 | Even replay | 173-184 | `2cfd2cd` | `3ef4afc` | results/even_replay.md |
-| Readout validation (11 proxies, 4 causes) | 201-212 (check 21-22) | `1deedcd` | `PENDING` | results/readout_bench.md |
+| Readout validation (11 proxies, 4 causes) | 201-212 (check 21-22) | `1deedcd` | `af9b120` | results/readout_bench.md |
 
 Raw data for every counted simulation is in `results/*_progress.jsonl`, one line per simulation, each with its code version.
