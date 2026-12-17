@@ -52,8 +52,9 @@ def report(rows, out_name="readout_bench"):
     for w in WINDOWS:
         names = [k for k in ctrl[seeds[0]]["proxy"][w]]
         L += [f"## Measured while {'memories are stored' if w == 'learn' else 'asleep, off task' if w == 'sleep' else 'recalling'}", "",
-              "| proxy | balanced accuracy | false rescue | false alarm | correlation with memory change | worst family | spread across families |",
-              "|---|---|---|---|---|---|---|"]
+              "| proxy | balanced accuracy | false rescue | false alarm | correlation, pooled | "
+              + " | ".join(FAMILIES) + " | spread | inverts? |",
+              "|---|---|---|---|---|" + "---|" * (len(FAMILIES) + 2)]
         table, dead = [], []
         for p in names:
             vals = [ctrl[s]["proxy"][w][p] for s in seeds]
@@ -80,8 +81,13 @@ def report(rows, out_name="readout_bench"):
                        balanced=1.0 - (f_r + f_a) / 2, rho=rho,
                        per_family=per, spread=spread, worst=worst)
             table.append(row)
+            signs = [np.sign(per[f]) for f in FAMILIES
+                     if not np.isnan(per[f]) and abs(per[f]) >= 0.3]
+            flip = "**yes**" if len(set(signs)) > 1 else "no"
             L.append(f"| {p} | {row['balanced']:.0%} | {f_r:.0%} | {f_a:.0%} | {rho:+.2f} | "
-                     f"{worst} {per[worst]:+.2f} | {spread:.2f} |")
+                     + " | ".join("n/a" if np.isnan(per[f]) else f"{per[f]:+.2f}"
+                                  for f in FAMILIES)
+                     + f" | {spread:.2f} | {flip} |")
         if dead:
             L += ["", "Carrying no information in this window (identical in every circuit and "
                   "condition, so not scored): " + ", ".join(dead) + "."]
@@ -112,6 +118,13 @@ def report(rows, out_name="readout_bench"):
           "one cause.",
           f"- Correlations move by up to {widest['spread']:.2f} between perturbation families, so a "
           "proxy validated against one cause need not hold when the cause changes.",
+          "- **Ranking by balanced accuracy picks the wrong readout.** The winner above inverts: "
+          "a proxy that keeps its direction across all four causes is worth more than a few points "
+          "of accuracy, and the non-inverting ones all sit in the sleep window.",
+          "- The per-family columns are the point of this table. A proxy marked **yes** under "
+          "'inverts?' has correlations of at least 0.3 in both directions depending on the cause: "
+          "the same reading means intact memory in one family and damaged memory in another. "
+          "Added 2026-12-17 after the run, as presentation; no number changed.",
           "", "Thresholds (0.05 and 2 SD) were fixed before the run. The perturbation is present "
           "throughout, so nothing here speaks to when a treatment should act. One circuit design, "
           "one memory load."]

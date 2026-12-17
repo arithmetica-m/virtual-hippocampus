@@ -1375,3 +1375,9 @@ sleep had the strongest pooled correlation (+0.82) with 7% false rescue. Spread 
 across the four causes reached 1.65-1.80 for most recall proxies, so a proxy calibrated on one
 cause does not transfer. Ripple rate was near the floor (66% false rescue) and DG rates are silent
 during sleep by design, so neither is informative here.
+  **Presentation change, 2026-12-17, after the run (no number changed).** The table reported one
+  "worst family" per proxy, chosen as the correlation nearest zero. That hid sign inversions: CA3
+  rate at recall is -0.92 under lost CA3 inhibition and +0.68/+0.73 under the two drugs, which the
+  single column summarised as dg_inh -0.09. All four per-family correlations are now printed, with
+  an "inverts?" flag when correlations of at least 0.3 occur in both directions. Prompted by an
+  outside question asking whether the sleep gamma result was pooled or per family.
