@@ -39,7 +39,17 @@ def report(rows, out_name="readout_bench"):
          "compared with the same circuit's control. `damaged` = completeness falls by at least "
          f"{DAMAGED}. A proxy reads `normal` inside mean +/- {BAND:.0f} SD of the controls. "
          "No proxy here is a validated stand-in for fMRI, EEG, MEG or LFP; they are measurements "
-         "internal to the model.", ""]
+         "internal to the model.", "",
+         "The `normal` band is deliberately taken across control *circuits*, not from each "
+         "circuit's own control, because a patient has no pre-disease scan of themselves to be "
+         "compared against: the realistic test is whether a reading falls inside the spread of "
+         "healthy individuals. The correlations below are per-circuit differences, which is the "
+         "easier question, so they flatter the proxies relative to the band test.", "",
+         "`n/a` means the proxy does not vary at all within that family, so no correlation exists "
+         "and `spread` covers the remaining families only. `works in` counts the families where "
+         "|correlation| reaches 0.3; a proxy can score `no` under `inverts?` simply by being flat "
+         "almost everywhere, so read the two columns together. The 0.3 cut is arbitrary and was "
+         "chosen after the run, for presentation only.", ""]
     dmg = {}
     for r in tests:
         s = r["task"][0]
@@ -48,13 +58,13 @@ def report(rows, out_name="readout_bench"):
     n_dmg = sum(dmg.values())
     L += [f"Of {len(tests)} perturbed simulations, {n_dmg} damaged memory by at least {DAMAGED} "
           f"and {len(tests) - n_dmg} did not.", ""]
-    best = []
+    best, tables = [], []
     for w in WINDOWS:
         names = [k for k in ctrl[seeds[0]]["proxy"][w]]
         L += [f"## Measured while {'memories are stored' if w == 'learn' else 'asleep, off task' if w == 'sleep' else 'recalling'}", "",
               "| proxy | balanced accuracy | false rescue | false alarm | correlation, pooled | "
-              + " | ".join(FAMILIES) + " | spread | inverts? |",
-              "|---|---|---|---|---|" + "---|" * (len(FAMILIES) + 2)]
+              + " | ".join(FAMILIES) + " | spread | works in | inverts? |",
+              "|---|---|---|---|---|" + "---|" * (len(FAMILIES) + 3)]
         table, dead = [], []
         for p in names:
             vals = [ctrl[s]["proxy"][w][p] for s in seeds]
@@ -84,10 +94,13 @@ def report(rows, out_name="readout_bench"):
             signs = [np.sign(per[f]) for f in FAMILIES
                      if not np.isnan(per[f]) and abs(per[f]) >= 0.3]
             flip = "**yes**" if len(set(signs)) > 1 else "no"
+            works = f"{len(signs)}/{len(FAMILIES)}"
+            row["works"] = len(signs)
+            row["inverts"] = len(set(signs)) > 1
             L.append(f"| {p} | {row['balanced']:.0%} | {f_r:.0%} | {f_a:.0%} | {rho:+.2f} | "
                      + " | ".join("n/a" if np.isnan(per[f]) else f"{per[f]:+.2f}"
                                   for f in FAMILIES)
-                     + f" | {spread:.2f} | {flip} |")
+                     + f" | {spread:.2f} | {works} | {flip} |")
         if dead:
             L += ["", "Carrying no information in this window (identical in every circuit and "
                   "condition, so not scored): " + ", ".join(dead) + "."]
@@ -96,13 +109,15 @@ def report(rows, out_name="readout_bench"):
         L += ["", f"Best in this window: **{table[0]['proxy']}** (balanced accuracy "
                   f"{table[0]['balanced']:.0%}, false rescue {table[0]['false_rescue']:.0%}, "
                   f"false alarm {table[0]['false_alarm']:.0%}, correlation {table[0]['rho']:+.2f}).", ""]
+        tables.append(table)
         for r in table:
             r["worst_rho"] = float(r["per_family"][r["worst"]])
             r.pop("per_family")
+    all_rows = [r for t in tables for r in t]
     overall = max(best, key=lambda r: (r["balanced"], -abs(r["rho"]) if not np.isnan(r["rho"]) else 0))
     widest = max((r for t in best for r in [t]), key=lambda r: r["spread"])
     L += ["## Headline", "",
-          f"- **Best proxy overall: {overall['proxy']}, measured during "
+          f"- **Highest balanced accuracy: {overall['proxy']}, measured during "
           f"{overall['window']}** (balanced accuracy {overall['balanced']:.0%}, false rescue "
           f"{overall['false_rescue']:.0%}, false alarm {overall['false_alarm']:.0%}, "
           f"correlation {overall['rho']:+.2f}).",
@@ -118,9 +133,20 @@ def report(rows, out_name="readout_bench"):
           "one cause.",
           f"- Correlations move by up to {widest['spread']:.2f} between perturbation families, so a "
           "proxy validated against one cause need not hold when the cause changes.",
-          "- **Ranking by balanced accuracy picks the wrong readout.** The winner above inverts: "
-          "a proxy that keeps its direction across all four causes is worth more than a few points "
-          "of accuracy, and the non-inverting ones all sit in the sleep window.",
+          "- **Ranking by balanced accuracy picks the wrong readout.** Keeping one direction "
+          "across causes matters more than a few points of accuracy.",]
+    for w in WINDOWS:
+        solid = sorted((r for r in all_rows if r["window"] == w
+                        and not r["inverts"] and r["works"] >= 3),
+                       key=lambda r: -abs(r["rho"]))
+        label = {"learn": "while storing", "sleep": "asleep, off task",
+                 "recall": "while recalling"}[w]
+        L += [f"  - Measured {label}: " + (", ".join(
+                  f"{r['proxy']} ({r['rho']:+.2f} pooled, {r['works']}/{len(FAMILIES)} families)"
+                  for r in solid) if solid else "none") +
+              (" keep one direction and work in at least 3 of 4 families."
+               if solid else " does both.")]
+    L += [
           "- The per-family columns are the point of this table. A proxy marked **yes** under "
           "'inverts?' has correlations of at least 0.3 in both directions depending on the cause: "
           "the same reading means intact memory in one family and damaged memory in another. "

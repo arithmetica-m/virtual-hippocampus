@@ -1381,3 +1381,14 @@ during sleep by design, so neither is informative here.
   single column summarised as dg_inh -0.09. All four per-family correlations are now printed, with
   an "inverts?" flag when correlations of at least 0.3 occur in both directions. Prompted by an
   outside question asking whether the sleep gamma result was pooled or per family.
+  **Second presentation change, same day, prompted by an audit.** The "inverts?" flag alone was
+  misleading: a proxy flat in most families scores "no" without being useful. A `works in` column
+  now counts families where |correlation| reaches 0.3 (cut chosen after the run), and the headline
+  lists, per window, the proxies that both keep one direction and work in at least 3 of 4 families
+  - computed from the table rather than written by hand, after a hand-written claim that the
+  consistent proxies were all in the sleep window turned out to be false. Also recorded: the band
+  is taken across control circuits on purpose, since no patient has a pre-disease scan of
+  themselves, while the correlations use each circuit's own control and so are the easier test.
+  Not scored: `right` (whether the right memory won) and `pair_margin` (confusion with a similar
+  partner) were recorded for all 252 simulations but the pre-registration scored completeness only.
+  They remain available for a separate, clearly post-hoc analysis.
