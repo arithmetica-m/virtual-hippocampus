@@ -1349,3 +1349,19 @@ these right if its mechanism is right.
     real measurement; the 0.05 and 2 SD thresholds are arbitrary but fixed before the run; one
     circuit design and one memory load; the perturbation is always present, so nothing here speaks
     to when a treatment should act.
+- **2026-12-17, two protocol fixes from the check on training circuits 21-22, before the counted
+  run** (not results; the check output is results/readout_bench_check.md).
+  1. **The off-task window was silent by construction.** Quiet wakeful rest in this model has no
+     spontaneous drive and EC near zero, so every proxy was exactly 0 and could carry no
+     information. Replaced by a 10 s sleep with learning off, run on a branch that is restored
+     away before recall, so measuring cannot change what it is measuring. DG and its interneurons
+     are silent during sleep by design, so those two proxies are reported as carrying no
+     information in that window rather than scored.
+  2. **The ranking rule had a degenerate winner.** Ranking by false-rescue rate alone rewards a
+     proxy whose control band is narrow: it calls everything abnormal, so it never misses damage
+     and scores 0%, while raising a false alarm almost every time. In the check this made
+     sync_ca3 "best" at 0% false rescue and 88% false alarm. Proxies are now ranked by **balanced
+     accuracy**, 1 - (false rescue + false alarm) / 2, with the correlation as tie-break. Both
+     error rates are still reported, and the headline still quotes the false-rescue rate.
+  Nothing else changed: the proxies, thresholds (0.05, 2 SD), conditions, seeds and windows are as
+  pre-registered. Estimated counted run 6 h; the script checkpoints each simulation and resumes.

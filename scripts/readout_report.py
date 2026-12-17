@@ -1,0 +1,113 @@
+"""Scoring for scripts/readout_bench.py. Rules: spec change log 2026-12-17, fixed before the run.
+
+A proxy needs no answer key; ground truth does. For every circuit each condition is compared with
+that circuit's own control. A condition is `damaged` when completeness falls by at least 0.05. A
+proxy reads `normal` when its raw value sits inside mean +/- 2 SD of the control circuits. The
+headline is the false-rescue rate: how often a proxy reads normal while the memory is damaged.
+
+Amended 2026-12-17 after a protocol check on training circuits, before the counted run (logged in
+the spec): ranking by false rescue alone has a degenerate winner, since a proxy with a narrow
+control band calls everything abnormal, never misses damage, and scores 0% while raising a false
+alarm almost every time. Proxies are now ranked by balanced accuracy, which penalises both errors.
+"""
+import json
+import os
+
+import numpy as np
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+DAMAGED, BAND = 0.05, 2.0
+WINDOWS = ("learn", "sleep", "recall")
+FAMILIES = ("ca3_inh", "dg_inh", "scopolamine", "ketamine")
+
+
+def spearman(x, y):
+    from scipy.stats import spearmanr
+    if len(x) < 3 or np.std(x) == 0 or np.std(y) == 0:
+        return float("nan")
+    return float(spearmanr(x, y).statistic)
+
+
+def report(rows, out_name="readout_bench"):
+    ctrl = {r["task"][0]: r for r in rows if r["task"][1] == "control"}
+    tests = [r for r in rows if r["task"][1] != "control"]
+    seeds = sorted(ctrl)
+    L = ["# Which measurements track memory without knowing the answer key?", "",
+         f"Circuits {min(seeds)}-{max(seeds)} (frozen circuit, new seeds); {len(rows)} simulations. "
+         "Rules: spec change log 2026-12-17, written before the run. A **proxy** is computable from "
+         "activity alone; **ground truth** (completeness) needs the stored code. Each condition is "
+         "compared with the same circuit's control. `damaged` = completeness falls by at least "
+         f"{DAMAGED}. A proxy reads `normal` inside mean +/- {BAND:.0f} SD of the controls. "
+         "No proxy here is a validated stand-in for fMRI, EEG, MEG or LFP; they are measurements "
+         "internal to the model.", ""]
+    dmg = {}
+    for r in tests:
+        s = r["task"][0]
+        r["_d_own"] = r["truth"]["own"] - ctrl[s]["truth"]["own"]
+        dmg[id(r)] = r["_d_own"] <= -DAMAGED
+    n_dmg = sum(dmg.values())
+    L += [f"Of {len(tests)} perturbed simulations, {n_dmg} damaged memory by at least {DAMAGED} "
+          f"and {len(tests) - n_dmg} did not.", ""]
+    best = []
+    for w in WINDOWS:
+        names = [k for k in ctrl[seeds[0]]["proxy"][w]]
+        L += [f"## Measured while {'memories are stored' if w == 'learn' else 'asleep, off task' if w == 'sleep' else 'recalling'}", "",
+              "| proxy | balanced accuracy | false rescue | false alarm | correlation with memory change | worst family | spread across families |",
+              "|---|---|---|---|---|---|---|"]
+        table, dead = [], []
+        for p in names:
+            vals = [ctrl[s]["proxy"][w][p] for s in seeds]
+            dx_all = [r["proxy"][w][p] - ctrl[r["task"][0]]["proxy"][w][p] for r in tests]
+            if np.std(vals) == 0 and np.allclose(dx_all, 0):
+                dead.append(p)          # identical in every circuit and condition: carries nothing
+                continue
+            lo, hi = np.mean(vals) - BAND * np.std(vals, ddof=1), np.mean(vals) + BAND * np.std(vals, ddof=1)
+            fr = [lo <= r["proxy"][w][p] <= hi for r in tests if dmg[id(r)]]
+            fa = [not (lo <= r["proxy"][w][p] <= hi) for r in tests if not dmg[id(r)]]
+            dx = [r["proxy"][w][p] - ctrl[r["task"][0]]["proxy"][w][p] for r in tests]
+            rho = spearman(dx, [r["_d_own"] for r in tests])
+            per = {}
+            for f in FAMILIES:
+                sub = [r for r in tests if r["task"][1] == f]
+                per[f] = spearman([r["proxy"][w][p] - ctrl[r["task"][0]]["proxy"][w][p] for r in sub],
+                                  [r["_d_own"] for r in sub])
+            ok = [v for v in per.values() if not np.isnan(v)]
+            spread = (max(ok) - min(ok)) if ok else float("nan")
+            worst = min(per, key=lambda f: abs(per[f]) if not np.isnan(per[f]) else 9)
+            f_r = float(np.mean(fr)) if fr else float("nan")
+            f_a = float(np.mean(fa)) if fa else float("nan")
+            row = dict(proxy=p, window=w, false_rescue=f_r, false_alarm=f_a,
+                       balanced=1.0 - (f_r + f_a) / 2, rho=rho,
+                       per_family=per, spread=spread, worst=worst)
+            table.append(row)
+            L.append(f"| {p} | {row['balanced']:.0%} | {f_r:.0%} | {f_a:.0%} | {rho:+.2f} | "
+                     f"{worst} {per[worst]:+.2f} | {spread:.2f} |")
+        if dead:
+            L += ["", "Carrying no information in this window (identical in every circuit and "
+                  "condition, so not scored): " + ", ".join(dead) + "."]
+        table.sort(key=lambda r: (-r["balanced"], -abs(r["rho"]) if not np.isnan(r["rho"]) else 0))
+        best.append(table[0])
+        L += ["", f"Best in this window: **{table[0]['proxy']}** (balanced accuracy "
+                  f"{table[0]['balanced']:.0%}, false rescue {table[0]['false_rescue']:.0%}, "
+                  f"false alarm {table[0]['false_alarm']:.0%}, correlation {table[0]['rho']:+.2f}).", ""]
+        for r in table:
+            r.pop("per_family")
+    overall = max(best, key=lambda r: (r["balanced"], -abs(r["rho"]) if not np.isnan(r["rho"]) else 0))
+    widest = max((r for t in best for r in [t]), key=lambda r: r["spread"])
+    L += ["## Headline", "",
+          f"- **Best proxy overall: {overall['proxy']}, measured during "
+          f"{overall['window']}** (balanced accuracy {overall['balanced']:.0%}, false rescue "
+          f"{overall['false_rescue']:.0%}, false alarm {overall['false_alarm']:.0%}, "
+          f"correlation {overall['rho']:+.2f}).",
+          f"- Even this one misses damage {overall['false_rescue']:.0%} of the time and raises a "
+          f"false alarm {overall['false_alarm']:.0%} of the time.",
+          f"- Correlations move by up to {widest['spread']:.2f} between perturbation families, so a "
+          "proxy validated against one cause need not hold when the cause changes.",
+          "", "Thresholds (0.05 and 2 SD) were fixed before the run. The perturbation is present "
+          "throughout, so nothing here speaks to when a treatment should act. One circuit design, "
+          "one memory load."]
+    with open(os.path.join(ROOT, "results", f"{out_name}.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
+    with open(os.path.join(ROOT, "results", f"{out_name}.json"), "w") as f:
+        json.dump(dict(rows=rows), f, indent=1)
+    print("\n".join(L))
