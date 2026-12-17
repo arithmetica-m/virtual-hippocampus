@@ -1312,3 +1312,40 @@ these right if its mechanism is right.
   memories activate less of their code (43% vs 62%) and lead the runner-up by less (0.10 vs 0.21).
   Reading: the uneven number of replays is not by itself the limit; replay quality goes with
   frequency, and the receiver result's association is not explained by frequency alone.
+- **2026-12-17, pre-registration: how much can a measurement that does not know the answer key
+  tell you about a memory system?** (ame/brain/readouts.py, scripts/readout_bench.py; written
+  before circuits 201-212 are run.)
+  - **The distinction the experiment rests on.** A *proxy* is any measurement computable from the
+    circuit's activity alone, without knowing which pattern was stored: firing rates of DG, CA3 and
+    the two interneuron groups, share of CA3 cells active, population sparseness, spread of rates
+    across cells, synchrony, and the share of population-rate power in theta (4-12 Hz) and gamma
+    (25-100 Hz). *Ground truth* needs the stored code: completeness, whether the right memory won,
+    and the margin between a memory and its similar partner. Only a model has both.
+    **No proxy here is claimed to correspond to fMRI, EEG, MEG or LFP.** They are measurements
+    internal to the model; the property that matters is only that they do not use the answer key.
+  - **Motivation, stated carefully.** Trials have targeted hippocampal overactivity in early
+    Alzheimer's on the view that calming it should help memory; the HOPE4MCI trial of low-dose
+    levetiracetam reported no overall clinical benefit (Mohs et al. 2024, PMC10865488). That trial
+    measured clinical outcomes and did **not** show that activity was normalised while memory stayed
+    impaired, so nothing here explains that result. It motivates the question only.
+  - **Protocol.** Frozen circuit, new seeds 201-212. Memory design as in the inhibition experiment:
+    4 distinct memories and 4 similar pairs (50% shared input), half cues, scored against codes
+    taken from the untrained circuit. Unlike that experiment the perturbation is present the whole
+    time (learning, rest and recall), which is the realistic case and is not a timing test.
+  - **Conditions (21):** control; loss of CA3 inhibition at 0.1-0.9; loss of DG inhibition at
+    0.1-0.9; scopolamine at 0.1-0.9; ketamine at 0.1-0.9. 252 simulations.
+  - **Three measurement windows:** while each memory is learned (1 s), the last 5 s of the 15 s
+    rest, and each 200 ms recall. Band power is only computed on windows of at least 500 ms, so it
+    is absent for recall.
+  - **Scoring, fixed now.** Per circuit, every value is differenced against that circuit's own
+    control. `damaged` = completeness falls by at least 0.05. A proxy reads `normal` when its raw
+    value lies inside mean +/- 2 SD of the 12 control circuits for that proxy and window. Then per
+    proxy and window: **false-rescue rate** = P(normal | damaged), the headline; false-alarm rate =
+    P(not normal | not damaged); Spearman correlation between the change in the proxy and the change
+    in completeness, pooled and within each of the four perturbation families; and the spread of
+    that correlation across families, to catch a proxy that works only while the cause is held fixed.
+    Best proxy = lowest false-rescue rate, ties by larger pooled |correlation|.
+  - **Limits stated in advance:** proxies are model-internal and are not validated stand-ins for any
+    real measurement; the 0.05 and 2 SD thresholds are arbitrary but fixed before the run; one
+    circuit design and one memory load; the perturbation is always present, so nothing here speaks
+    to when a treatment should act.
