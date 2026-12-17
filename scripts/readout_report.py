@@ -113,6 +113,32 @@ def report(rows, out_name="readout_bench"):
         for r in table:
             r["worst_rho"] = float(r["per_family"][r["worst"]])
             r.pop("per_family")
+    # Post-hoc sensitivity: some windows have no CA3 spikes at all, which gives every proxy the
+    # same floor value while memory is badly damaged, so it can carry a correlation on its own.
+    L += ["## Does a silent circuit carry the correlation?", "",
+          "Added 2026-12-17 after the run, as a check, not a pre-registered measure. Some windows "
+          "contain no CA3 spikes at all; every proxy then reads its floor while memory is badly "
+          "damaged, which can produce a correlation by itself.", ""]
+    for w in WINDOWS:
+        sil = [r for r in tests if r["proxy"][w]["rate_ca3"] == 0.0]
+        if not sil:
+            L += [f"- {w}: no silent windows.", ""]
+            continue
+        fams = sorted({f"{r['task'][1]} at {r['task'][2]:g}" for r in sil})
+        L += [f"- **{w}: {len(sil)} of {len(tests)} windows are silent**, all of them "
+              + ", ".join(fams) + ".", "",
+              "| proxy | pooled | silent windows dropped | change |", "|---|---|---|---|"]
+        live = [r for r in tests if r["proxy"][w]["rate_ca3"] > 0.0]
+        for p in sorted(ctrl[seeds[0]]["proxy"][w]):
+            def rh(sub):
+                return spearman([r["proxy"][w][p] - ctrl[r["task"][0]]["proxy"][w][p] for r in sub],
+                                [r["_d_own"] for r in sub])
+            a_, b_ = rh(tests), rh(live)
+            if np.isnan(a_) or np.isnan(b_):
+                continue
+            mark = " **(over half the correlation)**" if abs(a_) > 0.1 and abs(b_) < abs(a_) / 2 else ""
+            L.append(f"| {p} | {a_:+.2f} | {b_:+.2f} | {b_ - a_:+.2f}{mark} |")
+        L.append("")
     all_rows = [r for t in tables for r in t]
     overall = max(best, key=lambda r: (r["balanced"], -abs(r["rho"]) if not np.isnan(r["rho"]) else 0))
     widest = max((r for t in best for r in [t]), key=lambda r: r["spread"])

@@ -1392,3 +1392,12 @@ during sleep by design, so neither is informative here.
   Not scored: `right` (whether the right memory won) and `pair_margin` (confusion with a similar
   partner) were recorded for all 252 simulations but the pre-registration scored completeness only.
   They remain available for a separate, clearly post-hoc analysis.
+  **Audit, same day, post hoc.** 34 of 240 sleep windows and 10 of 240 recall windows contain no
+  CA3 spikes at all, all of them ketamine at 0.5-0.9. A silent window gives every proxy its floor
+  while memory is badly damaged, so it can carry a correlation on its own. Recomputed without them:
+  sleep rate_ca3 +0.45 -> +0.17, rate_ca3_i +0.45 -> +0.18, cv_ca3 +0.51 -> +0.25, sparse_ca3
+  +0.19 -> -0.25, pow_theta +0.06 -> -0.46, pow_theta_gamma -0.01 -> -0.57, ripple_hz +0.07 ->
+  -0.26, sync_ca3 +0.64 -> +0.47, pow_gamma +0.82 -> +0.73. Recall proxies change by at most 0.15.
+  Also noted: active_ca3 during sleep sits at its ceiling (>= 0.98) in 62% of simulations, so its
+  sleep numbers rest on the minority below ceiling. Reported in results/readout_bench.md under
+  "Does a silent circuit carry the correlation?"; no pre-registered number was changed.

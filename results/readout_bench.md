@@ -60,6 +60,40 @@ Best in this window: **sync_ca3** (balanced accuracy 81%, false rescue 2%, false
 
 Best in this window: **rate_ca3** (balanced accuracy 88%, false rescue 0%, false alarm 23%, correlation +0.45).
 
+## Does a silent circuit carry the correlation?
+
+Added 2026-12-17 after the run, as a check, not a pre-registered measure. Some windows contain no CA3 spikes at all; every proxy then reads its floor while memory is badly damaged, which can produce a correlation by itself.
+
+- learn: no silent windows.
+
+- **sleep: 34 of 240 windows are silent**, all of them ketamine at 0.5, ketamine at 0.7, ketamine at 0.9.
+
+| proxy | pooled | silent windows dropped | change |
+|---|---|---|---|
+| active_ca3 | +0.54 | +0.28 | -0.25 |
+| cv_ca3 | +0.51 | +0.25 | -0.27 **(over half the correlation)** |
+| pow_gamma | +0.82 | +0.73 | -0.09 |
+| pow_theta | +0.06 | -0.46 | -0.52 |
+| pow_theta_gamma | -0.01 | -0.57 | -0.56 |
+| rate_ca3 | +0.45 | +0.17 | -0.29 **(over half the correlation)** |
+| rate_ca3_i | +0.45 | +0.18 | -0.27 **(over half the correlation)** |
+| ripple_hz | +0.07 | -0.26 | -0.32 |
+| sparse_ca3 | +0.19 | -0.25 | -0.44 |
+| sync_ca3 | +0.64 | +0.47 | -0.17 |
+
+- **recall: 10 of 240 windows are silent**, all of them ketamine at 0.7, ketamine at 0.9.
+
+| proxy | pooled | silent windows dropped | change |
+|---|---|---|---|
+| active_ca3 | +0.47 | +0.40 | -0.07 |
+| cv_ca3 | -0.19 | -0.34 | -0.15 |
+| rate_ca3 | +0.45 | +0.38 | -0.07 |
+| rate_ca3_i | +0.43 | +0.37 | -0.06 |
+| rate_dg | +0.72 | +0.69 | -0.04 |
+| rate_dg_i | +0.68 | +0.63 | -0.04 |
+| sparse_ca3 | +0.47 | +0.40 | -0.07 |
+| sync_ca3 | +0.45 | +0.38 | -0.07 |
+
 ## Headline
 
 - **Highest balanced accuracy: rate_ca3, measured during recall** (balanced accuracy 88%, false rescue 0%, false alarm 23%, correlation +0.45).
