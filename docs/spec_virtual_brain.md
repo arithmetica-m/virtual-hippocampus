@@ -1365,3 +1365,13 @@ these right if its mechanism is right.
      error rates are still reported, and the headline still quotes the false-rescue rate.
   Nothing else changed: the proxies, thresholds (0.05, 2 SD), conditions, seeds and windows are as
   pre-registered. Estimated counted run 6 h; the script checkpoints each simulation and resumes.
+
+**Result, readout bench (circuits 201-212, 252 simulations, results/readout_bench.md).** 124 of 240
+perturbed simulations damaged memory by at least 0.05. Best proxy overall: CA3 firing rate at
+recall, balanced accuracy 88%, false rescue 0%, false alarm 23%, pooled correlation +0.45 but
+-0.09 within the weak-DG-inhibition family. Best off-task proxy: CA3 synchrony during sleep,
+balanced accuracy 81%, false rescue 2%, false alarm 36%, correlation +0.64; gamma power during
+sleep had the strongest pooled correlation (+0.82) with 7% false rescue. Spread of the correlation
+across the four causes reached 1.65-1.80 for most recall proxies, so a proxy calibrated on one
+cause does not transfer. Ripple rate was near the floor (66% false rescue) and DG rates are silent
+during sleep by design, so neither is informative here.

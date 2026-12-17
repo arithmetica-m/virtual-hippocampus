@@ -91,6 +91,7 @@ def report(rows, out_name="readout_bench"):
                   f"{table[0]['balanced']:.0%}, false rescue {table[0]['false_rescue']:.0%}, "
                   f"false alarm {table[0]['false_alarm']:.0%}, correlation {table[0]['rho']:+.2f}).", ""]
         for r in table:
+            r["worst_rho"] = float(r["per_family"][r["worst"]])
             r.pop("per_family")
     overall = max(best, key=lambda r: (r["balanced"], -abs(r["rho"]) if not np.isnan(r["rho"]) else 0))
     widest = max((r for t in best for r in [t]), key=lambda r: r["spread"])
@@ -99,8 +100,16 @@ def report(rows, out_name="readout_bench"):
           f"{overall['window']}** (balanced accuracy {overall['balanced']:.0%}, false rescue "
           f"{overall['false_rescue']:.0%}, false alarm {overall['false_alarm']:.0%}, "
           f"correlation {overall['rho']:+.2f}).",
-          f"- Even this one misses damage {overall['false_rescue']:.0%} of the time and raises a "
-          f"false alarm {overall['false_alarm']:.0%} of the time.",
+          (f"- It never reads normal while memory is damaged, but it raises a false alarm "
+           f"{overall['false_alarm']:.0%} of the time, so it separates damaged from intact only "
+           "by over-calling damage."
+           if overall["false_rescue"] < 0.005 else
+           f"- Even this one misses damage {overall['false_rescue']:.0%} of the time and raises a "
+           f"false alarm {overall['false_alarm']:.0%} of the time."),
+          f"- Its pooled correlation is {overall['rho']:+.2f}, but within its worst family "
+          f"({overall['worst']}) it is {overall['worst_rho']:+.2f}: the pooled "
+          "number comes mostly from differences between causes, not from tracking memory within "
+          "one cause.",
           f"- Correlations move by up to {widest['spread']:.2f} between perturbation families, so a "
           "proxy validated against one cause need not hold when the cause changes.",
           "", "Thresholds (0.05 and 2 SD) were fixed before the run. The perturbation is present "
