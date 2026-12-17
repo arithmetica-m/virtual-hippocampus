@@ -1401,3 +1401,10 @@ during sleep by design, so neither is informative here.
   Also noted: active_ca3 during sleep sits at its ceiling (>= 0.98) in 62% of simulations, so its
   sleep numbers rest on the minority below ceiling. Reported in results/readout_bench.md under
   "Does a silent circuit carry the correlation?"; no pre-registered number was changed.
+  **Consistency note, 2026-12-17.** Two findings read as contradictory: the trade-off map says 25
+  of 50 conditions lost memory with "CA3 activity in the normal range", while the readout bench
+  gives CA3 rate at recall a 0% false-rescue rate. They use different bands - the map calls 0.5x to
+  2x of control normal (a fixed fold-change tolerance, so scopolamine at 1.33x counts as normal),
+  the bench uses mean +/- 2 SD across the 12 control circuits, which is far tighter. Both numbers
+  stand; the finding is restated so that the dependence on the threshold is the claim, rather than
+  stating either as the answer.
