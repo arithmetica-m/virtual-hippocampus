@@ -33,7 +33,7 @@ Written 2026-12-26. Each row links to the record it comes from.
 | **Gamma power during sleep is the one readout that survives** (+0.74, +0.87, +0.80) | inversion, coverage across causes, silent-window sensitivity | **Holds.** Spread across the three real causes is 0.14, and dropping the 34 silent ketamine simulations that inflated every other sleep readout moves it only from +0.82 to +0.73. |
 | **Every surviving readout shares one blind spot** | checking whether each cause damaged memory at all | **Withdrawn.** Weak DG inhibition damaged memory in 0 of 60 simulations, so it never tested a readout; the blind spot was an empty column counted as a failure. |
 | **The mechanism can be named from activity alone** (90% while storing, against 25% for guessing) | leave-one-circuit-out fitting, 4 mechanisms | **Holds.** Also shows the two-step idea fails: naming the cause first does not improve reading the memory. |
-| **Replay can teach a second memory system, but selectively** (+0.23 +/- 0.02; 28% of what repetition gives) | shuffled-replay control, dose response, a follow-up on 12 further circuits | **Holds.** Spreading replay evenly made transfer slightly worse (-0.04 +/- 0.02), so unevenness is not the limit. |
+| **Replay can teach a second memory system, but selectively** (+0.232 +/- 0.018; 28% of what repetition gives) | shuffled-replay control, dose response, a follow-up on 12 further circuits | **Holds.** Spreading replay evenly made transfer slightly worse (-0.038 +/- 0.016 at the highest dose), so unevenness is not the limit. |
 | **The cortex extension failed for two competing reasons** | re-running all 12 original settings, every logged number reproduced | **Holds as a diagnosis**, not as a working model. |
 
 ## What has not been attacked
