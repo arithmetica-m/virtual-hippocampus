@@ -51,11 +51,20 @@ _ENCODER = None
 
 
 def encoder():
-    """The pretrained sentence model, loaded once (runs offline after the first download)."""
+    """The pretrained sentence model, loaded once (runs offline after the first download).
+
+    The model is public, so it is fetched with token=False. Without that, an expired Hugging
+    Face login in the user's environment makes the hub try to refresh it, and the failed refresh
+    breaks the request even when the model is already complete in the local cache.
+    """
     global _ENCODER
     if _ENCODER is None:
         from sentence_transformers import SentenceTransformer
-        _ENCODER = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+        name = "sentence-transformers/all-MiniLM-L6-v2"
+        try:
+            _ENCODER = SentenceTransformer(name, token=False)
+        except TypeError:          # older sentence-transformers took use_auth_token
+            _ENCODER = SentenceTransformer(name, use_auth_token=False)
     return _ENCODER
 
 
