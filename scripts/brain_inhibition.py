@@ -61,14 +61,25 @@ def partner(k):
 
 
 def run(task):
-    """One copy. task = (seed, site weakened while learning, level, learning on)."""
-    seed, site, level, learn_on = task
+    """One copy. task = (seed, site weakened while learning, level, learning on[, architecture]).
+
+    The optional fifth element names a wiring design from results/architecture_tuned.json, for the
+    architecture test. It travels in the task rather than in a module global because a pool worker
+    on Windows re-imports this module and would not see a global set at run time. Without it the
+    frozen design is used and the behaviour is exactly as before.
+    """
+    seed, site, level, learn_on = task[:4]
+    arch = task[4] if len(task) > 4 else None
     t_start = time.time()
     import brian2 as b2
     from ame.brain.circuit import Hippocampus, Layout, corr, make_patterns, similar_to
     from ame.brain.measure import Inhibition, learn, recall, recall_quick
-    with open(os.path.join(RESULTS, "frozen_setting.json")) as f:
-        L = Layout(**json.load(f)["kw"])
+    if arch is None:
+        with open(os.path.join(RESULTS, "frozen_setting.json")) as f:
+            L = Layout(**json.load(f)["kw"])
+    else:
+        with open(os.path.join(RESULTS, "architecture_tuned.json")) as f:
+            L = Layout(**json.load(f)["arch"][arch]["kw"])
     h = Hippocampus(L, seed=seed)
     inh = Inhibition(h)
     rng = np.random.default_rng(seed)
