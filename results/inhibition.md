@@ -57,3 +57,17 @@ Reported, not scored (learning on, vs the normal copy):
 | 0.5 | -0.070 ± 0.011 ↓ / -0.050 ± 0.007 ↓ | -0.042 ± 0.044 | -0.047 ± 0.004 ↓ / -0.005 ± 0.004 | 1.52× / 1.22× | 1.00× / 1.24× | 1.00× |
 | 0.7 | -0.173 ± 0.012 ↓ / -0.127 ± 0.010 ↓ | -0.281 ± 0.069 ↓ | -0.101 ± 0.007 ↓ / -0.006 ± 0.004 | 2.23× / 1.37× | 1.00× / 1.48× | 1.00× |
 | 0.9 | -0.265 ± 0.016 ↓ / -0.251 ± 0.011 ↓ | -0.594 ± 0.054 ↓ | -0.134 ± 0.007 ↓ / -0.021 ± 0.004 ↓ | 5.70× / 2.15× | 1.00× / 2.19× | 1.00× |
+
+---
+
+**Correction, 2026-12-26 (post hoc re-analysis, no new simulations; results/learning_free_check.md).**
+The completeness verdicts above subtract the learning-off copy of each condition. The *confusion*
+verdicts (column 4, "similar pairs") do not, so they cannot tell a change in the stored memories
+from a change in how the circuit answers a cue. With the same subtraction applied:
+
+- **Inhibition onto DG, verdict 4 is withdrawn.** A circuit that stored nothing reproduces nearly
+  the whole effect (+0.042 of +0.055 at 0.9). Corrected, 0 of 5 levels clear 2 SE. "Similar
+  memories are less confused" was a cue-response change, not a memory change.
+- **Inhibition onto CA3, verdict 4 stands unchanged.** The learning-off effect is 0.000 at every
+  level. New caveat: of the four levels where it holds, only 0.3 (-0.025 +/- 0.015, 11 of 12
+  circuits) leaves CA3 activity inside the normal band; 0.5, 0.7 and 0.9 are flagged over-active.

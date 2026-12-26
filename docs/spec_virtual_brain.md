@@ -1408,3 +1408,19 @@ during sleep by design, so neither is informative here.
   the bench uses mean +/- 2 SD across the 12 control circuits, which is far tighter. Both numbers
   stand; the finding is restated so that the dependence on the threshold is the claim, rather than
   stating either as the answer.
+
+**2026-12-26, learning-free re-analysis of the inhibition run (post hoc, no new simulations).**
+The counted run already contains a learning-off copy of every condition. Its completeness verdicts
+subtract that copy; its confusion verdicts did not, so they could not separate a change in the
+stored memories from a change in how the circuit answers a cue. Applying the same subtraction:
+- **DG, withdrawn.** Published +0.014/+0.010/+0.025/+0.027/+0.055 across the five losses; a circuit
+  that stored nothing gives +0.003/+0.006/+0.012/+0.025/+0.042. Corrected, 0 of 5 levels clear
+  2 SE (largest +0.013 +/- 0.025). The verdict "similar memories are less confused" is withdrawn,
+  and with it the claim that the model disagrees with people on DG.
+- **CA3, kept.** Learning-off effects are 0.000 at every level, so the corrected values equal the
+  published ones (-0.025, -0.058, -0.102, -0.147 at 0.3 to 0.9). Noted as a new caveat: of the four
+  levels where it holds only 0.3 is inside the normal activity band; 0.5, 0.7 and 0.9 are flagged
+  over-active. Also noted: the CA3 control is weak, because with learning off the manipulation is
+  nearly inert (0.20x normal activity against 131x with learning on) - the runaway needs the
+  recurrent weights learning creates.
+Reported in results/learning_free_check.md, which the script of the same name regenerates.
