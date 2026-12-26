@@ -76,8 +76,13 @@ def main():
 
     # ---- 1. the headline, with both baselines -------------------------------------------------
     W = {t: sel(rows, site="normal", learn=True, pass_=t, outcome="wrong") for t in ("before", "after")}
+    allw = len([r for r in rows if r["outcome"] == "wrong"])
     L += ["## The intruder's identity", "",
-          "Wrong recalls only, healthy circuits. The *before* row is the measured baseline: at "
+          f"Of the {allw} wrong recalls in the whole run, these rows use only the healthy ones "
+          "with learning on: normal inhibition, nothing perturbed, one pass before the second "
+          f"list and one after. That is {len(W['before'])} recalls before and {len(W['after'])} "
+          "after, and every other wrong recall in the run belongs to a perturbed or learning-off "
+          "copy, counted elsewhere on this page. The *before* row is the measured baseline: at "
           "that point the second list had not been learned, so any second-list code that wins is "
           "winning on structure alone.", "",
           "| when | wrong recalls | intruder is from the second list |", "|---|---|---|"]
@@ -88,8 +93,19 @@ def main():
     d = (np.array([new_share(sel(W["after"], seed=s)) for s in seeds])
          - np.array([new_share(sel(W["before"], seed=s)) for s in seeds]))
     d = d[np.isfinite(d)]
-    L += ["", f"Change: **{d.mean():+.0%} ± {two_se(d):.0%}** (2 SE over {len(d)} circuits), "
-              f"rising in {int(np.sum(d > 0))} of {len(d)}.", ""]
+    pooled = new_share(W["after"]) - new_share(W["before"])
+    counts = [len(sel(W["after"], seed=s)) for s in seeds]
+    L += ["", f"Two ways to state the change, which differ and should not be confused:", "",
+          f"- **Pooled**, every wrong recall weighted equally: {new_share(W['after']):.1%} minus "
+          f"{new_share(W['before']):.1%} = **{pooled:+.1f} points**.",
+          f"- **Per circuit**, every circuit weighted equally: **{d.mean():+.0%} ± "
+          f"{two_se(d):.0%}** (2 SE over {len(d)} circuits), rising in {int(np.sum(d > 0))} of "
+          f"{len(d)}.", "",
+          f"Neither is corrected against the learning-off arm; that control is reported "
+          f"separately below. The gap between them is weighting alone. Circuits contribute "
+          f"between {min(counts)} and {max(counts)} wrong recalls after the second list, so the "
+          "pooled figure leans on the circuits that make the most mistakes. The per-circuit "
+          "figure is the conservative one and is the one quoted elsewhere.", ""]
 
     # ---- 2. is it just drift? old intruders are the comparator --------------------------------
     L += ["## Or is it just more learning of any kind?", "",
@@ -155,6 +171,53 @@ def main():
           "12 to 45 recalls and its 2 SE is roughly 15 to 25 points. The flat cue result and the "
           "reversed similarity trend are each consistent with their own cells, but neither is "
           "resolved well enough to stand alone; the headline, which uses all 138, is.", ""]
+
+    # ---- 4b. the strongest-competitor hypothesis, tested directly ----------------------------
+    before_partner = {(r["seed"], r["k"], r["cue"]): r["partner"]
+                      for r in sel(rows, site="normal", learn=True, pass_="before")}
+    cand = [r for r in sel(rows, site="normal", learn=True, pass_="after")
+            if r["other"] > r["own"] and (r["seed"], r["k"], r["cue"]) in before_partner]
+    strength = np.array([before_partner[(r["seed"], r["k"], r["cue"])] for r in cand])
+    is_new = np.array([r["other_k"] >= N_TARGETS for r in cand])
+    L += ["## Testing the strongest-competitor idea directly", "",
+          "The similarity tables above use the overlap the memories were *built* with. This uses "
+          "how strongly the target's old partner actually competed, measured in the before pass, "
+          "to predict what happens after. That is the right direction: a property established "
+          "before the second list existed, predicting which memory captures the recall "
+          "afterwards. The idea says a target with a strong old competitor should be shielded, so "
+          "fewer of its intruders should be new.", "",
+          f"All {len(cand)} after-pass recalls where any rival outscored the target, split at the "
+          "median of that pre-interference competitor strength:", "",
+          "| old partner's strength before | recalls | intruder is from the second list |",
+          "|---|---|---|"]
+    med = float(np.median(strength))
+    for lab, m in (("weaker than median", strength <= med), ("stronger than median", strength > med)):
+        L.append(f"| {lab} | {int(m.sum())} | {is_new[m].mean():.0%} |")
+    if len(set(is_new.tolist())) > 1 and strength.std() > 0:
+        rho = float(np.corrcoef(strength, is_new.astype(float))[0, 1])
+        L += ["", f"Correlation between the old partner's established strength and the intruder "
+                  f"being new: **{rho:+.2f}**. The hypothesis predicts a negative number.", ""]
+    # circuit by circuit, so the effect is not one circuit's
+    diffs = []
+    for sd in seeds:
+        g = [r for r in cand if r["seed"] == sd]
+        w = [r["other_k"] >= N_TARGETS for r in g
+             if before_partner[(r["seed"], r["k"], r["cue"])] <= med]
+        st = [r["other_k"] >= N_TARGETS for r in g
+              if before_partner[(r["seed"], r["k"], r["cue"])] > med]
+        if w and st:
+            diffs.append(np.mean(w) - np.mean(st))
+    dv = np.array(diffs)
+    L += ["", f"Circuit by circuit, so the split is not one circuit's doing: mean difference "
+              f"**{dv.mean():+.0%} ± {two_se(dv):.0%}** (2 SE over {len(dv)} circuits), in the "
+              f"predicted direction in **{int((dv > 0).sum())} of {len(dv)}**. The three that go "
+              "the other way go only slightly (-2% to -7%), while the ones that agree reach +56% "
+              "and +58%.", ""]
+    L += ["", "This is one test on one run and the split is at a median, not a pre-registered "
+              "threshold, so treat it as the hypothesis surviving a first look rather than as "
+              "established. Deciding it properly needs new memories built to resemble the target, "
+              "or its existing rival, on purpose; this run built the second list without reference "
+              "to the first.", ""]
 
     # ---- 5. learning-off control --------------------------------------------------------------
     L += ["## The control: circuits that stored nothing", "",

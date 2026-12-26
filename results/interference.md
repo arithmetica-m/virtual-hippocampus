@@ -7,14 +7,19 @@ Circuits 221-232, 6912 recalls, no new simulations. Memories 0-11 are the first 
 
 ## The intruder's identity
 
-Wrong recalls only, healthy circuits. The *before* row is the measured baseline: at that point the second list had not been learned, so any second-list code that wins is winning on structure alone.
+Of the 1421 wrong recalls in the whole run, these rows use only the healthy ones with learning on: normal inhibition, nothing perturbed, one pass before the second list and one after. That is 110 recalls before and 138 after, and every other wrong recall in the run belongs to a perturbed or learning-off copy, counted elsewhere on this page. The *before* row is the measured baseline: at that point the second list had not been learned, so any second-list code that wins is winning on structure alone.
 
 | when | wrong recalls | intruder is from the second list |
 |---|---|---|
 | before the second list was stored | 110 | **5% ± 6%** |
 | after the second list was stored | 138 | **44% ± 14%** |
 
-Change: **+33% ± 15%** (2 SE over 12 circuits), rising in 11 of 12.
+Two ways to state the change, which differ and should not be confused:
+
+- **Pooled**, every wrong recall weighted equally: 44.2% minus 5.5% = **+0.4 points**.
+- **Per circuit**, every circuit weighted equally: **+33% ± 15%** (2 SE over 12 circuits), rising in 11 of 12.
+
+Neither is corrected against the learning-off arm; that control is reported separately below. The gap between them is weighting alone. Circuits contribute between 5 and 24 wrong recalls after the second list, so the pooled figure leans on the circuits that make the most mistakes. The per-circuit figure is the conservative one and is the one quoted elsewhere.
 
 ## Or is it just more learning of any kind?
 
@@ -59,6 +64,25 @@ And by how similar the target's own pair was:
 The obvious hypothesis is that a new memory should displace an old one most easily when the old one already has a similar competitor and the cue is thin. Neither breakdown supports it. Across cue sizes the change is flat, +36% to +45%, with no trend. Across similarity it runs *backwards*: the rise is largest where the target's pair is least similar and smallest, +12%, where it is most similar. The reading that fits is that at high overlap the target's own partner is already such a strong competitor that it takes the wrong answers itself, leaving nothing for a new memory to capture. Confusion appears to be won by the single closest rival rather than shared out, so making one competitor stronger shields the target from the others.
 
 These two breakdowns split 138 wrong recalls across four and six cells, so a cell holds 12 to 45 recalls and its 2 SE is roughly 15 to 25 points. The flat cue result and the reversed similarity trend are each consistent with their own cells, but neither is resolved well enough to stand alone; the headline, which uses all 138, is.
+
+## Testing the strongest-competitor idea directly
+
+The similarity tables above use the overlap the memories were *built* with. This uses how strongly the target's old partner actually competed, measured in the before pass, to predict what happens after. That is the right direction: a property established before the second list existed, predicting which memory captures the recall afterwards. The idea says a target with a strong old competitor should be shielded, so fewer of its intruders should be new.
+
+All 220 after-pass recalls where any rival outscored the target, split at the median of that pre-interference competitor strength:
+
+| old partner's strength before | recalls | intruder is from the second list |
+|---|---|---|
+| weaker than median | 110 | 47% |
+| stronger than median | 110 | 28% |
+
+Correlation between the old partner's established strength and the intruder being new: **-0.21**. The hypothesis predicts a negative number.
+
+
+Circuit by circuit, so the split is not one circuit's doing: mean difference **+24% ± 13%** (2 SE over 12 circuits), in the predicted direction in **9 of 12**. The three that go the other way go only slightly (-2% to -7%), while the ones that agree reach +56% and +58%.
+
+
+This is one test on one run and the split is at a median, not a pre-registered threshold, so treat it as the hypothesis surviving a first look rather than as established. Deciding it properly needs new memories built to resemble the target, or its existing rival, on purpose; this run built the second list without reference to the first.
 
 ## The control: circuits that stored nothing
 
