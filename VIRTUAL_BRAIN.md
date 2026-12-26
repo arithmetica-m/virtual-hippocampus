@@ -92,6 +92,6 @@ python scripts/demo_data.py                    # demo recordings, checked agains
 | Replay receiver | 161-172 (calibration 21-23) | `340b211` | `e368e2e` | results/receiver.md |
 | Even replay | 173-184 | `2cfd2cd` | `3ef4afc` | results/even_replay.md |
 | Readout validation (11 proxies, 4 causes) | 201-212 (check 21-22) | `1deedcd` | `af9b120` | results/readout_bench.md |
-| Learning-free re-analysis (no new runs, post hoc) | 141-152 (saved run) | none (re-analysis) | `PENDING` | results/learning_free_check.md |
+| Learning-free re-analysis (no new runs, post hoc) | 141-152 (saved run) | none (re-analysis) | `4e1f816` | results/learning_free_check.md |
 
 Raw data for every counted simulation is in `results/*_progress.jsonl`, one line per simulation, each with its code version.
