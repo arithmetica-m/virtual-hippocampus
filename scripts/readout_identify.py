@@ -104,7 +104,15 @@ def main():
          "A re-analysis of the 252 saved simulations (circuits "
          f"{min(seeds)}-{max(seeds)}). **No new simulations, and post hoc:** written 2026-12-26. "
          "Everything is fitted leave-one-circuit-out, so no circuit helps build the rule that "
-         "judges it.", ""]
+         "judges it.", "",
+         "**Correction, same day.** The first version of this analysis reported that naming the "
+         "cause does *not* help, and that even being told the true cause scored worse than one "
+         "global rule. That was a bug of exactly the kind this project has now hit three times. "
+         "Weak DG inhibition damages memory in no simulation, so a damage rule fitted inside that "
+         "cause is undefined; the fallback made it call half of those 60 intact simulations "
+         "damaged, which dragged the pooled score down and reversed the conclusion. A cause that "
+         "never damages memory now gets the only correct rule, \"intact\", and the numbers below "
+         "are the corrected ones.", ""]
 
     for w in WINDOWS:
         use = [p for p in names if p in ctrl[seeds[0]]["proxy"][w]]
@@ -162,10 +170,16 @@ def main():
             rules = {}
             for f in np.unique(fam[tr]):
                 m = tr & (fam == f)
+                if not (dmg[m].any() and (~dmg[m]).any()):
+                    rules[f] = None      # this cause never damaged memory: the rule is "intact"
+                    continue
                 scf = [(best_threshold(X[m][:, i], dmg[m]), i) for i in live]
                 rules[f] = max(scf, key=lambda z: z[0][0])
             for idx in np.flatnonzero(te):
                 for lab, arr in ((pred[idx], aware), (fam[idx], oracle)):
+                    if rules.get(lab) is None:
+                        arr[idx] = False
+                        continue
                     (_, t2, s2), i2 = rules[lab]
                     arr[idx] = (s2 * X[idx, i2] >= s2 * t2)
         # Is the single global rule actually tracking damage, or just telling causes apart?
@@ -180,16 +194,53 @@ def main():
               f"- a rule per cause, chosen by the guess above: **{balanced(aware, dmg):.0%}**",
               f"- a rule per cause, told the true cause: **{balanced(oracle, dmg):.0%}** "
               "(an upper bound, not achievable without knowing the answer)", "",
-              "Read the two mechanism-aware lines cautiously: each per-cause rule is fitted on a "
-              "third as many circuits-worth of data as the single global rule, so part of their "
-              "shortfall is overfitting rather than a fact about mechanisms. The breakdown below "
-              "does not share that problem, because it scores one rule, fitted once, inside each "
-              "cause.", "",
+              "Each per-cause rule is fitted on a third as many circuits-worth of data as the "
+              "single global rule, so the mechanism-aware lines are if anything handicapped. The "
+              "guessed-cause line nearly matches the told-the-truth line because naming the cause "
+              "is accurate enough that the occasional mistake costs little.", "",
               "The same single global rule, scored separately inside each cause: "
               + "; ".join(within) + ". Judging damaged against intact *within* one cause is the "
               "harder question, and the one a clinic faces. Where these are far below the pooled "
               "number, the pooled number is largely the rule telling causes apart rather than "
               "tracking memory.", ""]
+
+    # Where one measurement is at chance inside a cause, can two do better?
+    L += ["## Is the hard case fixable with a second measurement?", "",
+          "Inside one cause, judging damaged against intact with the best single measurement, and "
+          "then with the best pair. Both are chosen and fitted leave-one-circuit-out. A pair is "
+          "scored by nearest centroid on the two measurements together, so it can use a "
+          "combination no single threshold could.", "",
+          "| window | cause | best single | best pair | pair uses |",
+          "|---|---|---|---|---|"]
+    for w in WINDOWS:
+        use = [p for p in names if p in ctrl[seeds[0]]["proxy"][w]]
+        X, fam, dmg, circ = matrix(pert, ctrl, w, use)
+        live = [i for i, p in enumerate(use) if X[:, i].std() > 0]
+        for f in FAMILIES:
+            m = fam == f
+            if not (dmg[m].any() and (~dmg[m]).any()):
+                continue
+            def cv(cols):
+                pr = np.zeros(len(fam), bool)
+                for sd_ in seeds:
+                    te = m & (circ == sd_)
+                    tr = m & (circ != sd_)
+                    if not te.any() or len(np.unique(dmg[tr])) < 2:
+                        continue
+                    mu, sg = zfit(X[tr][:, cols])
+                    A = (X[tr][:, cols] - mu) / sg
+                    B = (X[te][:, cols] - mu) / sg
+                    c1, c0 = A[dmg[tr]].mean(0), A[~dmg[tr]].mean(0)
+                    pr[te] = (np.linalg.norm(B - c1, axis=1) < np.linalg.norm(B - c0, axis=1))
+                return balanced(pr[m], dmg[m])
+            one_best = max(((cv([i]), use[i]) for i in live), key=lambda z: z[0])
+            pair_best = max(((cv([i, j]), f"{use[i]} + {use[j]}")
+                             for i, j in itertools.combinations(live, 2)), key=lambda z: z[0])
+            L.append(f"| {w} | {f} | {one_best[0]:.0%} ({one_best[1]}) | {pair_best[0]:.0%} | "
+                     f"{pair_best[1]} |")
+    L += ["", "Picking the best of many pairs on held-out circuits still flatters the pair, since "
+              "the choice itself is made with the labels in view; read these as an optimistic "
+              "ceiling, not an achievable score.", ""]
 
     out = os.path.join(RESULTS, "readout_identify.md")
     with open(out, "w", encoding="utf-8") as f:

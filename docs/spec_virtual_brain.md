@@ -1465,3 +1465,12 @@ recalled - is a property of the mechanism or of the circuit we happened to build
 - **Cost.** 3 architectures x 12 circuits x 11 conditions is 396 simulations, roughly 4 hours at
   the throughput the readout bench measured, plus the tuning, which is likely to take longer than
   the run.
+  **Correction to the 2026-12-26 identification analysis, same day.** Its first version concluded
+  that naming the mechanism before reading the memory does not help (65% against 88% at storing,
+  58% against 83% at recall). That was wrong. A damage rule fitted inside the dg_inh family is
+  undefined, because that family damages memory in none of its 60 simulations, and the fallback
+  predicted damage for about half of them; all 60 are intact, so the pooled balanced accuracy
+  collapsed. With the correct rule for such a family ("intact"), the mechanism-aware figures are
+  93%, 94% and 93% against 88%, 87% and 83% for one global rule, so naming the cause first helps
+  by 5 to 10 points and a guessed cause does as well as the true one. This is the third error in
+  this project traceable to the same empty family.
