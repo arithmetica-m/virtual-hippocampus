@@ -1,0 +1,15 @@
+72 simulations, 0 done, 72 to run
+  6/72  14.7 min
+  12/72  15.6 min
+  18/72  28.8 min
+  24/72  30.6 min
+  30/72  42.7 min
+  36/72  45.2 min
+  42/72  56.5 min
+  48/72  59.6 min
+  54/72  70.6 min
+  60/72  73.6 min
+  66/72  84.0 min
+  72/72  85.4 min
+
+6912 recalls saved. Now run scripts/completion_report.py

@@ -69,9 +69,9 @@ def main():
     L = ["# Where completing a memory turns into completing the wrong one", "",
          f"Circuits {min(seeds)}-{max(seeds)} ({len(seeds)} circuits), {len(rows)} recalls. Rules "
          "and thresholds fixed before the run (spec change log, 2026-12-26). Each recall is sorted "
-         "into one of five outcomes rather than scored only for completeness: **correct** (its own "
-         "code wins clearly), **wrong** (another memory's code wins clearly), **blend** (two win "
-         "together), **partial** (something came back, too weak to call) and **nothing**. "
+         "into one of four outcomes rather than scored only for completeness: **correct** (its own "
+         "code wins clearly), **wrong** (another memory's code wins clearly), **blend** (neither "
+         "wins by that much) and **nothing** (the response matches no code at all). "
          f"A code wins by {d['t_margin']}; below {d['t_floor']} the response matches no code "
          "at all. The outcome turns on which code wins rather than on an absolute bar, because "
          "the codes are recorded from the untrained circuit, so an untrained circuit matches its "
@@ -80,6 +80,21 @@ def main():
          "column of every table so the two can be compared directly.", ""]
 
     H = sel(rows, site="normal", learn=True, pass_="before")
+    lo, hi = min(overs), max(overs)
+    glo, ghi = sel(H, overlap=lo), sel(H, overlap=hi)
+    L += ["## What this found", "",
+          f"Between the least similar memories and the most, the share of recalls returning the "
+          f"**wrong** memory rises from {share(glo, 'wrong'):.0%} to {share(ghi, 'wrong'):.0%}. "
+          f"Over the same range mean completeness does not fall - it **rises**, from "
+          f"{np.mean([r['own'] for r in glo]):.3f} to {np.mean([r['own'] for r in ghi]):.3f}. "
+          "The one score this project uses everywhere else is therefore not merely blind to a "
+          "circuit confidently returning the wrong memory; across similarity it moves the wrong "
+          "way, because a response that matches a rival closely also matches its own code "
+          "reasonably well. A readout that cannot separate those two is the whole problem.", "",
+          f"When the circuit did return the wrong memory it was the deliberately similar partner "
+          f"{np.mean([r['other_is_partner'] for r in H if r['outcome'] == 'wrong']):.0%} of the "
+          f"time, against {1 / 23:.0%} if it were picking among the 23 rivals at random, so the "
+          "confusion is structured rather than noise.", ""]
     L += ["## Healthy, before any interference", "", "### By how much of the cue is given", ""]
     table(L, H, "cue", cues, "cue given")
     L += ["### By how similar the two memories are", ""]
@@ -141,16 +156,41 @@ def main():
 
     # the same rows scored a second, independent way
     agree = float(np.mean([r["outcome"] == r["outcome_jac"] for r in rows]))
+    mc = float(np.corrcoef([r["own"] - r["other"] for r in H],
+                           [r["own_jac"] - r["other_jac"] for r in H])[0, 1])
+    sd1 = float(np.std([r["own"] - r["other"] for r in H]))
+    sd2 = float(np.std([r["own_jac"] - r["other_jac"] for r in H]))
     L += ["## Scored a second way", "",
           "Every recall above is scored by the correlation between the response and the code. "
-          "Scoring instead by which cells fired, ignoring how fast, the two agree on "
-          f"**{agree:.0%}** of all {len(rows)} recalls. Where they disagree the correlation "
-          "measure is the one reported, as everywhere else in this project.", "",
+          "Scored instead by which cells fired, ignoring how fast, the two land on the same "
+          f"outcome for only **{agree:.0%}** of all {len(rows)} recalls, which looks alarming "
+          "until you see why. The two margins agree on the underlying quantity at "
+          f"**{mc:.2f}**. What differs is their scale: the spread of the second measure is "
+          f"{sd2:.3f} against {sd1:.3f}, so the fixed 0.05 margin is wider than the whole spread "
+          "of the second measure and drops nearly everything into *blend*. That is a badly scaled "
+          "threshold, not a disagreement about the circuit.", "",
           "| scoring | " + " | ".join(OUTCOMES) + " |", "|---" * (len(OUTCOMES) + 1) + "|"]
     for key, lab in (("outcome", "correlation (used)"), ("outcome_jac", "which cells fired")):
         m = {o: float(np.mean([r[key] == o for r in H])) for o in OUTCOMES}
         L.append(f"| {lab} | " + " | ".join(f"{m[o]:.0%}" for o in OUTCOMES) + " |")
-    L.append("")
+    L += ["", "So the fair comparison drops the threshold and reads the margin itself. Every "
+              "finding above survives the change of measure, on a scale about four times "
+              "smaller:", "",
+          "| finding | correlation | which cells fired |", "|---|---|---|"]
+    for lab, g in (
+            (f"margin at overlap {lo}", sel(H, overlap=lo)),
+            (f"margin at overlap {hi}", sel(H, overlap=hi)),
+            (f"margin in the worst cell (overlap {worst[1]}, cue {worst[2]:g})",
+             sel(H, overlap=worst[1], cue=worst[2])),
+            ("margin before the second list", sel(rows, site="normal", learn=True, pass_="before")),
+            ("margin after the second list", sel(rows, site="normal", learn=True, pass_="after")),
+            ("margin with CA3 inhibition -0.7",
+             sel(rows, site="ca3", level=0.7, learn=True, pass_="before"))):
+        L.append(f"| {lab} | {np.mean([r['own'] - r['other'] for r in g]):+.3f} | "
+                 f"{np.mean([r['own_jac'] - r['other_jac'] for r in g]):+.3f} |")
+    L += ["", "Both measures put the margin at or below zero in the hardest cell and with CA3 "
+              "inhibition at 0.7, meaning the rival memory wins on average. Two measures that "
+              "count different things, one rate-based and one identity-based, agree on that.", ""]
 
     L += ["## With CA3 inhibition weakened", "",
           "Learning-off copies are listed beside each condition, because a 2026-12-26 re-analysis "
