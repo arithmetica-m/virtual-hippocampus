@@ -38,9 +38,9 @@ Written 2026-12-26. Each row links to the record it comes from.
 
 ## What has not been attacked
 
-Two of the nine tests above have never been run, and both could in principle overturn several rows.
+One of the nine tests above has never been run, and one has now been run on the newest result only. Either could in principle overturn several rows.
 
 - **Alternative architectures.** Every result comes from one wiring scheme. Varying the seed varies the particular wiring, not the design: the mossy-fibre fan-out, the CA3 recurrent density and the DG-to-CA3 expansion ratio are fixed everywhere. Until a finding is reproduced on a deliberately different architecture, it is a property of this circuit as much as of the mechanism. The honest version of several rows above is "holds in this design".
-- **Alternative scoring.** Recall is scored one way throughout, as the correlation between the response and a code recorded from the untrained circuit. A scoring bug has already been found once in this project, which is the reason to doubt a single measure rather than trust it.
+- **Alternative scoring. Closed for the newest result, open for the rest.** The completion map scores all 6,912 of its recalls a second, independent way - the overlap of the sets of cells that fired, ignoring rate - and every one of its findings survives: the two margins agree at 0.87 and both put the rival memory ahead in the hardest cell and under weak CA3 inhibition, on scales differing by about four. Every earlier result is still single-scored, as the correlation between the response and a code recorded from the untrained circuit. A scoring bug has already been found once here, which is the reason to doubt a single measure rather than trust it.
 
 A third gap is narrower but worth naming: the learning-off control is strong where a manipulation acts on the feedforward path, as with DG inhibition, and weak where it needs learned weights to do anything, as with CA3 inhibition. It is not an equally stringent test everywhere it is applied.

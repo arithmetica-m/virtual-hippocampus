@@ -1486,3 +1486,10 @@ recalled - is a property of the mechanism or of the circuit we happened to build
   The check also recorded, on training circuits, that at the smallest cue the best rival already
   outscores the memory's own code on average (0.133 against 0.114), which is the effect the
   experiment was built to find; the counted run tests whether that holds on fresh circuits.
+
+**Completion map, counted run (2026-12-26).** Circuits 221-232, 72 simulations, 6,912 recalls,
+85 minutes. Commit dad0770, rules at 7ee442f. Headline: across similarity the wrong-memory rate
+rises 12% to 31% while mean completeness rises 0.357 to 0.416, so the project's single score moves
+against the thing it is meant to detect. Weak CA3 inhibition at 0.7 drops correct recalls 51% to
+19% and turns the margin negative, with learning-off copies flat at every level, which is a
+properly controlled strengthening of the CA3 finding. A second scoring reproduces all of it.
