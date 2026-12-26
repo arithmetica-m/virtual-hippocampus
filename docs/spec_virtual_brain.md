@@ -1434,3 +1434,34 @@ Reported in results/learning_free_check.md, which the script of the same name re
   blind spot is withdrawn: the blind spot was an empty family. Effects: sleep gamma power's spread
   falls from 0.92 to 0.14 and it is consistent across all 3 real causes; the sign-inversion result
   is unchanged, since it rests on ca3_inh against scopolamine, both of which damage memory.
+
+**Pre-registration, 2026-12-26: does the CA3 storing result depend on this one architecture?**
+Written before any architecture run. Every result in this project comes from one wiring design;
+changing the seed changes the particular wiring, not the design. This asks whether the project's
+strongest finding - weak CA3 inhibition damages memories while they are stored, not while they are
+recalled - is a property of the mechanism or of the circuit we happened to build.
+
+- **Architectures.** The frozen design, plus two deliberately different ones, each a parameter the
+  hippocampus literature actually argues about rather than an arbitrary knob:
+  V1, mossy-fibre fan-out halved (DG contacts fewer CA3 cells, more sparsely and strongly);
+  V2, CA3 recurrent connection density halved (less autoassociation to run away with).
+  Only that one number changes in each; everything else stays at the frozen value.
+- **Matched baselines first.** A variant that cannot store memories would make every later
+  difference meaningless. Each variant is therefore re-tuned on training circuits 21-23 only, to a
+  target fixed now: healthy completeness within 0.05 of the frozen design's, and healthy pair
+  margin within 0.05 of it. Tuning adjusts only the global excitatory scale of the changed
+  pathway. If a variant cannot reach the target in 8 attempts, it is reported as unreachable and
+  dropped, not tuned further. Each variant is then frozen and committed before any counted run.
+- **The counted run.** Circuits 241-252 (12 fresh seeds per architecture), CA3 inhibition at the
+  five standard levels, applied while storing only, while recalling only, or both, with a
+  learning-off arm for every condition. That is the inhibition experiment restricted to CA3.
+- **The verdict, fixed now.** The finding reproduces in a variant if, at 3 of the 5 levels, the
+  storing-only effect is negative beyond 2 SE and the recall-only effect is not, which is the rule
+  the original run used. Reported per architecture; no pooling across architectures.
+- **What either outcome means.** If it reproduces in both variants, the result is about the
+  mechanism and the write-up may say so. If it fails in either, every claim in this project is
+  restated as holding in one design, and that becomes the headline limitation rather than a
+  footnote. Nothing is re-tuned after seeing a counted result.
+- **Cost.** 3 architectures x 12 circuits x 11 conditions is 396 simulations, roughly 4 hours at
+  the throughput the readout bench measured, plus the tuning, which is likely to take longer than
+  the run.
