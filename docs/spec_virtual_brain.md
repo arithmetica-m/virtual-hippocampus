@@ -1424,3 +1424,13 @@ stored memories from a change in how the circuit answers a cue. Applying the sam
   nearly inert (0.20x normal activity against 131x with learning on) - the runaway needs the
   recurrent weights learning creates.
 Reported in results/learning_free_check.md, which the script of the same name regenerates.
+  **2026-12-26, post hoc, prompted by the DG re-analysis.** The readout bench treated weak DG
+  inhibition as one of four causes of damage, but it damaged memory in 0 of 60 simulations (mean
+  change in completeness +0.004, SD 0.024, against -0.101, -0.129 and -0.259 for the other three).
+  A cause that leaves memory intact gives a readout nothing to track, so a near-zero correlation
+  inside it is noise, not a readout failing. The report now lists damage per cause, and computes
+  the robustness columns (spread, works in, inverts) over the 3 causes that damage memory while
+  still showing all four per family. The earlier claim that every surviving readout shared one
+  blind spot is withdrawn: the blind spot was an empty family. Effects: sleep gamma power's spread
+  falls from 0.92 to 0.14 and it is consistent across all 3 real causes; the sign-inversion result
+  is unchanged, since it rests on ca3_inh against scopolamine, both of which damage memory.

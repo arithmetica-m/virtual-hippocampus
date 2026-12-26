@@ -46,7 +46,8 @@ def report(rows, out_name="readout_bench"):
          "healthy individuals. The correlations below are per-circuit differences, which is the "
          "easier question, so they flatter the proxies relative to the band test.", "",
          "`n/a` means the proxy does not vary at all within that family, so no correlation exists "
-         "and `spread` covers the remaining families only. `works in` counts the families where "
+         "and `spread` covers the remaining families only. `works in` counts, among the causes that "
+         "actually damage memory, those where "
          "|correlation| reaches 0.3; a proxy can score `no` under `inverts?` simply by being flat "
          "almost everywhere, so read the two columns together. The 0.3 cut is arbitrary and was "
          "chosen after the run, for presentation only.", ""]
@@ -58,6 +59,29 @@ def report(rows, out_name="readout_bench"):
     n_dmg = sum(dmg.values())
     L += [f"Of {len(tests)} perturbed simulations, {n_dmg} damaged memory by at least {DAMAGED} "
           f"and {len(tests) - n_dmg} did not.", ""]
+    # A family that never damaged memory cannot test a readout: there is nothing to correlate
+    # with. Added 2026-12-26, post hoc, after the DG re-analysis showed dg_inh does almost nothing
+    # in this model. The per-family columns still show all four; the robustness columns do not.
+    dmg_by_fam, DAMAGING = {}, []
+    L += ["## Did every cause actually damage memory?", "",
+          "Checked 2026-12-26, after the run. A cause that leaves memory intact gives a readout "
+          "nothing to track, so correlations inside it are noise and must not be read as a "
+          "readout failing.", "",
+          "| cause | simulations that damaged memory | mean change in completeness | SD |",
+          "|---|---|---|---|"]
+    for f in FAMILIES:
+        d = np.array([r["_d_own"] for r in tests if r["task"][1] == f])
+        k = int(np.sum(d <= -DAMAGED))
+        dmg_by_fam[f] = k
+        if k:
+            DAMAGING.append(f)
+        L.append(f"| {f} | {k} of {len(d)} | {d.mean():+.3f} | {d.std(ddof=1):.3f} |")
+    dead_fams = [f for f in FAMILIES if not dmg_by_fam[f]]
+    L += ["", ("**" + ", ".join(dead_fams) + " damaged memory in no simulation at all**, so that "
+               "family is excluded from the robustness columns below (`spread`, `works in`, "
+               "`inverts?`) while still being shown per family. This model is left with "
+               f"{len(DAMAGING)} causes that actually test a readout, not {len(FAMILIES)}."
+               if dead_fams else "Every cause damaged memory in at least one simulation."), ""]
     best, tables = [], []
     for w in WINDOWS:
         names = [k for k in ctrl[seeds[0]]["proxy"][w]]
@@ -82,19 +106,19 @@ def report(rows, out_name="readout_bench"):
                 sub = [r for r in tests if r["task"][1] == f]
                 per[f] = spearman([r["proxy"][w][p] - ctrl[r["task"][0]]["proxy"][w][p] for r in sub],
                                   [r["_d_own"] for r in sub])
-            ok = [v for v in per.values() if not np.isnan(v)]
+            ok = [per[f] for f in DAMAGING if not np.isnan(per[f])]
             spread = (max(ok) - min(ok)) if ok else float("nan")
-            worst = min(per, key=lambda f: abs(per[f]) if not np.isnan(per[f]) else 9)
+            worst = min(DAMAGING, key=lambda f: abs(per[f]) if not np.isnan(per[f]) else 9)
             f_r = float(np.mean(fr)) if fr else float("nan")
             f_a = float(np.mean(fa)) if fa else float("nan")
             row = dict(proxy=p, window=w, false_rescue=f_r, false_alarm=f_a,
                        balanced=1.0 - (f_r + f_a) / 2, rho=rho,
                        per_family=per, spread=spread, worst=worst)
             table.append(row)
-            signs = [np.sign(per[f]) for f in FAMILIES
+            signs = [np.sign(per[f]) for f in DAMAGING
                      if not np.isnan(per[f]) and abs(per[f]) >= 0.3]
             flip = "**yes**" if len(set(signs)) > 1 else "no"
-            works = f"{len(signs)}/{len(FAMILIES)}"
+            works = f"{len(signs)}/{len(DAMAGING)}"
             row["works"] = len(signs)
             row["inverts"] = len(set(signs)) > 1
             L.append(f"| {p} | {row['balanced']:.0%} | {f_r:.0%} | {f_a:.0%} | {rho:+.2f} | "
@@ -112,6 +136,7 @@ def report(rows, out_name="readout_bench"):
         tables.append(table)
         for r in table:
             r["worst_rho"] = float(r["per_family"][r["worst"]])
+            r["fam"] = {f: float(r["per_family"][f]) for f in DAMAGING}
             r.pop("per_family")
     # Post-hoc sensitivity: some windows have no CA3 spikes at all, which gives every proxy the
     # same floor value while memory is badly damaged, so it can carry a correlation on its own.
@@ -153,24 +178,27 @@ def report(rows, out_name="readout_bench"):
            if overall["false_rescue"] < 0.005 else
            f"- Even this one misses damage {overall['false_rescue']:.0%} of the time and raises a "
            f"false alarm {overall['false_alarm']:.0%} of the time."),
-          f"- Its pooled correlation is {overall['rho']:+.2f}, but within its worst family "
-          f"({overall['worst']}) it is {overall['worst_rho']:+.2f}: the pooled "
-          "number comes mostly from differences between causes, not from tracking memory within "
-          "one cause.",
+          (f"- Its pooled correlation is {overall['rho']:+.2f}, but that is an average over "
+           "causes that disagree about its direction: "
+           + ", ".join(f"{f} {overall['fam'][f]:+.2f}" for f in DAMAGING)
+           + ". A single pooled number hides a reversal."
+           if overall["inverts"] else
+           f"- Its pooled correlation is {overall['rho']:+.2f}, and its weakest damaging cause "
+           f"({overall['worst']}) gives {overall['worst_rho']:+.2f}."),
           f"- Correlations move by up to {widest['spread']:.2f} between perturbation families, so a "
           "proxy validated against one cause need not hold when the cause changes.",
           "- **Ranking by balanced accuracy picks the wrong readout.** Keeping one direction "
           "across causes matters more than a few points of accuracy.",]
     for w in WINDOWS:
         solid = sorted((r for r in all_rows if r["window"] == w
-                        and not r["inverts"] and r["works"] >= 3),
+                        and not r["inverts"] and r["works"] >= len(DAMAGING)),
                        key=lambda r: -abs(r["rho"]))
         label = {"learn": "while storing", "sleep": "asleep, off task",
                  "recall": "while recalling"}[w]
         L += [f"  - Measured {label}: " + (", ".join(
-                  f"{r['proxy']} ({r['rho']:+.2f} pooled, {r['works']}/{len(FAMILIES)} families)"
+                  f"{r['proxy']} ({r['rho']:+.2f} pooled, {r['works']}/{len(DAMAGING)} causes)"
                   for r in solid) if solid else "none") +
-              (" keep one direction and work in at least 3 of 4 families."
+              (f" keep one direction and work in all {len(DAMAGING)} causes that damage memory."
                if solid else " does both.")]
     L += [
           "- The per-family columns are the point of this table. A proxy marked **yes** under "
