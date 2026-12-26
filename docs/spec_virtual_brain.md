@@ -1493,3 +1493,13 @@ rises 12% to 31% while mean completeness rises 0.357 to 0.416, so the project's 
 against the thing it is meant to detect. Weak CA3 inhibition at 0.7 drops correct recalls 51% to
 19% and turns the margin negative, with learning-off copies flat at every level, which is a
 properly controlled strengthening of the CA3 finding. A second scoring reproduces all of it.
+
+**Interference intruders (2026-12-26, no new simulations).** Re-read of the completion map using
+the saved winning-rival index. Second-list capture of wrong recalls goes 5% to 44% once that list
+is learned (+33% +/- 15%, 11 of 12 circuits), against a measured baseline rather than the 52%
+arithmetic one, because codes are recorded in the untrained circuit before anything is learned.
+Substitution not decay: new intrusion 1% to 11% of all recalls while old intrusion fell 18% to
+13%; learning-off copies moved 36% to 42%. The predicted similar-plus-thin-cue interaction is
+absent and the similarity trend reverses. Not established: whether the new memory is retrieved
+instead of the target or the target became less accessible. That needs a condition this run does
+not contain.
