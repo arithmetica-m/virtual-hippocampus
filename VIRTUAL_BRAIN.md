@@ -99,5 +99,7 @@ python scripts/demo_data.py                    # demo recordings, checked agains
 | Even replay | 173-184 | `2cfd2cd` | `3ef4afc` | results/even_replay.md |
 | Readout validation (11 proxies, 4 causes) | 201-212 (check 21-22) | `1deedcd` | `af9b120` | results/readout_bench.md |
 | Learning-free re-analysis (no new runs, post hoc) | 141-152 (saved run) | none (re-analysis) | `4e1f816` | results/learning_free_check.md |
+| Mechanism identification (no new runs, post hoc) | 201-212 (saved run) | none (re-analysis) | `09793c6` | results/readout_identify.md |
+| Completion map (6,912 recalls, two scorings) | 221-232 (check 21-22) | `7ee442f` | `dad0770` | results/completion_map.md |
 
 Raw data for every counted simulation is in `results/*_progress.jsonl`, one line per simulation, each with its code version.
