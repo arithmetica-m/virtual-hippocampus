@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RESULTS = os.path.join(ROOT, "results")
-OUTCOMES = ("correct", "partial", "blend", "wrong", "nothing")
+OUTCOMES = ("correct", "blend", "wrong", "nothing")
 
 
 def load():
@@ -72,7 +72,10 @@ def main():
          "into one of five outcomes rather than scored only for completeness: **correct** (its own "
          "code wins clearly), **wrong** (another memory's code wins clearly), **blend** (two win "
          "together), **partial** (something came back, too weak to call) and **nothing**. "
-         f"A code counts as won at a match of {d['t_hit']}, and clearly by {d['t_margin']}.", "",
+         f"A code wins by {d['t_margin']}; below {d['t_floor']} the response matches no code "
+         "at all. The outcome turns on which code wins rather than on an absolute bar, because "
+         "the codes are recorded from the untrained circuit, so an untrained circuit matches its "
+         "own code well by construction.", "",
          "Completeness, the single score used everywhere else in this project, is in the last "
          "column of every table so the two can be compared directly.", ""]
 
@@ -135,6 +138,19 @@ def main():
     dv = np.array([q[1] - q[0] for q in per.values()])
     L += ["", f"Change in completeness: **{dv.mean():+.3f} ± {2 * dv.std(ddof=1) / np.sqrt(len(dv)):.3f}** "
               f"(2 SE over {len(dv)} circuits), falling in {int(np.sum(dv < 0))} of {len(dv)}.", ""]
+
+    # the same rows scored a second, independent way
+    agree = float(np.mean([r["outcome"] == r["outcome_jac"] for r in rows]))
+    L += ["## Scored a second way", "",
+          "Every recall above is scored by the correlation between the response and the code. "
+          "Scoring instead by which cells fired, ignoring how fast, the two agree on "
+          f"**{agree:.0%}** of all {len(rows)} recalls. Where they disagree the correlation "
+          "measure is the one reported, as everywhere else in this project.", "",
+          "| scoring | " + " | ".join(OUTCOMES) + " |", "|---" * (len(OUTCOMES) + 1) + "|"]
+    for key, lab in (("outcome", "correlation (used)"), ("outcome_jac", "which cells fired")):
+        m = {o: float(np.mean([r[key] == o for r in H])) for o in OUTCOMES}
+        L.append(f"| {lab} | " + " | ".join(f"{m[o]:.0%}" for o in OUTCOMES) + " |")
+    L.append("")
 
     L += ["## With CA3 inhibition weakened", "",
           "Learning-off copies are listed beside each condition, because a 2026-12-26 re-analysis "

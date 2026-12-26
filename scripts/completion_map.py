@@ -23,16 +23,25 @@ Design (frozen before the counted run; rules in the spec change log):
     cue-response changes as memory changes (results/learning_free_check.md).
   * Codes are the untrained circuit's response to each pattern, as in every other experiment here.
 
-Outcome of one recall, in this order (own = match with its own code, other = best match among all
-23 rivals, both as correlations):
-    nothing   the response is flat, or neither own nor other reaches T_HIT
-    wrong     other >= T_HIT and other - own >= T_MARGIN
-    blend     own >= T_HIT and other >= T_HIT and |own - other| < T_MARGIN
-    correct   own >= T_HIT and own - other >= T_MARGIN
-    partial   anything else: something came back, too weak to count
-T_MARGIN is 0.05, the same effect size this project counts as damage elsewhere. T_HIT is set to
-half the mean own-match of healthy training circuits at the fullest cue, measured in --check and
-written in below before the counted run; it is not touched afterwards.
+Outcome of one recall (own = match with its own code, other = best match among the 23 rivals):
+    nothing   the response is flat, or matches no code at all (both below T_FLOOR)
+    correct   own beats every rival by at least T_MARGIN
+    wrong     some rival beats own by at least T_MARGIN
+    blend     neither wins by that much
+Both thresholds are 0.05, the effect size this project counts as damage elsewhere.
+
+**Changed after the protocol check, before the counted run (logged in the spec).** The first
+version called a recall correct when its own match passed an absolute bar set at half the healthy
+value, 0.26. The check showed that bar is *below* what a circuit that never learned scores at the
+fullest cue (0.356), because the codes are recorded from the untrained circuit, so an untrained
+circuit matches its own code well by construction. An absolute bar therefore cannot mean "the
+memory came back". The outcome is now decided by which code wins and by how much, which is
+immune to that baseline, and every share is still reported against the learning-off arm.
+
+Two scorings are recorded for every recall and reported side by side, because this project has
+already found one scoring bug and a single measure should not be trusted: the correlation between
+the response and the code (used everywhere else here), and the overlap of the sets of cells that
+fired, which ignores rate and asks only which cells came on.
 
     python scripts/completion_map.py --check    training circuits: thresholds, protocol, timing
     python scripts/completion_map.py --run      counted run (circuits 221-232)
@@ -57,11 +66,11 @@ OVERLAPS = (0.1, 0.25, 0.4, 0.55, 0.7, 0.85)   # one pair per overlap: 12 target
 CUES = (0.2, 0.4, 0.6, 0.8)                    # share of a memory's 20 input cells given back
 REST_MS = 15000.0                              # 10 x tau_ahp, as everywhere else here
 K_PATTERN = 20                                 # input cells per memory (the frozen setting's value)
-T_MARGIN = 0.05
-T_HIT = None                                   # set by --check, then written in before --run
+T_MARGIN = 0.05                                # the effect size this project counts elsewhere
+T_FLOOR = 0.05                                 # below this the response matches no code at all
 CONDITIONS = tuple((site, lvl, on) for site, lvl in (("normal", 0.0), ("ca3", 0.3), ("ca3", 0.7))
                    for on in (True, False))
-OUTCOMES = ("correct", "partial", "blend", "wrong", "nothing")
+OUTCOMES = ("correct", "blend", "wrong", "nothing")
 CODE = ["ame/brain", "scripts/completion_map.py", "results/frozen_setting.json"]
 
 
@@ -86,19 +95,16 @@ def build(rng, n_ec):
     return pats, meta
 
 
-def classify(own, other, flat, t_hit):
-    """Applied in the parent after the run, never inside a worker: on Windows a worker re-imports
-    this module and would not see a threshold set at run time."""
-    T_HIT = t_hit
-    if flat or (own < T_HIT and other < T_HIT):
+def classify(own, other, flat):
+    """Which code won, and by enough to call it. Applied in the parent after the run, never in a
+    worker: on Windows a worker re-imports this module and would not see a run-time threshold."""
+    if flat or max(own, other) < T_FLOOR:
         return "nothing"
-    if other >= T_HIT and other - own >= T_MARGIN:
-        return "wrong"
-    if own >= T_HIT and other >= T_HIT and abs(own - other) < T_MARGIN:
-        return "blend"
-    if own >= T_HIT and own - other >= T_MARGIN:
+    if own - other >= T_MARGIN:
         return "correct"
-    return "partial"
+    if other - own >= T_MARGIN:
+        return "wrong"
+    return "blend"
 
 
 def run(task):
@@ -157,6 +163,9 @@ def run(task):
                 out, act = recall_quick(h, cues[(k, f)])
                 out = np.array(out)
                 cs = np.array([corr(out, c) for c in codes])
+                a = out > 0
+                js = np.array([float(np.sum(a & (c > 0)) / max(1, np.sum(a | (c > 0))))
+                               for c in codes])
                 own = float(cs[k])
                 rank = np.argsort(cs)[::-1]
                 who = int(next(i for i in rank if i != k))   # the best rival, by index
@@ -165,6 +174,8 @@ def run(task):
                                  own=own, other=rival, other_k=who,
                                  other_is_partner=bool(who == meta[k]["partner"]),
                                  partner=float(cs[meta[k]["partner"]]),
+                                 own_jac=float(js[k]),
+                                 other_jac=float(np.delete(js, k).max()),
                                  flat=bool(out.std() == 0),
                                  ca3_hz=float(act["ca3"]["hz"])))
         inh.set(**dial(site, level))
@@ -217,8 +228,6 @@ def main():
         sys.exit("Commit the model and this script before running; results are stamped with it.")
     commit = git("rev-parse", "--short", "HEAD")
     seeds = CHECK_SEEDS if check else SEEDS
-    if not check and T_HIT is None:
-        sys.exit("T_HIT is not set. Run --check first and write the value into this file.")
     tasks = [(s, *c) for s in seeds for c in CONDITIONS]
     path = os.path.join(RESULTS, f"completion_progress{'_check' if check else ''}.jsonl")
     R = simulate(tasks, path, commit)
@@ -239,9 +248,11 @@ def main():
         print(f"all conditions of one circuit share their codes: {same == 1}")
         return
     for r in rows:
-        r["outcome"] = classify(r["own"], r["other"], r["flat"], T_HIT)
+        r["outcome"] = classify(r["own"], r["other"], r["flat"])
+        r["outcome_jac"] = classify(r["own_jac"], r["other_jac"], r["flat"])
     with open(os.path.join(RESULTS, "completion_map.json"), "w", encoding="utf-8") as f:
-        json.dump(dict(commit=commit, seeds=seeds, t_hit=T_HIT, t_margin=T_MARGIN, rows=rows), f)
+        json.dump(dict(commit=commit, seeds=seeds, t_floor=T_FLOOR, t_margin=T_MARGIN,
+                       rows=rows), f)
     print(f"\n{len(rows)} recalls saved. Now run scripts/completion_report.py")
 
 

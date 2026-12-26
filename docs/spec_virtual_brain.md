@@ -1474,3 +1474,15 @@ recalled - is a property of the mechanism or of the circuit we happened to build
   93%, 94% and 93% against 88%, 87% and 83% for one global rule, so naming the cause first helps
   by 5 to 10 points and a guessed cause does as well as the true one. This is the third error in
   this project traceable to the same empty family.
+  **Completion map, two changes from the protocol check, before the counted run (2026-12-26).**
+  (1) The outcome rule used an absolute bar, T_HIT = half the healthy own-match = 0.26. The check
+  showed a circuit that never learned already scores 0.356 at the fullest cue, because the codes
+  are recorded from the untrained circuit, so the bar was below the no-learning baseline and
+  "correct" would have been meaningless. Outcomes are now decided by which code wins and by how
+  much (margin 0.05, floor 0.05), which no baseline can inflate, and the class "partial" is
+  dropped since it existed only to carry the absolute bar. (2) A second, independent scoring is
+  recorded for every recall - the overlap of the sets of cells that fired, ignoring rate - and
+  reported beside the correlation scoring, because this project has already found one scoring bug.
+  The check also recorded, on training circuits, that at the smallest cue the best rival already
+  outscores the memory's own code on average (0.133 against 0.114), which is the effect the
+  experiment was built to find; the counted run tests whether that holds on fresh circuits.
