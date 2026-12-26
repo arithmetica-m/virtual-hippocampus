@@ -86,7 +86,10 @@ def build(rng, n_ec):
     return pats, meta
 
 
-def classify(own, other, flat):
+def classify(own, other, flat, t_hit):
+    """Applied in the parent after the run, never inside a worker: on Windows a worker re-imports
+    this module and would not see a threshold set at run time."""
+    T_HIT = t_hit
     if flat or (own < T_HIT and other < T_HIT):
         return "nothing"
     if other >= T_HIT and other - own >= T_MARGIN:
@@ -162,7 +165,7 @@ def run(task):
                                  own=own, other=rival, other_k=who,
                                  other_is_partner=bool(who == meta[k]["partner"]),
                                  partner=float(cs[meta[k]["partner"]]),
-                                 outcome=classify(own, rival, out.std() == 0),
+                                 flat=bool(out.std() == 0),
                                  ca3_hz=float(act["ca3"]["hz"])))
         inh.set(**dial(site, level))
         return rows
@@ -214,10 +217,7 @@ def main():
         sys.exit("Commit the model and this script before running; results are stamped with it.")
     commit = git("rev-parse", "--short", "HEAD")
     seeds = CHECK_SEEDS if check else SEEDS
-    global T_HIT
-    if check:
-        T_HIT = 0.0            # classify() is not used for the threshold pass
-    elif T_HIT is None:
+    if not check and T_HIT is None:
         sys.exit("T_HIT is not set. Run --check first and write the value into this file.")
     tasks = [(s, *c) for s in seeds for c in CONDITIONS]
     path = os.path.join(RESULTS, f"completion_progress{'_check' if check else ''}.jsonl")
@@ -238,6 +238,8 @@ def main():
         same = len({d["code_id"] for t, d in R.items() if t[0] == seeds[0]})
         print(f"all conditions of one circuit share their codes: {same == 1}")
         return
+    for r in rows:
+        r["outcome"] = classify(r["own"], r["other"], r["flat"], T_HIT)
     with open(os.path.join(RESULTS, "completion_map.json"), "w", encoding="utf-8") as f:
         json.dump(dict(commit=commit, seeds=seeds, t_hit=T_HIT, t_margin=T_MARGIN, rows=rows), f)
     print(f"\n{len(rows)} recalls saved. Now run scripts/completion_report.py")
