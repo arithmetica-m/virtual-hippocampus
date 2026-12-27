@@ -1503,3 +1503,15 @@ Substitution not decay: new intrusion 1% to 11% of all recalls while old intrusi
 absent and the similarity trend reverses. Not established: whether the new memory is retrieved
 instead of the target or the target became less accessible. That needs a condition this run does
 not contain.
+
+**Architecture test, control arm (2026-12-27).** The frozen design re-run on fresh circuits
+241-252, commit 258dc50, reproduces the CA3 storing result at 4 of 5 levels under the
+pre-registered rule: storing-only -0.142 at 70% and -0.224 at 90% against -0.134 and -0.232 in the
+original run on circuits 141-152, recall-only +0.001 and -0.019 against +0.000 and -0.027. Two
+things to carry forward. The recall arm is damaged at the 90% level in both runs, so the
+storing-versus-recall separation is not clean at the most extreme level and never was; the rule
+asked for 3 of 5 for this reason. And the 131x CA3 runaway that made the 90% level hard to read in
+the original run did not recur here, topping out at 3.42x, so that runaway was a property of those
+particular circuits and the damage result does not depend on it. The caveat recorded against the
+0.9 level after the learning-free re-analysis should be narrowed accordingly once the variants are
+in.
