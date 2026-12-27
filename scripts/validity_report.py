@@ -80,6 +80,29 @@ def inhibition_manifest():
     )
 
 
+def similarity_manifest(check=False):
+    """Written before the counted run, not reconstructed after it - the first here to be so.
+
+    Its records are shaped differently from the inhibition runs: one simulation holds many recalls
+    in `rows` rather than a `tests` dictionary, so the measurement and activity checks that read
+    per-test fields do not apply and are left out rather than faked. What it does check is what
+    this design can actually get wrong: a missing arm, a mixed commit, an unmatched circuit set,
+    and a control that never stored anything.
+    """
+    import scripts.interference_similarity as IS
+    seeds = list(IS.CHECK_SEEDS) if check else IS.SEEDS
+    name = "interference_similarity_check" if check else "interference_similarity"
+    return dict(
+        experiment=f"similarity displacement{' (protocol check)' if check else ''}",
+        records=[f"results/{name}_progress.jsonl"],
+        seeds=seeds,
+        conditions=[(s, a, on) for a in IS.ARMS for on in (True, False) for s in seeds],
+        measurements=[],
+        min_circuits=len(seeds),
+        protocol=dict(rest_ms=IS.REST_MS, slowest_tau_ms=1500.0),
+    )
+
+
 MANIFESTS = [inhibition_manifest()] + [arch_manifest(n) for n in ("frozen", "mossy", "recur")]
 
 
@@ -97,7 +120,12 @@ def main():
          "think to look for; one written afterwards can only catch what they did. Future "
          "experiments commit the manifest with the rules, before the first counted simulation.", ""]
     worst = 0
-    for man in MANIFESTS:
+    mans = list(MANIFESTS)
+    for check in (True, False):
+        man = similarity_manifest(check)
+        if os.path.exists(os.path.join(ROOT, man["records"][0])):
+            mans.append(man)
+    for man in mans:
         rep = check(man, ROOT)
         L += [f"## {man['experiment']}", ""] + rep.table() + [""]
         L += [f"{rep.count('PASS')} passed, {rep.count('WARN')} warned, "

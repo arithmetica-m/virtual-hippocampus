@@ -1,0 +1,5 @@
+protocol check: 3 arms x 2 circuits x 2 learning states
+12 simulations, 0 already done, 12 to run
+  6/12 done
+  12/12 done
+wrote results/interference_similarity_check.json

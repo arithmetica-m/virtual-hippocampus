@@ -26,11 +26,22 @@ shielding account the earlier analysis suggested - arm C does. Either outcome is
 the rule does not move afterwards.
 
 Rules, fixed here before any counted simulation:
-  * 12 circuits, 241-252 are already used, so 261-272; protocol check first on 21 and 22
+  * 20 circuits, 261-280, and six cue fractions. **Also changed after the check**: the plan said
+    12 circuits and four cues. By the check's own numbers arms B and C sit about one percentage
+    point apart on the primary measure, which 12 circuits cannot resolve, so the counted run buys
+    power rather than reporting an underpowered null. Increasing power cannot select an outcome,
+    the check ran only on training circuits 21 and 22, and both changes are recorded here before
+    the first counted simulation. Protocol check first on 21 and 22
   * normal inhibition throughout: this asks about similarity structure, not about damage
   * every arm run with learning on and with learning off, and every number below is the difference
-  * primary measure: the share of *wrong* recalls whose winner is a second-list memory, after the
-    second list minus before it. An arm shows displacement if that rise clears 2 SE over circuits
+  * primary measure: second-list intrusions as a share of *all* recalls, after the second list
+    minus before it, with the learning-off arm subtracted. An arm shows displacement if that rise
+    clears 2 SE over circuits. **Changed after the protocol check, before the counted run.** The
+    rule first named the share of *wrong* recalls, which is a ratio whose denominator is only
+    10-20 recalls per circuit and smaller still with learning off; the check produced two infinite
+    standard errors and a corrected value of +53.8% +/- 41.0%, so no verdict could rest on it. A
+    share of all recalls has a denominator fixed by the design and identical in both arms. The
+    share-of-wrong version is still reported, as a secondary measure, with its instability stated
   * the hypothesis test is the paired B-vs-C difference across circuits, which must clear 2 SE
   * secondary: the change in the target's own completeness, and whether wrong recalls are blends
     or outright intrusions, reported per arm
@@ -54,10 +65,10 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 RESULTS = os.path.join(ROOT, "results")
 
-SEEDS = list(range(261, 273))
+SEEDS = list(range(261, 281))
 CHECK_SEEDS = (21, 22)
 OVERLAPS = (0.1, 0.25, 0.4, 0.55, 0.7, 0.85)   # one pair per overlap: 12 stored, 6 tested
-CUES = (0.2, 0.4, 0.6, 0.8)
+CUES = (0.2, 0.3, 0.45, 0.6, 0.75, 0.9)
 NEW_OVERLAP = 0.55                             # how similar a new memory is, in both B and C
 REST_MS = 15000.0
 K_PATTERN = 20

@@ -1631,3 +1631,23 @@ history says to expect.
 
 A manifest for the validity checker is committed with these rules, before the first counted
 simulation - the first experiment here to do so rather than have one reconstructed afterwards.
+
+**Changed after the protocol check, before the counted run (2026-12-27).** The check on training
+circuits 21 and 22 broke the primary measure, which is what a check is for. As pre-registered it
+was the share of *wrong* recalls won by a second-list memory - a ratio whose denominator is only
+10 to 20 recalls per circuit, and fewer with learning off. The check returned two infinite
+standard errors, from circuits with no wrong recalls in a pass, and a corrected value of +53.8%
++/- 41.0% for the unrelated arm. No verdict can rest on that. The primary measure is now
+second-list intrusions as a share of *all* recalls, whose denominator is fixed by the design and
+identical with learning on and off; re-scored that way the same check gives +8.3% +/- 8.3%, +6.2%
++/- 4.2% and +4.2%, with every circuit contributing. The share-of-wrong version is still reported
+as a secondary measure, because it is the one comparable with results/interference.md, with the
+instability that retired it stated beside it.
+
+The check also showed the design underpowered for the comparison it exists to make: arms B and C
+sat about a percentage point apart, which twelve circuits cannot resolve. The counted run
+therefore uses twenty circuits (261-280) and six cue fractions rather than twelve and four.
+Buying power cannot select an outcome, the check ran only on training circuits, and both changes
+are recorded here before the first counted simulation. The check numbers quoted above came from
+the four-cue version; the check is re-run on the final protocol before the counted run starts, so
+that what was validated is what ran.
