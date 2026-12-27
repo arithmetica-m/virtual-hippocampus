@@ -38,6 +38,29 @@ A spiking model of the hippocampus's memory circuit in Brian2: 200 entorhinal in
 | **The same CA3 activity does different amounts of damage depending on how the circuit is wired.** | Re-reading the three architecture runs at no extra cost, against the CA3 rate during the learning window itself rather than the rate at test the report prints. Within one design, activity and damage track each other almost perfectly (rank correlation −0.98, −0.98 and −0.89, every one of 12 circuits in that direction in all three). Across designs it comes apart: of 8 pairs of conditions whose storing rate differs by under 0.10 Hz, **4 differ in damage beyond 2 SE**, the clearest being the frozen and recurrent-thinned designs at 70%, which store at 2.78 and 2.71 Hz and lose −0.142 against −0.054. A caveat the table makes plain: the 4 pairs that agree mostly sit near zero damage, so their agreement is partly a floor. This is evidence against activity level alone explaining the damage, not an isolation of firing rate as a cause, because the designs differ in connectivity as well as rate - that would need a run holding the wiring fixed while moving the rate, which has not been done. Re-scored 0/1, 1 of the 4 pairs still differs rather than 4 of 4, three of them keeping their sign, so this result rests on the finer measure. It also corrects a claim made from ratios: the recurrent-thinned design shows the largest rise against its own baseline (3.80×) and the **lowest absolute rate** (4.80 Hz against 5.83 and 7.19). ([results/architecture_activity.md](results/architecture_activity.md)) |
 | **Whether activity betrays memory damage depends entirely on how wide you draw "normal".** | With a lenient band (0.5x to 2x control activity) 25 of 50 conditions lost memory while activity read normal, so activity looked useless. With a population band (mean +/- 2 SD across 12 control circuits) CA3 rate at recall never read normal while memory was damaged - but raised a false alarm 23% of the time. Neither band is more correct; the two results are the same circuit measured against a loose and a strict threshold, and the apparent conclusion flips. The threshold is a choice, and it decides the answer. ([results/tradeoff.md](results/tradeoff.md), [results/readout_bench.md](results/readout_bench.md)) |
 
+## Checking that an experiment could answer its question
+
+Every finding this project withdrew came from an experiment that ran correctly and could not have
+tested the claim: a perturbation family that damaged nothing, a control that leaked, a threshold
+below what an untrained circuit scores, a rest too short for the cells to recover. So the checks
+are now a tool rather than a habit. `ame/validity.py` takes a manifest of what an experiment was
+supposed to be and the records of what happened, and reports PASS, WARN or FAIL per check - kept
+apart, because a model of memory damage is meant to produce strange numbers and promoting every
+oddity to a failure would make it useless.
+
+Its benchmark is this project's own mistakes. Replayed against the real saved runs, it catches or
+flags **7 of the 10 documented failures**, and the three it cannot reach are the useful part: a
+test that could not fail by construction, a rule amended after a result, and a bug inside a single
+simulation. Automation enforces a specification; it cannot notice that the specification was wrong.
+
+It earned its place within hours. Reading every test window rather than the one a report prints, it
+caught an error I had committed that same morning - a claim that the 131x CA3 runaway had not
+recurred, which compared the storing-only arm against the both-phases figure. The runaway
+reproduces in all three designs at 121x to 138x, and the narrowing is withdrawn.
+
+[results/validity_report.md](results/validity_report.md) runs it over the counted runs;
+[results/validity_regression.md](results/validity_regression.md) is the error benchmark.
+
 ## How hard each finding has been pushed
 
 [results/robustness.md](results/robustness.md) lists every claim above against the tests it has survived. One of the two tests that had never been run has now been run, on the strongest claim only: it was rebuilt in two different wiring schemes and held in one of them, so that claim is now stated as qualitatively robust and quantitatively circuit-dependent. The other gap stands - recall is scored one way throughout, except in the completion map. Rows read *withdrawn*, *restated* or *holds in one wiring scheme* rather than *holds*.
@@ -56,7 +79,7 @@ Each of these was found by a check and kept in the record.
 | Recall started too soon | Recall began 0.15 s after learning, before cells recovered | Found by a check; all later experiments rest the circuit 15 s first |
 | A separation result that was not about memory | Weak DG inhibition appeared to make similar memories *less* mixed up (3 of 5 strengths), the opposite of people | **Withdrawn 2026-12-26.** A circuit that stored nothing shows nearly the whole effect (+0.042 of +0.055 at 0.9); corrected, 0 of 5 levels survive. The measure was reading a change in cue response as a change in memory. The model was not disagreeing with people; it had no memory effect to compare ([results/learning_free_check.md](results/learning_free_check.md)) |
 | Sleep readouts leaned on a silent circuit | 34 of 240 sleep windows had no CA3 spikes at all, all at strong ketamine; these alone carried over half of several sleep correlations, and reversed two | Found by an audit after the run; every sleep correlation is now reported with and without them |
-| CA3 runaway | 90% loss of CA3 inhibition: CA3 fired 131× normal in the original run, a seizure-like state | Narrowed, not withdrawn. On fresh circuits it did not recur in any of the three architectures, topping out at 3.4×, 2.6× and 3.8× of each design's own healthy rate, so the damage does not depend on that pathology. It was specific to those circuits and these conditions, not to every configuration. Severe inhibition loss is still damaging where no runaway occurs at all (−0.148 ± 0.018 in the recurrent-thinned design), so the absence of runaway does not make 90% harmless. Verdicts resting on the 90% level stay flagged for the separate reason that the recall arm leaks there in 2 of 3 designs |
+| CA3 runaway | 90% loss of CA3 inhibition, with the dial also turned at recall: CA3 fires about 131× normal, a seizure-like state | **Stands, and an attempt to narrow it was wrong.** On 2026-12-27 I recorded that the runaway had not recurred on fresh circuits, topping out at 3.4×, 2.6× and 3.8×. Those are the storing-only arm measured at normal recall, which is a different quantity; the original run gives 3.51× in that same arm. Measured in the window the 131× came from, the runaway reproduces in every design: 132× original, 133× frozen, 121× mossy, 138× recur. Nothing was narrowed. The mistake was caught the same day by the validity checker built hours later, which reads every test window instead of one ([results/validity_regression.md](results/validity_regression.md)). Every verdict relying on the 90% level stays flagged |
 | Levetiracetam could not be represented | A release-reducing stand-in raised activity instead of calming it, because the model's inhibitory cells are driven by the same synapses | Stopped before a counted run; a limit of this model, not proof the drug cannot be modelled ([results/release_check.txt](results/release_check.txt)) |
 
 ## Limits

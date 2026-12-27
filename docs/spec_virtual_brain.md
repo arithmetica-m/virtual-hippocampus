@@ -1580,3 +1580,21 @@ not have been visible at all with the coarser measure, which bounds how finely t
 resolve architecture effects. And of the four matched-activity pairs, 1 rather than 4 differs
 beyond 2 SE under `right`, three keeping their sign, so that result also rests on the finer
 measure.
+
+**The 0.9-level narrowing, withdrawn the same day (2026-12-27).** The entry above claiming the
+131x CA3 runaway did not recur is wrong and is withdrawn. It compared two different quantities:
+3.4x, 2.6x and 3.8x are the storing-only arm measured at normal recall, while the 131x was
+measured with CA3 inhibition also weakened at recall. In that window the runaway reproduces in
+every design - 132x original, 133x frozen, 121x mossy, 138x recur - and the original and frozen
+runs agree in both windows to two decimal places (3.51x and 132x against 3.51x and 133x). So the
+caveat on the 0.9 level stands exactly as it did, and the attempt to narrow it was an error of the
+same kind this project keeps making: comparing a number from one condition against a number from
+another because both were labelled the same way.
+
+How it was found is the point. The validity checker written hours later reads every test window
+rather than the one a report happens to print, and flagged 157x in the original run and up to 203x
+in the variants on its first pass over the real records. The error had been committed that
+morning in VIRTUAL_BRAIN.md and in this log. It is the checker's first catch, it was a mistake of
+mine rather than a historical one, and it is the best evidence available that the tool is worth
+having: the regression suite was built to replay old errors and caught a new one before the suite
+was even finished.

@@ -18,6 +18,7 @@ Each row links to the record it comes from.
 | **Across causes** | that the result holds when the damage comes from a different mechanism. |
 | **Within one cause** | that the result is not an artefact of pooling several mechanisms together. |
 | **Independent recalculation** | that the analysis code is not the finding. A second script sharing no code redoes every verdict. |
+| **Experiment validity** | that the experiment could have answered its question at all - the control stored something, the perturbation did something, the threshold beats the learning-free baseline, the rest was long enough, the circuits match. Run against a manifest per experiment ([validity_report.md](validity_report.md)), and benchmarked against this project's own documented errors ([validity_regression.md](validity_regression.md)). |
 | **Alternative architecture** | that the result is not a property of this one wiring scheme. **Run on the strongest claim only**: the circuit rebuilt twice with a different design, each re-matched to a healthy baseline, on 12 circuits that tuned nothing. |
 | **Alternative scoring** | that the result is not a property of this one measure of recall. **Partly run**: the completion map re-measured by which cells fired, ignoring rate; the four inhibition runs re-thresholded 0/1. Neither is an independent replication - both re-score the same recalls, and the 0/1 version re-uses the same correlations. |
 
