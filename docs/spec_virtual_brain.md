@@ -1598,3 +1598,36 @@ morning in VIRTUAL_BRAIN.md and in this log. It is the checker's first catch, it
 mine rather than a historical one, and it is the best evidence available that the tool is worth
 having: the regression suite was built to replay old errors and caught a new one before the suite
 was even finished.
+
+**Similarity and displacement, pre-registered (2026-12-27).** A test of a hypothesis this project
+generated after the fact. results/interference.md found that new memories capture 44% of wrong
+recalls against a measured 5%, and that the rise ran backwards across similarity - smallest where
+the target's own partner was most similar - suggesting the closest rival absorbs the wrong answers
+and shields the target. scripts/interference_similarity.py tests that directly on circuits
+261-272, with the rules fixed here first.
+
+Three arms differing only in what the six new memories resemble: unrelated (built independently),
+like_target (similar to the memory under test), like_rival (similar to that memory's partner).
+Similarity is fixed at 0.55 in both B and C, so the arms differ in which old memory the new one
+resembles and never in how similar it is. Normal inhibition throughout, because this asks about
+similarity structure rather than damage. Every arm runs with learning on and with learning off,
+and every reported number is the difference.
+
+Primary measure: the share of wrong recalls whose winner is a second-list memory, after the
+second list minus before it. An arm shows displacement if that rise clears 2 SE across the twelve
+circuits. The hypothesis test is the paired B-against-C difference, which must clear 2 SE.
+Secondary, reported per arm: the change in the tested memory's own completeness, and whether wrong
+recalls are blends or outright intrusions. The prediction is stated before the run - B larger if
+displacement follows resemblance to the target, C larger if it follows resemblance to the
+competitor - and the rule does not move afterwards.
+
+One design trap, found while writing the script rather than after running it: "similar to the
+target's rival" applied to all twelve targets yields the same set of patterns as "similar to the
+target", because partnering is symmetric, so the two arms would have been identical. The contrast
+exists only per target. Within each pair one member is the memory under test and the other is its
+rival; six memories are tested per circuit, one per overlap, and the rivals are stored to compete
+but never scored. Recording it because the near-miss is the kind of thing this project's own
+history says to expect.
+
+A manifest for the validity checker is committed with these rules, before the first counted
+simulation - the first experiment here to do so rather than have one reconstructed afterwards.
