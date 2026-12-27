@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "autoVerify": true,
+  "configurations": [
+    {
+      "name": "ame-docs",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "http-server", "docs", "-p", "8128", "-c-1"],
+      "port": 8128
+    }
+  ]
+}
