@@ -1,0 +1,44 @@
+3 architectures x 12 circuits x 12 conditions = 432 simulations, one architecture at a time
+
+--- frozen: the design every result so far was produced on
+144 simulations, 72 already done, 72 to run
+  12/72 done
+  24/72 done
+  36/72 done
+  48/72 done
+  60/72 done
+  72/72 done
+--- frozen done; results/architecture.md updated
+
+--- mossy: mossy-fibre fan-out halved: each CA3 cell hears half as many DG cells
+144 simulations, 0 already done, 144 to run
+  12/144 done
+  24/144 done
+  36/144 done
+  48/144 done
+  60/144 done
+  72/144 done
+  84/144 done
+  96/144 done
+  108/144 done
+  120/144 done
+  132/144 done
+  144/144 done
+--- mossy done; results/architecture.md updated
+
+--- recur: CA3 recurrent density halved: half as many links for the loop to run on
+144 simulations, 0 already done, 144 to run
+  12/144 done
+  24/144 done
+  36/144 done
+  48/144 done
+  60/144 done
+  72/144 done
+  84/144 done
+  96/144 done
+  108/144 done
+  120/144 done
+  132/144 done
+  144/144 done
+--- recur done; results/architecture.md updated
+
