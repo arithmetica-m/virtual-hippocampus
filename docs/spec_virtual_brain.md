@@ -1515,3 +1515,48 @@ the original run did not recur here, topping out at 3.42x, so that runaway was a
 particular circuits and the damage result does not depend on it. The caveat recorded against the
 0.9 level after the learning-free re-analysis should be narrowed accordingly once the variants are
 in.
+
+**Architecture test, result (2026-12-27).** All three designs finished on circuits 241-252,
+commit 258dc50, 432 simulations. The frozen design and the halved mossy-fibre design reproduce the
+CA3 storing result at 4 of 5 levels with the recall arm spared at 4 of 5; the halved CA3
+recurrent-density design reaches 2 of 5 and does not reproduce under the rule fixed beforehand.
+The verdict is reported as the rule gives it, and the rule is not revised after the fact. But the
+failure is not a reversal and must not be written as one: every recur effect points the same way,
+severe loss still damages memory there (-0.054 +/- 0.018 at 70%, -0.148 +/- 0.018 at 90%), and its
+recall arm is the cleanest of the three at 5 of 5. What moved is the threshold - at 50% the damage
+falls from -0.058 to -0.017 and stops clearing 2 SE. The claim is therefore restated as
+qualitatively robust across the three designs and quantitatively architecture-dependent, and no
+average across designs is reported, since averaging would hide exactly the disagreement that is
+the result. Nothing was re-tuned after seeing this, and the two matched baselines were frozen in
+phase 1 before any counted simulation ran.
+
+**Activity against wiring (2026-12-27, no new simulations).** Added after the run at a reviewer's
+request, and declared as a post-hoc analysis rather than a pre-registered test: the three runs
+re-read with the damage plotted against the CA3 rate during the learning window, which is the
+exposure, rather than the rate at test that results/architecture.md prints. Within a design the
+two track each other (rho -0.98, -0.98, -0.89; 12 of 12 circuits each). Across designs at matched
+rate they do not: of 8 cross-design pairs whose storing rate differs by under 0.10 Hz, 4 differ in
+damage beyond 2 SE, the clearest being frozen and recur at 70% - 2.78 against 2.71 Hz, -0.142
+against -0.054. Stated as evidence against activity level alone explaining the damage, not as an
+isolation of firing rate, because the designs differ in connectivity as well as rate; isolating it
+would need a run holding wiring fixed while moving the rate, which is not planned. Two honest
+limits recorded with it: the 4 pairs that agree mostly sit near zero damage, so their agreement is
+partly a floor rather than evidence; and the comparison was made available by the designs
+happening to land at nearly the same healthy storing rate (1.899 and 1.889 Hz), which was not
+arranged in advance.
+
+**Correction carried into the write-up (2026-12-27).** A claim made in conversation from the
+ratio column - that the recurrent-thinned design fires hardest yet holds its memories best - is
+wrong in absolute terms. That design has the largest rise against its own healthy baseline (3.80x)
+and the lowest absolute rate of the three (4.80 Hz against 5.83 and 7.19) at the 90% level. Both
+numbers are now printed side by side in results/architecture_activity.md so the ambiguity cannot
+be repeated.
+
+**The 0.9-level caveat, narrowed (2026-12-27).** The 131x CA3 runaway did not recur in any of the
+three architectures, topping out at 3.4x, 2.6x and 3.8x of each design's own healthy rate, so it
+was a property of the original circuits and the damage result does not rest on it. Narrowed, not
+withdrawn, and two things are explicitly not implied. Severe inhibition loss is not harmless where
+no runaway occurs: the recurrent-thinned design loses -0.148 +/- 0.018 at 90% with no runaway at
+all. And the absence is established for these three architectures under these conditions, not for
+every configuration. Verdicts resting on the 90% level stay flagged for the separate reason that
+the recall arm leaks there in 2 of the 3 designs.
