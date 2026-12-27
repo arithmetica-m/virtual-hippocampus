@@ -9,9 +9,12 @@ same recalls and nobody has looked at it for this claim.
   own    the correlation with the memory's own code; continuous; what every verdict used
   right  whether that code beat every rival, and the response was not silent; 0 or 1 per memory
 
-They can disagree in principle, and in this project they already have: the completion map found
-completeness rising while the wrong memory won more often. So `right` is not a weaker copy of
-`own` - it can move the other way.
+What this is NOT: an independent check. Both come from one vector of correlations computed in
+ame/brain/measure.py - own is that vector's own-code entry, right is the same entry compared with
+its best rival and then binarised. So this is a sensitivity analysis on how one measure is
+thresholded, not a second measurement and certainly not a second experiment. It can still disagree,
+because a threshold discards magnitude and keeps only the ordering, and in this project that has
+mattered: the completion map found completeness rising while the wrong memory won more often.
 
 This is declared post-hoc. The pre-registered rule named `own`, so nothing here revises the
 recorded verdict in results/architecture.md; it sits beside it. Two limits worth holding on to:
