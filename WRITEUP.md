@@ -15,6 +15,12 @@ and the project ended by producing a tool that checks for exactly that failure.
 
 ---
 
+The principle I would take from it, stated plainly because the rest of this document only
+demonstrates it: **it is not enough to build a system that produces results; it has to be possible
+to say why those results should or should not be trusted.** The model tests claims about memory.
+The checker tests the integrity of the experiments used to evaluate those claims. The second turned
+out to be the part that changed what I believed.
+
 ## 1. The question, and why a model can answer it
 
 A drug that harms memory could be interfering with laying memories down, with getting them back, or
@@ -145,6 +151,42 @@ enforces a specification; it cannot notice that the specification was the wrong 
 Building it found two defects in my own first draft, both by running it rather than reasoning about
 it: the leak check read the wrong test window and returned a vacuous pass on the very finding this
 project withdrew, and the family check counted a −0.015 ± 0.014 wobble as damage.
+
+### Two worthless experiments, one of which passes every check
+
+Describing a limitation is weaker than showing it, so there is a demonstration of exactly where the
+boundary falls ([results/validity_demo.md](results/validity_demo.md)). Two synthetic experiments,
+both incapable of answering their question. The first has a control that never stored anything: the
+checker fails it twice and names the reason. The second applies two manipulations that cancel
+exactly, because in the model they are the same parameter with opposite signs - it reports no
+difference and calls that evidence of cancellation, when no other result was reachable. That is not
+hypothetical; donepezil and scopolamine did exactly this here and are in the record as a design flaw
+rather than a result.
+
+The second experiment passes **14 checks out of 14**, and every one passes honestly. The control did
+store memories. The records are complete, carry one code version, and use matched circuits. The
+activity is sane and the rest was long enough. Seeing the problem requires knowing that the two
+dials are not independent, which is a fact about the model rather than about the data, and nothing a
+manifest can state. A clean validity report is evidence that an experiment followed its declared
+rules - not that the rules were good ones. Treating it as the latter would be a new version of the
+old mistake.
+
+### Tracing a claim, including the ones that died
+
+[results/provenance.md](results/provenance.md) traces every claim to the simulations, code,
+pre-registration and validity verdicts behind it, with the verdicts fetched by running the checker
+rather than quoted. Withdrawn claims carry the same trail as supported ones, which is the part I
+think is unusual: tracing a claim to its supporting evidence is ordinary, while tracing one to the
+control that withdrew it - the learning-off arm that took +0.042 of a +0.055 effect - is what this
+record exists for. The trail itself is written by hand, so the script verifies it against the
+repository instead of trusting it, and reports a claim whose paperwork does not check out.
+
+### What this tool is not
+
+It has only ever run on this project's own record format, against manifests I wrote, for errors I
+already knew about. The defensible claim is a pattern with a worked example on real failures, not a
+tool another researcher can pick up and run. Saying otherwise would be the exact failure this
+project is about.
 
 ### It earned its place within hours
 
