@@ -1560,3 +1560,23 @@ no runaway occurs: the recurrent-thinned design loses -0.148 +/- 0.018 at 90% wi
 all. And the absence is established for these three architectures under these conditions, not for
 every configuration. Verdicts resting on the 90% level stay flagged for the separate reason that
 the recall arm leaks there in 2 of the 3 designs.
+
+**Second scoring of the CA3 claim (2026-12-27, no new simulations, post-hoc).** Every inhibition
+run had saved `right` - 0/1 for whether a memory's own code beat every rival and the response was
+not silent - beside the `own` correlation that all verdicts used. Re-scored with it, the original
+run still reproduces at 4 of 5, but the frozen and mossy designs drop to 2 of 5 and fail the rule.
+The reason is precision, not disagreement: the point estimates match closely (frozen at 50%,
+-0.058 own against -0.062 right; mossy at 50%, -0.046 against -0.057) and `right` is the larger
+effect at 70% and 90% in all four runs, but its error bars are five to eight times wider. Recorded
+as a limit on the project's own phrasing: 'holds at N of 5 levels' appears throughout, and that
+count is partly a statement about how precisely a measure sees. A rule fixed in advance does not
+escape this, because it was fixed in advance for one measure. The verdict in
+results/architecture.md stands as the pre-registered rule gives it and is not revised.
+
+Two consequences recorded rather than smoothed over. Severe loss of CA3 inhibition damages storage
+on both measures in all four runs, so the substance is unaffected. But under `right` all three
+architectures give 2 of 5, so the recur failure - the main result of the architecture test - would
+not have been visible at all with the coarser measure, which bounds how finely this project can
+resolve architecture effects. And of the four matched-activity pairs, 1 rather than 4 differs
+beyond 2 SE under `right`, three keeping their sign, so that result also rests on the finer
+measure.
