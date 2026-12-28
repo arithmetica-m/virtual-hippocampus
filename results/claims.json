@@ -7,16 +7,36 @@
       "status": "qualified",
       "qualification": "Direction and the storing-versus-recall split hold in all three wiring designs. The size does not: halving CA3 recurrent density reaches 2 of 5 levels against the 3 fixed in advance. The level count is also a property of the measure, falling to 2 of 5 in three of four runs when recalls are scored 0/1.",
       "effect": "-0.134 at 70% loss while storing; no clear effect at recall",
-      "records": ["results/inhibition_progress.jsonl", "results/architecture_progress_frozen.jsonl",
-                  "results/architecture_progress_mossy.jsonl", "results/architecture_progress_recur.jsonl"],
-      "scripts": ["scripts/brain_inhibition.py", "scripts/architecture_run.py",
-                  "scripts/architecture_rescore.py", "scripts/brain_inhibition_recheck.py"],
-      "reports": ["results/inhibition.md", "results/architecture.md", "results/architecture_rescore.md"],
+      "records": [
+        "results/inhibition_progress.jsonl",
+        "results/architecture_progress_frozen.jsonl",
+        "results/architecture_progress_mossy.jsonl",
+        "results/architecture_progress_recur.jsonl"
+      ],
+      "scripts": [
+        "scripts/brain_inhibition.py",
+        "scripts/architecture_run.py",
+        "scripts/architecture_rescore.py",
+        "scripts/brain_inhibition_recheck.py"
+      ],
+      "reports": [
+        "results/inhibition.md",
+        "results/architecture.md",
+        "results/architecture_rescore.md"
+      ],
       "preregistration": "docs/spec_virtual_brain.md, entries of 2026-12-26 and 2026-12-27",
-      "manifests": ["original inhibition run (141-152)", "architecture / frozen",
-                    "architecture / mossy", "architecture / recur"],
-      "controls": ["learning-off arm subtracted throughout", "matched copies",
-                   "12 fresh circuits per design", "independent recalculation"]
+      "manifests": [
+        "original inhibition run (141-152)",
+        "architecture / frozen",
+        "architecture / mossy",
+        "architecture / recur"
+      ],
+      "controls": [
+        "learning-off arm subtracted throughout",
+        "matched copies",
+        "12 fresh circuits per design",
+        "independent recalculation"
+      ]
     },
     {
       "id": "dg-separation",
@@ -24,12 +44,24 @@
       "status": "withdrawn",
       "qualification": "Withdrawn 2026-12-26. A circuit that stored nothing shows +0.042 of the +0.055 effect, so the measure was reading a change in how the circuit answers a cue, not a change in memory. Corrected, 0 of 5 levels survive. The validity checker now fails this automatically on the original records.",
       "effect": "withdrawn; was +0.055 at 90% loss",
-      "records": ["results/inhibition_progress.jsonl"],
-      "scripts": ["scripts/learning_free_check.py", "ame/validity.py"],
-      "reports": ["results/learning_free_check.md", "results/validity_regression.md"],
+      "records": [
+        "results/inhibition_progress.jsonl"
+      ],
+      "scripts": [
+        "scripts/learning_free_check.py",
+        "ame/validity.py"
+      ],
+      "reports": [
+        "results/learning_free_check.md",
+        "results/validity_regression.md"
+      ],
       "preregistration": "docs/spec_virtual_brain.md, entry of 2026-12-26",
-      "manifests": ["original inhibition run (141-152)"],
-      "controls": ["learning-off arm, which is what withdrew it"]
+      "manifests": [
+        "original inhibition run (141-152)"
+      ],
+      "controls": [
+        "learning-off arm, which is what withdrew it"
+      ]
     },
     {
       "id": "readout-blind-spot",
@@ -37,12 +69,26 @@
       "status": "withdrawn",
       "qualification": "Withdrawn. Weak DG inhibition damaged memory in 0 of 60 simulations, so it never tested a readout; the blind spot was an empty column counted as a failure. The same empty family caused three errors here.",
       "effect": "withdrawn",
-      "records": ["results/readout_progress.jsonl", "results/inhibition_progress.jsonl"],
-      "scripts": ["scripts/readout_bench.py", "scripts/readout_identify.py", "ame/validity.py"],
-      "reports": ["results/readout_bench.md", "results/readout_identify.md"],
+      "records": [
+        "results/readout_progress.jsonl",
+        "results/inhibition_progress.jsonl"
+      ],
+      "scripts": [
+        "scripts/readout_bench.py",
+        "scripts/readout_identify.py",
+        "ame/validity.py"
+      ],
+      "reports": [
+        "results/readout_bench.md",
+        "results/readout_identify.md"
+      ],
       "preregistration": "docs/spec_virtual_brain.md, readout entries",
-      "manifests": ["original inhibition run (141-152)"],
-      "controls": ["checking whether each cause damaged memory at all, which is the check that withdrew it"]
+      "manifests": [
+        "original inhibition run (141-152)"
+      ],
+      "controls": [
+        "checking whether each cause damaged memory at all, which is the check that withdrew it"
+      ]
     },
     {
       "id": "completeness-wrong-way",
@@ -50,25 +96,52 @@
       "status": "supported",
       "qualification": "Reproduced by a second measurement function (which cells fired, rate discarded) on the same recalls, which is a different measure and not an independent replication.",
       "effect": "wrong-memory rate 12% to 31% across similarity while completeness rises 0.357 to 0.416",
-      "records": ["results/completion_progress.jsonl"],
-      "scripts": ["scripts/completion_map.py", "scripts/completion_report.py"],
-      "reports": ["results/completion_map.md"],
+      "records": [
+        "results/completion_progress.jsonl"
+      ],
+      "scripts": [
+        "scripts/completion_map.py",
+        "scripts/completion_report.py"
+      ],
+      "reports": [
+        "results/completion_map.md"
+      ],
       "preregistration": "docs/spec_virtual_brain.md, completion-map entries including the threshold change made after the protocol check",
       "manifests": [],
-      "controls": ["learning-off arm at every level", "second scoring", "protocol check that invalidated the first threshold"]
+      "controls": [
+        "learning-off arm at every level",
+        "second scoring",
+        "protocol check that invalidated the first threshold"
+      ]
     },
     {
       "id": "new-memory-substitution",
       "statement": "A new memory takes an old one's place rather than wearing it away.",
       "status": "supported",
-      "qualification": "Cannot separate a new memory being retrieved instead from the old one becoming less accessible and the new one winning by default. A pre-registered experiment addressing that is running on circuits 261-280.",
-      "effect": "new-memory capture of wrong recalls 5% to 44%; intrusions by older memories fell 18% to 13%",
-      "records": ["results/completion_progress.jsonl"],
-      "scripts": ["scripts/interference_report.py", "scripts/interference_similarity.py"],
-      "reports": ["results/interference.md"],
-      "preregistration": "docs/spec_virtual_brain.md, interference entries; the similarity test is pre-registered with its prediction in both directions",
-      "manifests": ["similarity displacement"],
-      "controls": ["measured before-baseline rather than an assumed one", "learning-off copies", "per-circuit consistency"]
+      "qualification": "Cannot separate a new memory being retrieved instead from the old one becoming less accessible and the new one winning by default. The pre-registered experiment on circuits 261-280 has now run and did not settle which resemblance drives the displacement: resembling the memory under test and resembling its rival are the same size within noise (+1.7% +/- 4.4% paired, against a 2 SE rule). It did establish that resemblance is necessary: a second list built independently of everything stored displaces nothing.",
+      "effect": "new-memory capture of wrong recalls 5% to 44%; intrusions by older memories fell 18% to 13%; on fresh circuits, new-memory intrusions rise +6.8% +/- 3.1% when the new memories resemble the target and +0.0% +/- 1.9% when they resemble nothing",
+      "records": [
+        "results/completion_progress.jsonl",
+        "results/interference_similarity_progress.jsonl"
+      ],
+      "scripts": [
+        "scripts/interference_report.py",
+        "scripts/interference_similarity.py",
+        "scripts/interference_similarity_report.py"
+      ],
+      "reports": [
+        "results/interference.md",
+        "results/interference_similarity.md"
+      ],
+      "preregistration": "docs/spec_virtual_brain.md, interference entries; the similarity test was pre-registered with its prediction in both directions and its primary measure replaced before the counted run, both logged there",
+      "manifests": [
+        "similarity displacement"
+      ],
+      "controls": [
+        "measured before-baseline rather than an assumed one",
+        "learning-off copies",
+        "per-circuit consistency"
+      ]
     },
     {
       "id": "activity-not-enough",
@@ -76,13 +149,28 @@
       "status": "supported",
       "qualification": "Post-hoc, not pre-registered. Evidence against a rate-only account, not an isolation of rate as a cause: the designs differ in connectivity as well as rate. Under the coarser 0/1 scoring only 1 of the 4 matched pairs still differs.",
       "effect": "within a design rho -0.98, -0.98, -0.89; across designs 4 of 8 matched-activity pairs differ beyond 2 SE",
-      "records": ["results/architecture_progress_frozen.jsonl", "results/architecture_progress_mossy.jsonl",
-                  "results/architecture_progress_recur.jsonl"],
-      "scripts": ["scripts/architecture_activity.py", "scripts/architecture_rescore.py"],
-      "reports": ["results/architecture_activity.md"],
+      "records": [
+        "results/architecture_progress_frozen.jsonl",
+        "results/architecture_progress_mossy.jsonl",
+        "results/architecture_progress_recur.jsonl"
+      ],
+      "scripts": [
+        "scripts/architecture_activity.py",
+        "scripts/architecture_rescore.py"
+      ],
+      "reports": [
+        "results/architecture_activity.md"
+      ],
       "preregistration": "declared post-hoc in docs/spec_virtual_brain.md, 2026-12-27",
-      "manifests": ["architecture / frozen", "architecture / mossy", "architecture / recur"],
-      "controls": ["same 12 circuits in every design, so comparisons are paired", "learning-off subtracted"]
+      "manifests": [
+        "architecture / frozen",
+        "architecture / mossy",
+        "architecture / recur"
+      ],
+      "controls": [
+        "same 12 circuits in every design, so comparisons are paired",
+        "learning-off subtracted"
+      ]
     },
     {
       "id": "runaway-narrowing",
@@ -90,13 +178,28 @@
       "status": "withdrawn",
       "qualification": "Withdrawn the same day it was written, 2026-12-27. It compared the storing-only arm measured at normal recall (3.4x) against the both-phases figure (131x). Measured in the window the 131x came from, the runaway reproduces in every design at 121x to 138x. Caught by the validity checker hours after the claim was committed.",
       "effect": "withdrawn",
-      "records": ["results/architecture_progress_frozen.jsonl", "results/architecture_progress_mossy.jsonl",
-                  "results/architecture_progress_recur.jsonl"],
-      "scripts": ["ame/validity.py", "scripts/validity_report.py"],
-      "reports": ["results/validity_report.md", "results/validity_regression.md"],
+      "records": [
+        "results/architecture_progress_frozen.jsonl",
+        "results/architecture_progress_mossy.jsonl",
+        "results/architecture_progress_recur.jsonl"
+      ],
+      "scripts": [
+        "ame/validity.py",
+        "scripts/validity_report.py"
+      ],
+      "reports": [
+        "results/validity_report.md",
+        "results/validity_regression.md"
+      ],
       "preregistration": "not applicable: an error in a write-up, not an experiment",
-      "manifests": ["architecture / frozen", "architecture / mossy", "architecture / recur"],
-      "controls": ["the checker reads every test window rather than the one a report prints"]
+      "manifests": [
+        "architecture / frozen",
+        "architecture / mossy",
+        "architecture / recur"
+      ],
+      "controls": [
+        "the checker reads every test window rather than the one a report prints"
+      ]
     }
   ]
 }

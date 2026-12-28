@@ -102,23 +102,23 @@ This does not decide whether a claim is true, and it cannot tell whether the rul
 <a id="new-memory-substitution"></a>
 ## A new memory takes an old one's place rather than wearing it away.
 
-**Status:** supported. Cannot separate a new memory being retrieved instead from the old one becoming less accessible and the new one winning by default. A pre-registered experiment addressing that is running on circuits 261-280.
+**Status:** supported. Cannot separate a new memory being retrieved instead from the old one becoming less accessible and the new one winning by default. The pre-registered experiment on circuits 261-280 has now run and did not settle which resemblance drives the displacement: resembling the memory under test and resembling its rival are the same size within noise (+1.7% +/- 4.4% paired, against a 2 SE rule). It did establish that resemblance is necessary: a second list built independently of everything stored displaces nothing.
 
-**Effect:** new-memory capture of wrong recalls 5% to 44%; intrusions by older memories fell 18% to 13%
+**Effect:** new-memory capture of wrong recalls 5% to 44%; intrusions by older memories fell 18% to 13%; on fresh circuits, new-memory intrusions rise +6.8% +/- 3.1% when the new memories resemble the target and +0.0% +/- 1.9% when they resemble nothing
 
-**Simulations:** `results/completion_progress.jsonl` (72 simulations)
+**Simulations:** `results/completion_progress.jsonl` (72 simulations); `results/interference_similarity_progress.jsonl` (120 simulations)
 
-**Code:** `scripts/interference_report.py`, `scripts/interference_similarity.py`
+**Code:** `scripts/interference_report.py`, `scripts/interference_similarity.py`, `scripts/interference_similarity_report.py`
 
-**Reports:** [interference.md](interference.md)
+**Reports:** [interference.md](interference.md), [interference_similarity.md](interference_similarity.md)
 
-**Rules fixed in:** docs/spec_virtual_brain.md, interference entries; the similarity test is pre-registered with its prediction in both directions
+**Rules fixed in:** docs/spec_virtual_brain.md, interference entries; the similarity test was pre-registered with its prediction in both directions and its primary measure replaced before the counted run, both logged there
 
 **Controls:** measured before-baseline rather than an assumed one; learning-off copies; per-circuit consistency
 
 **Validity of those runs, checked now:**
 
-- similarity displacement: 5 passed, 0 warned, 3 failed (every declared condition was run: 108 of 120 missing; every condition has at least 20 circuits: 1 conditions thinner than that; the same circuits appear in every condition: 1 conditions use a different set of circuits, so the comparison is not matched)
+- similarity displacement: 8 passed, 0 warned, 0 failed
 
 <a id="activity-not-enough"></a>
 ## CA3 activity level alone does not explain the memory damage.

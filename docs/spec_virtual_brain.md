@@ -1651,3 +1651,26 @@ Buying power cannot select an outcome, the check ran only on training circuits, 
 are recorded here before the first counted simulation. The check numbers quoted above came from
 the four-cue version; the check is re-run on the final protocol before the counted run starts, so
 that what was validated is what ran.
+
+**Result of the similarity-displacement experiment (2026-12-28).** 120 simulations, all at commit
+910d21c, scored against the rules above. The pre-registered hypothesis test is **null**: B minus
+C, paired across the twenty circuits, is +1.7% +/- 4.4%, nowhere near the 2 SE the rules demanded,
+and B is larger in 12 of 20 circuits. Neither account of displacement is supported over the other.
+The sign leans toward resemblance to the memory under test; that is recorded here and is not a
+result.
+
+The run was not wasted, because the third arm answers a question the rules did not foreground.
+Corrected new-memory intrusions are +0.0% +/- 1.9% for a second list built independently of
+everything stored, +6.8% +/- 3.1% when it resembles the memory under test, and +5.1% +/- 4.6% when
+it resembles that memory's rival. Resemblance is therefore necessary for displacement in this
+circuit, and storing more on its own is not sufficient - a conclusion the design supports because
+the unrelated arm was included as a floor, not because it was the comparison of interest. Target
+accessibility falls in all three arms (-0.029, -0.036, -0.044), the one measure on which the
+unrelated arm is not inert.
+
+The validity checker failed this run on one check and was wrong to. It compared the stimulus hash
+across conditions, and the three arms deliberately store different second lists, so the hash must
+differ between them. The check now takes a declared `code_group` and requires identity within each
+arm instead of across them, which was verified to still catch a mismatch inside an arm. Scoping a
+check to what a design actually fixes is a narrowing; it is logged here because any change to a
+checker after seeing it fail deserves to be visible.

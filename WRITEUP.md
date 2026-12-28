@@ -215,19 +215,33 @@ inside the sentence "in this model".
 
 ## 7. Where it stands
 
-Twelve claims, ten tests, three withdrawals, two restatements, and every one of them in the record
+Thirteen claims, ten tests, three withdrawals, two restatements, one null result, and every one of them in the record
 with its reason. [results/robustness.md](results/robustness.md) lists each claim against the tests it
 has survived and names what has never been attacked.
 [results/validity_regression.md](results/validity_regression.md) is the error benchmark.
 [docs/spec_virtual_brain.md](docs/spec_virtual_brain.md) is the full decision log, including the
 rules that were changed and the one that was changed *after* a failure and marked post-hoc.
 
-One experiment is running as I write this: a pre-registered test of whether a new memory displaces an
-old one because it resembles the target or because it resembles the target's rival. The prediction is
-recorded in both directions, so neither answer can be rewritten afterwards. Its protocol check broke
-the primary measure before it could produce a verdict — a ratio over too few recalls, returning
-infinite error bars — which is exactly what a protocol check is for, and the replacement is logged
-before the counted run.
+The last experiment I ran is the clearest illustration of why the record is built this way. It was a
+pre-registered test of whether a new memory displaces an old one because it resembles the target or
+because it resembles the target's rival, with the prediction written down in both directions so that
+neither answer could be rewritten afterwards. Its protocol check broke the primary measure before it
+could produce a verdict — a ratio over too few recalls, returning infinite error bars — which is
+exactly what a protocol check is for, and the replacement was logged before the counted run.
+
+Then the counted run came back **null**. Across twenty fresh circuits the two accounts are the same
+size within noise: +1.7% ± 4.4% paired, against the two-standard-error rule fixed in advance. Because
+the prediction was recorded in both directions there was nothing to salvage by reinterpretation, and
+because the rule was fixed there was no threshold left to move. The honest report is that the
+experiment did not answer its question.
+
+What saves the run is a control arm that was in the design as a floor rather than as the comparison
+of interest. New memories built independently of everything already stored displace nothing at all
+— +0.0% ± 1.9%, flat zero, not merely small — while new memories built to resemble an existing one
+displace it, +6.8% ± 3.1%. So resemblance is necessary for displacement in this circuit and storing
+more by itself is not enough, which is a real finding from a failed experiment, and one I can only
+claim because the floor was there before the result was known. The target also becomes slightly
+harder to recall in all three arms, so some wearing away happens alongside the substitution.
 
 ## 8. Reproducing it
 
