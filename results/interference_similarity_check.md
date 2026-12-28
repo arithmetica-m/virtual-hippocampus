@@ -10,15 +10,15 @@ Second-list memories winning a recall outright, counted against every recall in 
 
 | arm | before | after | rise, learning on | rise, learning off | corrected |
 |---|---|---|---|---|---|
-| A unrelated - built independently of everything stored | 0% | 2% | +2.1% ± 4.2% | -6.2% ± 4.2% | **+8.3% ± 8.3%** (not beyond 2 SE) |
-| B like_target - similar to the memory under test | 0% | 6% | +6.2% ± 12.5% | +0.0% ± 8.3% | **+6.2% ± 4.2%** |
-| C like_rival - similar to that memory's partner | 0% | 10% | +10.4% ± 12.5% | +6.2% ± 12.5% | **+4.2% ± 0.0%** |
+| A unrelated - built independently of everything stored | 0% | 0% | +0.0% ± 0.0% | -1.4% ± 2.8% | **+1.4% ± 2.8%** (not beyond 2 SE) |
+| B like_target - similar to the memory under test | 1% | 3% | +1.4% ± 2.8% | +0.0% ± 11.1% | **+1.4% ± 8.3%** (not beyond 2 SE) |
+| C like_rival - similar to that memory's partner | 0% | 8% | +8.3% ± 16.7% | -1.4% ± 2.8% | **+9.7% ± 19.4%** (not beyond 2 SE) |
 
 ## The hypothesis test: B against C, paired by circuit
 
-B minus C, over 2 circuits: **+2.1% ± 4.2%**, not clearing 2 SE. B is larger in 1 of 2 circuits.
+B minus C, over 2 circuits: **-8.3% ± 11.1%**, not clearing 2 SE. B is larger in 0 of 2 circuits.
 
-Neither account is supported over the other by this test. The sign points to resemblance to the target, but within noise, and the rule fixed in advance was 2 SE.
+Neither account is supported over the other by this test. The sign points to resemblance to the competitor, but within noise, and the rule fixed in advance was 2 SE.
 
 ## Secondary: the same thing as a share of wrong recalls only
 
@@ -26,9 +26,9 @@ The measure the rules originally named, kept because it is the one comparable wi
 
 | arm | rise, learning on | rise, learning off |
 |---|---|---|
-| unrelated | +3.8% ± 7.7% (2 circuits) | -50.0% ± 33.3% (2 circuits) |
-| like_target | +0.0% ± inf% (1 circuits) | +8.3% ± 83.3% (2 circuits) |
-| like_rival | +8.3% ± inf% (1 circuits) | +37.5% ± 75.0% (2 circuits) |
+| unrelated | +0.0% ± 0.0% (2 circuits) | -16.7% ± 33.3% (2 circuits) |
+| like_target | +1.4% ± 2.8% (2 circuits) | -11.7% ± 76.7% (2 circuits) |
+| like_rival | +30.0% ± 60.0% (2 circuits) | -16.7% ± 33.3% (2 circuits) |
 
 ## Secondary: is the target still accessible?
 
@@ -36,25 +36,25 @@ Change in the tested memory's own completeness, after the second list minus befo
 
 | arm | change in completeness |
 |---|---|
-| A unrelated | -0.051 ± 0.072 |
-| B like_target | -0.045 ± 0.019 |
-| C like_rival | -0.069 ± 0.016 |
+| A unrelated | -0.049 ± 0.004 |
+| B like_target | -0.045 ± 0.041 |
+| C like_rival | -0.069 ± 0.070 |
 
 ## Secondary: blends or outright intrusions
 
 | arm | pass | correct | blend | wrong | nothing |
 |---|---|---|---|---|---|
-| unrelated | before | 38% | 15% | 44% | 4% |
-| unrelated | after | 25% | 25% | 46% | 4% |
-| like_target | before | 40% | 25% | 23% | 12% |
-| like_target | after | 29% | 29% | 33% | 8% |
-| like_rival | before | 40% | 25% | 23% | 12% |
-| like_rival | after | 23% | 25% | 44% | 8% |
+| unrelated | before | 53% | 11% | 28% | 8% |
+| unrelated | after | 42% | 12% | 38% | 8% |
+| like_target | before | 43% | 26% | 24% | 7% |
+| like_target | after | 28% | 31% | 31% | 11% |
+| like_rival | before | 43% | 28% | 22% | 7% |
+| like_rival | after | 25% | 18% | 44% | 12% |
 
 ## Per circuit
 
 | arm | circuits with a positive corrected rise | wrong recalls scored, before / after |
 |---|---|---|
-| unrelated | 2 of 2 | 48 / 48 |
-| like_target | 2 of 2 | 48 / 48 |
-| like_rival | 2 of 2 | 48 / 48 |
+| unrelated | 1 of 2 | 72 / 72 |
+| like_target | 1 of 2 | 72 / 72 |
+| like_rival | 1 of 2 | 72 / 72 |

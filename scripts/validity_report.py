@@ -98,6 +98,7 @@ def similarity_manifest(check=False):
         seeds=seeds,
         conditions=[(s, a, on) for a in IS.ARMS for on in (True, False) for s in seeds],
         measurements=[],
+        code_group=(0, 1),                         # the arm is meant to change what is stored
         min_circuits=len(seeds),
         protocol=dict(rest_ms=IS.REST_MS, slowest_tau_ms=1500.0),
     )
@@ -121,8 +122,8 @@ def main():
          "experiments commit the manifest with the rules, before the first counted simulation.", ""]
     worst = 0
     mans = list(MANIFESTS)
-    for check in (True, False):
-        man = similarity_manifest(check)
+    for is_check in (True, False):
+        man = similarity_manifest(is_check)
         if os.path.exists(os.path.join(ROOT, man["records"][0])):
             mans.append(man)
     for man in mans:

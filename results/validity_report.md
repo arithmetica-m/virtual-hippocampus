@@ -118,3 +118,33 @@ One limitation, stated plainly: these manifests were written **after** the runs.
 | the same circuits appear in every condition | PASS | all conditions matched on circuits |
 
 20 passed, 1 warned, 0 failed.
+
+## similarity displacement (protocol check)
+
+| check | result | detail |
+|---|---|---|
+| every declared condition was run | PASS | all 12 present |
+| no condition run twice | PASS | no duplicates |
+| nothing ran that was not declared | PASS | records match the manifest exactly |
+| one commit across all records | PASS | all at 910d21c |
+| each circuit built the same memories in every condition of its arm | PASS | 6 circuit/arm pairs, one code each |
+| the circuit was rested long enough before recall | PASS | rested 15000 ms against 15000 ms needed (10 x the slowest process) |
+| every condition has at least 2 circuits | PASS | 6 conditions, 2 circuits at least |
+| the same circuits appear in every condition | PASS | all conditions matched on circuits |
+
+8 passed, 0 warned, 0 failed.
+
+## similarity displacement
+
+| check | result | detail |
+|---|---|---|
+| every declared condition was run | PASS | all 120 present |
+| no condition run twice | PASS | no duplicates |
+| nothing ran that was not declared | PASS | records match the manifest exactly |
+| one commit across all records | PASS | all at 910d21c |
+| each circuit built the same memories in every condition of its arm | PASS | 60 circuit/arm pairs, one code each |
+| the circuit was rested long enough before recall | PASS | rested 15000 ms against 15000 ms needed (10 x the slowest process) |
+| every condition has at least 20 circuits | PASS | 6 conditions, 20 circuits at least |
+| the same circuits appear in every condition | PASS | all conditions matched on circuits |
+
+8 passed, 0 warned, 0 failed.

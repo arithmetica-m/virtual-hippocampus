@@ -137,15 +137,24 @@ def check(manifest: dict, root=".") -> Report:
         rep.add("PASS" if ok else "FAIL", "records carry the commit the manifest declares",
                 f"declared {m['commit']}, found {list(commits)}")
 
+    # Which parts of a task identify one stimulus set. Usually the circuit alone: the same seed
+    # must build the same memories in every condition. An experiment whose arms deliberately
+    # differ in what is stored says so with code_group, and the identity is then required within
+    # each arm rather than across them - narrowing the scope to what the design actually fixes,
+    # not relaxing it. Comparing across arms there would flag a difference the design is about.
+    grp = tuple(m.get("code_group", (0,)))
     ids = {}
     for t, d in recs.items():
         cid = d["r"].get("code_id")
         if cid is not None:
-            ids.setdefault(t[0], set()).add(cid)
+            ids.setdefault(tuple(t[i] for i in grp), set()).add(cid)
     bad = {s: v for s, v in ids.items() if len(v) > 1}
     if ids:
-        rep.add("FAIL" if bad else "PASS", "each circuit was built identically everywhere it appears",
-                f"{len(bad)} circuits differ: {list(bad)[:3]}" if bad
+        what = ("each circuit was built identically everywhere it appears" if grp == (0,)
+                else "each circuit built the same memories in every condition of its arm")
+        rep.add("FAIL" if bad else "PASS", what,
+                f"{len(bad)} differ: {list(bad)[:3]}" if bad
+                else f"{len(ids)} circuit/arm pairs, one code each" if grp != (0,)
                 else f"{len(ids)} circuits, one code each")
 
     # ------------------------------------------------------------- measurements
