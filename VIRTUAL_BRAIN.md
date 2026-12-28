@@ -2,6 +2,7 @@
 
 **Live demo:** <https://claude.ai/artifact/A8poGWXPwzqWeo5HiMjcXx> (real recordings from a tested circuit, healthy vs changed)
 **Trade-off map:** <https://claude.ai/artifact/4XX7cdh2F3yTi9JFh4HnCk> · **Full log of every decision:** [docs/spec_virtual_brain.md](docs/spec_virtual_brain.md)
+**What the project is about, written for a reader:** [WRITEUP.md](WRITEUP.md)
 
 ## The question
 

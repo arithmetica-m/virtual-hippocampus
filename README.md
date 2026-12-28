@@ -1,6 +1,6 @@
 # Adaptive Memory Engine
 
-> **Virtual hippocampus for testing memory drugs and early Alzheimer's changes:** start at [VIRTUAL_BRAIN.md](VIRTUAL_BRAIN.md) (story, results, where the model breaks, how to reproduce). The rest of this README covers the earlier AI memory engine.
+> **Virtual hippocampus for testing memory drugs and early Alzheimer's changes:** start at [VIRTUAL_BRAIN.md](VIRTUAL_BRAIN.md) (story, results, where the model breaks, how to reproduce), or [WRITEUP.md](WRITEUP.md) for what the project is about and what went wrong in it. The rest of this README covers the earlier AI memory engine.
 
 **How should an AI decide what to keep, update, consolidate, weaken or forget about a person over months, without being ruled by out-of-date information?** And do mechanisms borrowed from human memory help?
 
