@@ -1,0 +1,33 @@
+protocol check: 3 arms x 2 circuits x 2 learning states
+12 simulations, 0 already done, 12 to run
+  6/12 done
+  12/12 done
+wrote results/interference_similarity_check.json
+wrote results/interference_similarity_check.md
+=== CHECK DONE, starting counted run ===
+counted run: 3 arms x 20 circuits x 2 learning states
+120 simulations, 0 already done, 120 to run
+  6/120 done
+  12/120 done
+  18/120 done
+  24/120 done
+  30/120 done
+  36/120 done
+  42/120 done
+  48/120 done
+  54/120 done
+  60/120 done
+  66/120 done
+  72/120 done
+  78/120 done
+  84/120 done
+  90/120 done
+  96/120 done
+  102/120 done
+  108/120 done
+counted run: 3 arms x 20 circuits x 2 learning states
+120 simulations, 108 already done, 12 to run
+  6/12 done
+  12/12 done
+wrote results/interference_similarity.json
+wrote results/interference_similarity.md

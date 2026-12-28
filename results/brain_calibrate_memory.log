@@ -1,0 +1,6 @@
+1.18 hit 0.9 gain 0.14 active 0.11 {'g_rec': 10.7, 'g_inh_ca3': 21.12, 'p_mossy_i': 0.02, 'g_mossy_i': 0.53, 'g_dg_ca3': 11.25, 'g_ec_ca3': 3.72, 'f_mossy': 1.02, 'ach_recall': 0.53}
+1.15 hit 0.9 gain 0.13 active 0.08 {'g_rec': 3.2, 'g_inh_ca3': 7.37, 'p_mossy_i': 0.1, 'g_mossy_i': 1.86, 'g_dg_ca3': 13.29, 'g_ec_ca3': 3.62, 'f_mossy': 0.4, 'ach_recall': 0.18}
+1.09 hit 0.85 gain 0.12 active 0.12 {'g_rec': 7.26, 'g_inh_ca3': 6.06, 'p_mossy_i': 0.09, 'g_mossy_i': 2.07, 'g_dg_ca3': 10.59, 'g_ec_ca3': 2.68, 'f_mossy': 1.33, 'ach_recall': 0.49}
+1.07 hit 0.8 gain 0.13 active 0.07 {'g_rec': 12.35, 'g_inh_ca3': 6.51, 'p_mossy_i': 0.16, 'g_mossy_i': 3.39, 'g_dg_ca3': 13.75, 'g_ec_ca3': 1.84, 'f_mossy': 0.44, 'ach_recall': 0.09}
+1.05 hit 0.9 gain 0.07 active 0.1 {'g_rec': 5.97, 'g_inh_ca3': 24.32, 'p_mossy_i': 0.01, 'g_mossy_i': 1.4, 'g_dg_ca3': 19.47, 'g_ec_ca3': 1.35, 'f_mossy': 0.38, 'ach_recall': 0.09}
+1.05 hit 0.95 gain 0.05 active 0.03 {'g_rec': 9.79, 'g_inh_ca3': 25.14, 'p_mossy_i': 0.08, 'g_mossy_i': 4.13, 'g_dg_ca3': 10.74, 'g_ec_ca3': 1.5, 'f_mossy': 0.72, 'ach_recall': 0.06}

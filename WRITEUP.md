@@ -7,8 +7,8 @@ drug or the disease is present the whole time, so the two cannot be told apart. 
 can, because a circuit can be copied and the change switched on in only one phase.
 
 The model works, and that separation is its main scientific result. But the thing I actually learned
-is different, and it is what I would want a reader to take away. Since October the greatest threat to my
-findings has never been the simulated damage. It was the possibility of drawing a confident
+is different, and it is what I would want a reader to take away. Since October the greatest
+threat to my findings has never been the simulated damage. It was the possibility of drawing a confident
 conclusion from an experiment that could not have answered the question. Three findings were
 withdrawn and two restated, every one of them because of a control or a measure rather than a bug,
 and the project ended by producing a tool that checks for exactly that failure.
@@ -72,7 +72,8 @@ fully; spreading replay evenly made transfer slightly *worse*.
 
 **A new memory takes an old one's place rather than wearing it away.** Of the recalls that return
 the wrong memory, the share captured by a recently learned one rose from a measured 5% to 44%, while
-intrusions by *older* memories fell, 18% to 13%. That is substitution, not decay.
+intrusions by *older* memories fell, 18% to 13%. That is substitution, not decay — though what
+makes a new memory do it, and what the claim does not cover, is section 7.
 
 ## 4. Where measurement became the subject
 
@@ -129,13 +130,14 @@ Every withdrawn finding here came from an experiment that executed correctly and
 tested its claim: a perturbation family that damaged nothing, a control that leaked, a threshold
 below what an untrained circuit scores, a rest too short for the cells to recover. So the checks
 became a tool. `ame/validity.py` takes two inputs — a manifest of what an experiment was supposed to
-be, and the records of what happened — and reports per check:
+be, and the records of what happened — and reports, check by check, whether the
+experiment could have answered its question.
 
-- **PASS**, **WARN**, **FAIL** and **SKIP**, kept strictly apart. A model of memory damage is
-  *supposed* to produce strange numbers, so promoting every oddity to a failure would make the tool
-  useless. SKIP exists because the first version taught me why: a key mismatch made every lookup miss
-  and the tool announced "this perturbation damaged nothing" — a scientific verdict drawn from a data
-  problem, which is the one way a checker is worse than none.
+Its verdicts are **PASS**, **WARN**, **FAIL** and **SKIP**, kept strictly apart. A model of memory
+damage is *supposed* to produce strange numbers, so promoting every oddity to a failure would make
+the tool useless. SKIP exists because the first version taught me why: a key mismatch made every
+lookup miss and the tool announced "this perturbation damaged nothing" — a scientific verdict drawn
+from a data problem, which is the one way a checker is worse than none.
 
 Its benchmark is this project's own mistakes rather than invented ones. Replayed against the real
 saved runs, it catches or flags **7 of the 10 documented failures**, including both DG errors on the
@@ -158,7 +160,7 @@ Describing a limitation is weaker than showing it, so there is a demonstration o
 boundary falls ([results/validity_demo.md](results/validity_demo.md)). Two synthetic experiments,
 both incapable of answering their question. The first has a control that never stored anything: the
 checker fails it twice and names the reason. The second applies two manipulations that cancel
-exactly, because in the model they are the same parameter with opposite signs - it reports no
+exactly, because in the model they are the same parameter with opposite signs — it reports no
 difference and calls that evidence of cancellation, when no other result was reachable. That is not
 hypothetical; donepezil and scopolamine did exactly this here and are in the record as a design flaw
 rather than a result.
@@ -168,7 +170,7 @@ store memories. The records are complete, carry one code version, and use matche
 activity is sane and the rest was long enough. Seeing the problem requires knowing that the two
 dials are not independent, which is a fact about the model rather than about the data, and nothing a
 manifest can state. A clean validity report is evidence that an experiment followed its declared
-rules - not that the rules were good ones. Treating it as the latter would be a new version of the
+rules — not that the rules were good ones. Treating it as the latter would be a new version of the
 old mistake.
 
 ### Tracing a claim, including the ones that died
@@ -177,7 +179,7 @@ old mistake.
 pre-registration and validity verdicts behind it, with the verdicts fetched by running the checker
 rather than quoted. Withdrawn claims carry the same trail as supported ones, which is the part I
 think is unusual: tracing a claim to its supporting evidence is ordinary, while tracing one to the
-control that withdrew it - the learning-off arm that took +0.042 of a +0.055 effect - is what this
+control that withdrew it — the learning-off arm that took +0.042 of a +0.055 effect — is what this
 record exists for. The trail itself is written by hand, so the script verifies it against the
 repository instead of trusting it, and reports a claim whose paperwork does not check out.
 
@@ -195,8 +197,7 @@ the design could in principle separate the answers. And a **conclusion can be su
 requires that the result came out one way rather than the other. The similarity experiment passed
 every structural check and was, I think, able to answer its question — and its conclusion is still
 unsupported, because the answer was null. A green checker is the first of those three, never the
-third. One of the surer ways to mislead yourself would be to let a passing checker stand in for a
-supported claim.
+third.
 
 ### It earned its place within hours
 
@@ -225,9 +226,9 @@ inside the sentence "in this model".
 
 ## 7. Where it stands
 
-Thirteen claims, ten tests, three withdrawals, two restatements, one null result, and every one of them in the record
-with its reason. [results/robustness.md](results/robustness.md) lists each claim against the tests it
-has survived and names what has never been attacked.
+Thirteen claims, ten tests, three withdrawals, two restatements, one null result, and every one of
+them in the record with its reason. [results/robustness.md](results/robustness.md) lists each
+claim against the tests it has survived and names what has never been attacked.
 [results/validity_regression.md](results/validity_regression.md) is the error benchmark.
 [docs/spec_virtual_brain.md](docs/spec_virtual_brain.md) is the full decision log, including the
 rules that were changed and the one that was changed *after* a failure and marked post-hoc.

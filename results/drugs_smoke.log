@@ -1,0 +1,3 @@
+lists placebo {'list1': np.float64(0.5), 'list2': np.float64(0.9), 'own1': np.float64(0.37750518831595864), 'own2': np.float64(0.4445979558656168)}
+lists scop .9 {'list1': np.float64(0.4), 'list2': np.float64(0.3), 'own1': np.float64(0.44021937692274393), 'own2': np.float64(0.4171257411078398)}
+gap sleep 0   {'bursts': 191, 'replay': 32.32573685880138, 'recall': 0.6, 'own': 0.4214104056701}

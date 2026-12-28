@@ -1,0 +1,14 @@
+STAGE 1 (seeds 21-23), best 6:
+1.88 | recall: hit 0.97 gain +0.26 | codes use 0.056 | sleep: 44 bursts, winner 0.63 vs typical other 0.45, selectivity +0.06, distinct 5.3/10 | n_ca3 800
+1.76 | recall: hit 1.00 gain +0.19 | codes use 0.058 | sleep: 16 bursts, winner 0.23 vs typical other 0.09, selectivity +0.05, distinct 5.7/10 | n_ca3 400
+1.76 | recall: hit 0.97 gain +0.09 | codes use 0.031 | sleep: 46 bursts, winner 0.32 vs typical other 0.16, selectivity +0.06, distinct 9.7/10 | n_ca3 800
+1.69 | recall: hit 0.93 gain +0.14 | codes use 0.184 | sleep: 42 bursts, winner 0.36 vs typical other 0.27, selectivity +0.03, distinct 8.7/10 | n_ca3 400
+1.66 | recall: hit 0.93 gain +0.05 | codes use 0.037 | sleep: 64 bursts, winner 0.37 vs typical other 0.19, selectivity +0.06, distinct 10.0/10 | n_ca3 400
+1.56 | recall: hit 0.90 gain +0.02 | codes use 0.016 | sleep: 65 bursts, winner 0.26 vs typical other 0.10, selectivity +0.06, distinct 10.0/10 | n_ca3 800
+STAGE 2 (seeds 24-29), re-scored:
+1.91 | recall: hit 0.95 gain +0.26 | codes use 0.055 | sleep: 46 bursts, winner 0.60 vs typical other 0.42, selectivity +0.05, distinct 6.7/10 | n_ca3 800
+1.82 | recall: hit 0.97 gain +0.19 | codes use 0.060 | sleep: 16 bursts, winner 0.25 vs typical other 0.10, selectivity +0.06, distinct 7.0/10 | n_ca3 400
+1.72 | recall: hit 0.95 gain +0.09 | codes use 0.029 | sleep: 44 bursts, winner 0.30 vs typical other 0.13, selectivity +0.06, distinct 9.3/10 | n_ca3 800
+1.65 | recall: hit 0.95 gain +0.04 | codes use 0.039 | sleep: 62 bursts, winner 0.36 vs typical other 0.19, selectivity +0.06, distinct 10.0/10 | n_ca3 400
+1.61 | recall: hit 0.88 gain +0.14 | codes use 0.181 | sleep: 32 bursts, winner 0.34 vs typical other 0.25, selectivity +0.03, distinct 7.7/10 | n_ca3 400
+1.52 | recall: hit 0.85 gain +0.03 | codes use 0.016 | sleep: 64 bursts, winner 0.26 vs typical other 0.09, selectivity +0.06, distinct 9.8/10 | n_ca3 800
