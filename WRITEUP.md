@@ -188,6 +188,16 @@ already knew about. The defensible claim is a pattern with a worked example on r
 tool another researcher can pick up and run. Saying otherwise would be the exact failure this
 project is about.
 
+It also helps to keep three things apart that are easy to collapse into one. An experiment can
+**pass its declared structural checks**, which only says it ran the way it said it would. It can be
+**able to answer its question**, which additionally requires that the question was worth asking and
+the design could in principle separate the answers. And a **conclusion can be supported**, which
+requires that the result came out one way rather than the other. The similarity experiment passed
+every structural check and was, I think, able to answer its question — and its conclusion is still
+unsupported, because the answer was null. A green checker is the first of those three, never the
+third. One of the surer ways to mislead yourself would be to let a passing checker stand in for a
+supported claim.
+
 ### It earned its place within hours
 
 That same morning I had recorded that the 131× CA3 runaway "did not recur" in the new runs, topping
@@ -236,12 +246,21 @@ because the rule was fixed there was no threshold left to move. The honest repor
 experiment did not answer its question.
 
 What saves the run is a control arm that was in the design as a floor rather than as the comparison
-of interest. New memories built independently of everything already stored displace nothing at all
-— +0.0% ± 1.9%, flat zero, not merely small — while new memories built to resemble an existing one
-displace it, +6.8% ± 3.1%. So resemblance is necessary for displacement in this circuit and storing
-more by itself is not enough, which is a real finding from a failed experiment, and one I can only
-claim because the floor was there before the result was known. The target also becomes slightly
-harder to recall in all three arms, so some wearing away happens alongside the substitution.
+of interest. New memories built independently of everything already stored never take an old
+memory's place — +0.0% ± 1.9%, flat zero rather than merely small — while new memories built to
+resemble an existing one do, +6.8% ± 3.1%. So overlap between representations is what drives
+substitution in this circuit, and storing more by itself is not enough: a real finding out of a
+failed experiment, and one I can only claim because the floor was in the design before the result
+was known.
+
+Two limits on that, both of which matter more than the finding. It says nothing about *which*
+overlap, since resembling the memory under test and resembling its rival are the same size within
+noise, so the shielding account from the earlier experiment is neither confirmed nor refuted. And
+"displaces nothing" is a statement about one form of interference only — taking the old memory's
+place in a recall. The old memory becomes measurably harder to recall in all three arms, the
+unrelated one included (−0.029, −0.036, −0.044), so unrelated memories are not inert; they just do
+not substitute. Reading the zero as "no interference" would be the same mistake as reading a
+passing checker as a supported claim.
 
 ## 8. Reproducing it
 

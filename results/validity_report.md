@@ -4,6 +4,8 @@ Every counted inhibition run checked against a manifest of what it was supposed 
 
 **PASS**, **WARN** and **FAIL** mean different things and are not collapsed. A WARN is unusual but possibly legitimate - a model of memory damage is supposed to produce strange numbers, and promoting every oddity to a failure would make the checker useless. A FAIL means the condition cannot support the comparison asked of it.
 
+Three things this report does not run together. An experiment **passing its structural checks** means only that it ran the way it said it would. Being **able to answer its question** needs more: a design that could in principle separate the answers. And a **conclusion being supported** needs more again: the answer coming out one way rather than the other. The similarity-displacement run below passes every check here and its conclusion is still unsupported, because the result was null. Nothing on this page is evidence for a finding.
+
 One limitation, stated plainly: these manifests were written **after** the runs. A manifest written beforehand is a pre-registration and can catch what the author did not think to look for; one written afterwards can only catch what they did. Future experiments commit the manifest with the rules, before the first counted simulation.
 
 ## original inhibition run (141-152)
