@@ -1,10 +1,11 @@
 # What I learned building a virtual hippocampus, and why the measurements became the project
 
 I set out to build a spiking model of the hippocampus that could test memory drugs and early
-Alzheimer's changes in a way people cannot be tested: by separating damage that happens while a
-memory is being **stored** from damage that happens while it is being **recalled**. In a person the
-drug or the disease is present the whole time, so the two cannot be told apart. In a simulation they
-can, because a circuit can be copied and the change switched on in only one phase.
+Alzheimer's changes by separating damage that happens while a memory is being **stored** from
+damage that happens while it is being **recalled**. When a drug is present throughout a human memory
+task it is hard to isolate which of the two it affected, and task design and timing can only go so
+far. A simulation can do something a person cannot: copy the circuit and switch the change on in one
+phase only, with everything else identical.
 
 The model works, and that separation is its main scientific result. But the thing I actually learned
 is different, and it is what I would want a reader to take away. Since October the greatest
@@ -25,7 +26,8 @@ out to be the part that changed what I believed.
 
 A drug that harms memory could be interfering with laying memories down, with getting them back, or
 with both. Telling those apart matters, because they imply different treatments at different times.
-Human studies cannot separate them: the drug is in the body during both.
+Human studies can approach the question through when a drug is given and how a task is built, but
+the drug is in the body during both phases, so the separation is never clean.
 
 This model can. Every experiment runs matched copies of one circuit, sharing wiring, memories, cues
 and random input, differing only in when the manipulation is applied. A copy with learning switched
@@ -45,9 +47,11 @@ weakened inhibition onto DG or CA3, the change associated with the overactivity 
 disease. The circuit was tuned on training circuits and then frozen under a git tag on 26 November
 2026; every experiment since has run on circuits it had never seen.
 
-Each experiment's questions, measures and pass rules are committed before it runs. The scripts
-refuse to start on uncommitted code and stamp every simulation with the code version that produced
-it. Verdicts are recomputed by a second script that shares no code with the first.
+Each experiment's primary questions, measures and pass rules are committed before its counted run.
+The scripts refuse to start on uncommitted code and stamp every simulation with the code version
+that produced it, and verdicts are recomputed by a second script that shares no code with the first.
+Analyses that came *after* a result are labelled post-hoc where they appear — the activity-against-
+wiring comparison in section 4 is one — and are not presented as pre-registered findings.
 
 ## 3. What the model found
 
@@ -59,7 +63,10 @@ during recall shows no clear effect. Both arms have their learning-off copy subt
 
 **The same manipulation makes similar memories confusable**, which is the pattern seen in people
 early in the disease — with the caveat that only the mildest level leaves CA3 activity inside its
-normal band.
+normal band. Throughout this project that band is defined operationally as 0.5 to 2× the matched
+control circuit's CA3 firing rate: a model-relative classification chosen for these comparisons,
+not a clinical or physiological reference range. Section 4 shows that the choice of threshold
+decides the answer.
 
 **Drugs reduce learning, and differ at recall.** Ketamine's large recall effect (−0.420) turned out
 to be the circuit switching off rather than stored memory being lost, which the activity record
@@ -70,10 +77,11 @@ cortical stand-in raised recall without the hippocampus from 0.16 to 0.39, again
 shuffled replay. The two most-replayed memories took 43% of the replay and were rebuilt almost
 fully; spreading replay evenly made transfer slightly *worse*.
 
-**A new memory takes an old one's place rather than wearing it away.** Of the recalls that return
-the wrong memory, the share captured by a recently learned one rose from a measured 5% to 44%, while
-intrusions by *older* memories fell, 18% to 13%. That is substitution, not decay — though what
-makes a new memory do it, and what the claim does not cover, is section 7.
+**A new memory can take an old one's place in a recall.** Among the recalls that return the wrong
+memory, the share captured by a recently learned one rose from a measured 5% to 44%, while
+intrusions by *older* memories fell, 18% to 13%. That supports substitution as **one** form of
+interference; it is not an account of every way recall is lost, and section 7 gives the evidence
+that other forms are also at work.
 
 ## 4. Where measurement became the subject
 
@@ -150,10 +158,6 @@ where comparing dates would catch the bookkeeping and never the judgement. And a
 simulation, where the task list, records and measurements were all exactly as declared. Automation
 enforces a specification; it cannot notice that the specification was the wrong one.
 
-Building it found two defects in my own first draft, both by running it rather than reasoning about
-it: the leak check read the wrong test window and returned a vacuous pass on the very finding this
-project withdrew, and the family check counted a −0.015 ± 0.014 wobble as damage.
-
 ### Two worthless experiments, one of which passes every check
 
 Describing a limitation is weaker than showing it, so there is a demonstration of exactly where the
@@ -172,6 +176,26 @@ dials are not independent, which is a fact about the model rather than about the
 manifest can state. A clean validity report is evidence that an experiment followed its declared
 rules — not that the rules were good ones. Treating it as the latter would be a new version of the
 old mistake.
+
+### The checker was wrong once too
+
+On 28 December it failed an experiment that was correctly designed. The rule it broke was that
+every condition must build its memories identically — true of every experiment I had run until
+then, where conditions differ in one dial and nothing else. The similarity experiment differs in
+*what is stored*, by design, so the mismatch it reported was the design working as intended. I
+narrowed the rule to require identity within each arm rather than across them, and checked on a
+synthetic case that it still catches a genuine mismatch inside an arm, which it does.
+
+This is not one of the ten failures in the benchmark above, and I have not quietly folded it in
+to make the count larger: those ten are experiments of mine that could not answer their questions,
+while this is a defect in the tool that judges them. The general lesson is worth more than the fix
+either way — a validator written against one shape of experiment encodes that shape as an
+assumption, and mine had generalised from a sample of one. The change is
+in the decision log with its date, because a rule altered after watching it fail is exactly the
+kind of thing that should be visible rather than quietly corrected. Building it found two defects
+in my first draft the same way, by running it rather than reasoning about it: the leak check read
+the wrong test window and returned a vacuous pass on the very finding this project withdrew, and
+the family check counted a −0.015 ± 0.014 wobble as damage.
 
 ### Tracing a claim, including the ones that died
 
@@ -216,9 +240,13 @@ of better evidence that it was worth building.
 Everything here describes this model circuit, not people, and none of it is medical advice. The
 strengths are model settings, not doses. The model has one inhibitory cell type per area, which is
 why levetiracetam could not be represented at all — a release-reducing stand-in *raised* activity,
-because the inhibitory cells are driven by the same synapses. Drugs switch on instantly, rests last
-seconds rather than days, and there is no cortex: memories never moved to a second system, which was
-recorded as a failure after two attempts rather than tuned until it worked.
+because the inhibitory cells are driven by the same synapses. Drugs switch on instantly and rests last
+seconds rather than days. The integrated circuit has **no working cortical population**: two
+attempts to build one failed and were recorded as failures rather than tuned until they worked, so
+inside the model a memory never moves to a second system. The replay-transfer result in section 3
+is a separate, simpler experiment — recorded hippocampal replay played into a stand-in cortex that
+was never wired into the circuit — and it does not mean the cortical-integration problem was
+solved.
 
 It cannot establish anything about Alzheimer's diagnosis. The resemblance between the model's
 confusable memories and the clinical picture is a resemblance, and I have tried to keep every claim
@@ -263,13 +291,52 @@ unrelated one included (−0.029, −0.036, −0.044), so unrelated memories are
 not substitute. Reading the zero as "no interference" would be the same mistake as reading a
 passing checker as a supported claim.
 
-## 8. Reproducing it
+## 8. Where the biology came from
+
+These are the sources that shaped the model and the predictions tested against it, rather than a
+survey of the field. Where each one is applied, and what I did and did not take from it, is in
+[docs/spec_virtual_brain.md](docs/spec_virtual_brain.md) and
+[docs/neuroscience.md](docs/neuroscience.md). Everything downstream of them — the circuit's
+behaviour, the damage, the null result — is the model's, not theirs.
+
+**The circuit and how it learns**
+- McClelland, McNaughton & O'Reilly (1995) — fast hippocampal learning against slow cortical
+  learning; the reason the cortex extension was attempted at all.
+- Teyler & DiScenna (1986) — the hippocampal index: a pointer back to the cortical pattern a
+  memory occurred with.
+- Turrigiano (2008) — homeostatic scaling of total input, used in a tuning round.
+- Schiller et al. (2000); Major, Larkum & Schiller (2013) — NMDA spikes and dendritic plateaus,
+  the basis of the second cortex attempt, which failed.
+
+**Acetylcholine and the two modes**
+- Hasselmo (1999, 2006) — high acetylcholine for storing, low for recall and replay; the
+  structure of the sleep mode.
+- Huerta & Lisman (1993) — cholinergic gating of hippocampal learning.
+
+**Pattern separation and early Alzheimer's**
+- Yassa & Stark (2011) — pattern separation, and what a DG lesion question is actually about.
+- Yassa et al. (2010); Stark et al. (2013) — telling similar memories apart fails early in the
+  disease; the human pattern the model was asked to reproduce.
+- Bakker et al. (2012), *Neuron* — calming an overactive hippocampus improves memory in early
+  disease; the prediction behind the levetiracetam test, which this model could not represent.
+
+**Sleep and replay**
+- Sirota et al. (2003); Staresina et al. (2015) — hippocampo-cortical coupling during sleep.
+- Tononi & Cirelli (2014) — synaptic downscaling in sleep.
+- Squire et al. (2015) — consolidation over weeks, which is why a ten-second simulated nap is
+  about four orders of magnitude short and the sleep result was recorded as a failure.
+
+**Drug targets**
+- IUPHAR/BPS *Guide to Pharmacology* — each drug entered the model as its receptor target and
+  kind of action, taken from the database rather than chosen to produce an effect.
+
+## 9. Reproducing it
 
 Windows 11, Python 3.12.5, 12 cores; Brian2 compiles with Cython, so a C++ compiler is needed.
 
 ```bash
 pip install -r requirements-brain.txt
-python -m unittest discover -s tests        # 128 tests
+python -m unittest discover -s tests        # 138 tests
 python scripts/validity_report.py           # were the counted runs able to answer their questions
 python scripts/validity_regression.py       # would the checker have caught the old mistakes
 ```

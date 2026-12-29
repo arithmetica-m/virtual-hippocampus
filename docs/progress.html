@@ -36,6 +36,7 @@
   li:first-child { border-top: 0; }
   .mark { flex: 0 0 20px; font-weight: 700; }
   .done .mark { color: var(--done); }
+  a { color: var(--now); text-underline-offset: 3px; }
   .now { background: var(--accent-bg); margin: 0 -8px; padding: 5px 8px; border-radius: 6px; }
   .now .mark { color: var(--now); }
   .todo .mark { color: var(--todo); }
@@ -50,7 +51,7 @@
   <h1>Virtual brain for testing memory drugs</h1>
   <p class="sub">Project checklist, updated 28 December 2026</p>
   <div class="bar"><div style="width:97%"></div></div>
-  <div class="barlabel">Everything is run, written up and on record; the video is the last thing left.</div>
+  <div class="barlabel">All core experiments are complete, documented and on record. The one task still required is recording the two-minute video.</div>
   <div class="legend"><span style="color:var(--done)">✓ done</span><span style="color:var(--now)">▶ now</span><span>○ to do</span></div>
 
   <section>
@@ -58,7 +59,7 @@
     <ul>
       <li class="done"><span class="mark">✓</span><span class="t">VR recreation of my room with a memory panel</span></li>
       <li class="done"><span class="mark">✓</span><span class="t">Brain-inspired AI memory engine, with a validation suite and real-conversation tests</span></li>
-      <li class="done"><span class="mark">✓</span><span class="t">Person-fitted memory model, tested on 60 simulated patients</span></li>
+      <li class="done"><span class="mark">✓</span><span class="t">Person-fitted memory model, tested on 60 simulated people<span class="note">a separate earlier project in the AI memory engine, not part of the hippocampus work below and not a clinical model of anyone</span></span></li>
       <li class="done"><span class="mark">✓</span><span class="t">Elderly-friendly memory panel app (panel + family view)</span></li>
     </ul>
   </section>
@@ -131,10 +132,18 @@
       <li class="done"><span class="mark">✓</span><span class="t">When do the drugs act?<span class="note">given during learning, both drugs reduced the gain from learning, which the model's rules led us to expect. Given only during recall, the official result is "no clear effect" for both, but ketamine did reduce the gain at its two strongest doses. At the strongest, recall collapsed even though the connections were exactly the same as with placebo</span></span></li>
       <li class="done"><span class="mark">✓</span><span class="t">Problem found: leftover activity<span class="note">recall starts 0.15 seconds after learning, so the cells have not recovered. This can affect the learning-only results and possibly other recall scores. It cannot explain the connection changes, or the difference between recall-only and placebo</span></span></li>
       <li class="done"><span class="mark">✓</span><span class="t">Drug effects held up in a rested circuit (1 Dec)<span class="note">264 simulations on 12 new circuits, with the rules written first. After the rest we found almost nothing left over from the drug when learning was off, at any strength. Given only during learning, both drugs meant less was learned (5 of 5 strengths), as the model's rules led us to expect. Older memories were spared, but that is weak evidence, because learning less also causes less interference. Given only during recall, both drugs made older memories harder to recall: scopolamine a little (5 of 5) and ketamine a lot at higher strengths (3 of 5, the minimum needed). At its two highest strengths, ketamine made the circuit go quiet, with the same connections as placebo. Model strengths are not human doses</span></span></li>
-      <li class="done"><span class="mark">✓</span><span class="t">Weak inhibition: the damage happens while memories are stored (4 Dec)<span class="note">264 simulations on 12 new circuits, with the rules written first. When the brakes on CA3 were weak, less was learned (4 of 5 strengths when weak only during learning) and similar memories got more mixed up (4 of 5), as in people with early Alzheimer's. Weakening them only during recall did almost nothing, and the effect of weakening them during both was almost entirely explained by the learning phase. At the larger losses CA3 was overactive, and at 90% it ran away into a seizure-like state, which is flagged, not hidden. Weak brakes on DG did not reproduce the human pattern: similar memories were slightly less mixed up. That goes on the "what the model got wrong" list</span></span></li>
+      <li class="done"><span class="mark">✓</span><span class="t">Weak inhibition: the damage happens while memories are stored (4 Dec)<span class="note">264 simulations on 12 new circuits, with the rules written first. When the brakes on CA3 were weak, less was learned (4 of 5 strengths when weak only during learning) and similar memories got more mixed up (4 of 5), as in people with early Alzheimer's. Weakening them only during recall did almost nothing, and the effect of weakening them during both was almost entirely explained by the learning phase. At the larger losses CA3 was overactive, and at 90% it ran away into runaway activity — seizure-like only as an analogy — which is flagged, not hidden. Weak brakes on DG did not reproduce the human pattern: similar memories were slightly less mixed up. That goes on the "what the model got wrong" list</span></span></li>
       <li class="done"><span class="mark">✓</span><span class="t">Where the model breaks: levetiracetam (4 Dec)<span class="note">levetiracetam is not a receptor blocker: it makes busy synapses release less. We built that into the model (with the drug off, the circuit is exactly unchanged) and checked it on a training circuit before writing any rules. It never calmed the overactive circuit. Acting on the input, it silenced everything; on the circuit's own synapses, activity went up, because in this model the "brake" cells are driven by the same synapses the drug weakens. So we stopped instead of running a 6-hour test of a drug doing the opposite of what the real one does. This shows a limit of our model, not that the drug cannot be modelled, and it explains an earlier odd result (AD2)</span></span></li>
       <li class="done"><span class="mark">✓</span><span class="t">Trade-off map: memory against activity (4 Dec)<span class="note">every drug and disease change from the corrected experiments, 50 points, from saved results. In 25 of them memory got worse while the circuit's activity still looked normal; only 4 losses came with an over-active circuit and 2 with a switched-off one. So calming activity alone would not prove that memory is rescued</span></span></li>
-      <li class="todo"><span class="mark">○</span><span class="t">If time: how similar can two memories be before they are confused?</span></li>
+      <li class="todo"><span class="mark">○</span><span class="t">Not run: how similar can two memories be before they are confused?<span class="note">optional from the start and deliberately not run — adding a result with no time left to attack it properly would leave one unexamined claim in a project whose argument is that claims get examined</span></span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What the finished system is</h2>
+    <ul>
+      <li class="done"><span class="mark">✓</span><span class="t">Integrated model: the hippocampal circuit with sleep replay<span class="note">EC → DG → CA3 with inhibition and spike-timing learning, frozen under a git tag on 26 November. It has <strong>no working cortex</strong>: two attempts failed and are recorded above as failures</span></span></li>
+      <li class="done"><span class="mark">✓</span><span class="t">Separate follow-up experiments<span class="note">the replay-transfer result below used recorded hippocampal activity played into a simple stand-in cortex that was never wired into the circuit, so it does not mean the cortical-integration problem was solved</span></span></li>
     </ul>
   </section>
 
@@ -152,7 +161,7 @@
       <li class="done"><span class="mark">✓</span><span class="t">Activity alone does not explain the damage (20 Dec)<span class="note">no new simulations: the three designs put on one set of axes against CA3 firing during storage. Within a design, firing rate and damage track each other almost perfectly (−0.98, −0.98, −0.89). Across designs at matched firing, four of eight pairs differ in damage beyond two standard errors — so wiring matters on top of rate. Declared post-hoc, because the idea came after seeing the result</span></span></li>
       <li class="done"><span class="mark">✓</span><span class="t">Scored a second way, “4 of 5 strengths” becomes 2 of 5 (22 Dec)<span class="note">every run had saved a second score and nobody had looked at it. Re-scored, the effect sizes barely move but the error bars widen five- to eightfold, so the headline count drops in three of four runs while severe loss still clears everywhere. The count turns out to be a fact about the measure, not the circuit — and “holds at N of 5” is phrasing used throughout this project</span></span></li>
       <li class="done"><span class="mark">✓</span><span class="t">A checker for whether an experiment could answer its question (27 Dec)<span class="note">every finding withdrawn here came from an experiment that ran correctly and could not have tested its claim. So the checks became a tool: it takes a written statement of what an experiment was supposed to be plus the records of what happened, and reports pass, warning, failure or skip for each check. Replayed against the real saved runs it catches or flags 7 of our 10 documented failures, and the three it cannot reach are described rather than hidden</span></span></li>
-      <li class="done"><span class="mark">✓</span><span class="t">It caught a mistake of ours the same morning (27 Dec)<span class="note">we had recorded that the seizure-like runaway did not recur on fresh circuits, topping out at 3.4×. It reads every recording window rather than the one a report happens to print: the runaway reproduces in all three designs at 121–138×. We had compared one arm of an experiment against a number from another. The claim was withdrawn the day it was written</span></span></li>
+      <li class="done"><span class="mark">✓</span><span class="t">It caught a mistake of ours the same morning (27 Dec)<span class="note">we had recorded that the runaway did not recur on fresh circuits, topping out at 3.4×. It reads every recording window rather than the one a report happens to print: the runaway reproduces in all three designs at 121–138×. We had compared one arm of an experiment against a number from another. The claim was withdrawn the day it was written</span></span></li>
       <li class="done"><span class="mark">✓</span><span class="t">A worthless experiment that passes every check (27 Dec)<span class="note">a demonstration of where the tool stops working: two synthetic experiments that cannot answer their question. It fails the first twice and names why. The second passes 14 checks of 14, every one honestly, because its flaw is that two dials are the same dial with opposite signs — a fact about the model, not the data. Two of our own drugs did this</span></span></li>
       <li class="done"><span class="mark">✓</span><span class="t">Every claim traced to its evidence, dead ones included (27 Dec)<span class="note">each claim linked to the simulations, code, rules written beforehand and validity verdicts behind it, with the verdicts produced by running the checker rather than quoted. Withdrawn claims carry the same trail as supported ones</span></span></li>
       <li class="done"><span class="mark">✓</span><span class="t">Does a new memory displace an old one by resembling it, or its rival? (28 Dec)<span class="note">120 simulations on 20 new circuits, both predictions written down in advance. The answer is <strong>null</strong>: the two come out the same size within noise (+1.7% ± 4.4%), so the test failed to separate them and nothing could be salvaged by reinterpreting it. What rescued the run was a control arm put in as a floor — new memories resembling nothing already stored never take an old memory's place (+0.0% ± 1.9%), while ones resembling an existing memory do (+6.8% ± 3.1%). So overlap drives substitution, not simply storing more. The old memory does get harder to recall in every arm, so unrelated memories interfere in some other way</span></span></li>
@@ -160,6 +169,16 @@
       <li class="done"><span class="mark">✓</span><span class="t">Write-up, demo page and video script brought up to date (28 Dec)<span class="note">the null result, the checker's own failure, and the difference between passing the checks, being able to answer the question, and having a supported conclusion</span></span></li>
       <li class="now"><span class="mark">▶</span><span class="t">Next: record the 2-minute video<span class="note">over the demo, following the rewritten script: how do you know when a computational experiment deserves to be believed?</span></span></li>
     </ul>
+  </section>
+  <section>
+    <h2>If you are reading this to review the project</h2>
+    <ul>
+      <li class="done"><span class="mark">1</span><span class="t">Watch the two-minute video<span class="note">what was built, what went wrong, and what was done about it</span></span></li>
+      <li class="done"><span class="mark">2</span><span class="t">Open the <a href="demo/">live demo</a><span class="note">real recordings from a tested circuit, healthy against changed</span></span></li>
+      <li class="done"><span class="mark">3</span><span class="t">Read the <a href="https://github.com/arithmetica-m/virtual-hippocampus/blob/master/WRITEUP.md">write-up</a><span class="note">the question, the findings, and why the measurements became the subject</span></span></li>
+      <li class="done"><span class="mark">4</span><span class="t">Inspect the <a href="https://github.com/arithmetica-m/virtual-hippocampus">repository</a><span class="note">code, tests, the pre-registered rules and the raw record of every simulation</span></span></li>
+    </ul>
+    <p style="color:var(--muted);font-size:14px;max-width:70ch">The list above this one is the development history. It is here as evidence of how the work was done, not as something to read end to end.</p>
   </section>
 </main>
 </body>

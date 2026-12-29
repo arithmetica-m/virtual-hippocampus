@@ -1,6 +1,8 @@
 # Intervention trade-off map: memory against CA3 activity
 
-Sources: rested_progress.jsonl (commit b9d2ac9), inhibition_progress.jsonl (commit 0bb3b6c); 12 circuits each. A summary of results already scored by their own rules; no new verdicts. Memory = change in recall completeness vs control (mean ± SE); activity = CA3 firing vs control in the phase the intervention was present.
+Sources: rested_progress.jsonl (commit b9d2ac9), inhibition_progress.jsonl (commit 0bb3b6c); 12 circuits each. A summary of results already scored by their own rules; no new verdicts. Memory = change in recall completeness vs control (mean ± SE), with the learning-off copy subtracted; activity = CA3 firing relative to the matched control.
+
+**How to read each column.** *No clear change* means the point's own mean did not clear twice its standard error across the 12 circuits; it is a statement about one measurement, not about the experiment, whose pre-registered rule needed the effect at 3 of 5 strengths. The activity band is defined operationally as 0.5 to 2.0× the matched control's CA3 rate - a model-relative classification for this comparison, not a clinical reference range. Each point carries one activity value, and the phase it was measured in is printed beside it: *while learning* for learning-only conditions, *at recall* for recall-only conditions and for conditions applied in **both** phases, where the recall window is the one in which recall is scored. No value is averaged or maximised across phases.
 
 | intervention | phase | level | memory change | CA3 activity | class |
 |---|---|---|---|---|---|
@@ -33,7 +35,7 @@ Sources: rested_progress.jsonl (commit b9d2ac9), inhibition_progress.jsonl (comm
 | weak DG inhibition | learning | 0.5 | +0.016 ± 0.010 | 0.96× (while learning) | no clear change |
 | weak DG inhibition | recall | 0.5 | -0.008 ± 0.008 | 1.06× (at recall) | no clear change |
 | weak DG inhibition | both | 0.5 | +0.004 ± 0.013 | 0.98× (at recall) | no clear change |
-| weak DG inhibition | learning | 0.7 | +0.018 ± 0.009 | 0.92× (while learning) | better, activity in normal range |
+| weak DG inhibition | learning | 0.7 | +0.018 ± 0.009 | 0.92× (while learning) | positive estimate at this strength, activity in normal range |
 | weak DG inhibition | recall | 0.7 | -0.028 ± 0.007 | 1.10× (at recall) | worse, activity in normal range |
 | weak DG inhibition | both | 0.7 | -0.016 ± 0.010 | 1.00× (at recall) | no clear change |
 | weak DG inhibition | learning | 0.9 | -0.015 ± 0.007 | 0.72× (while learning) | worse, activity in normal range |
@@ -63,4 +65,4 @@ Sources: rested_progress.jsonl (commit b9d2ac9), inhibition_progress.jsonl (comm
 | no clear change | 18 |
 | worse, circuit over-active | 4 |
 | worse, circuit quiet (shutdown) | 2 |
-| better, activity in normal range | 1 |
+| positive estimate at this strength, activity in normal range | 1 |

@@ -48,7 +48,14 @@ def m(a):
 
 
 def classify(mem, act):
-    d = "worse" if mem[0] < -2 * mem[1] else "better" if mem[0] > 2 * mem[1] else "no clear change"
+    """A point is one strength of one intervention, so "worse" and "positive estimate" describe a
+    single measurement clearing 2 SE - not the experiment's verdict, which needed the effect at 3 of
+    5 strengths. The positive point here belongs to weak DG inhibition while learning, an experiment
+    whose pre-registered verdict was no clear effect; calling that point "better" invited exactly the
+    reading this project exists to argue against."""
+    d = ("worse" if mem[0] < -2 * mem[1]
+         else "positive estimate at this strength" if mem[0] > 2 * mem[1]
+         else "no clear change")
     a = "QUIET" if act < QUIET else "HIGH" if act > HIGH else "normal range"
     if d == "no clear change":
         return "no clear change" + ("" if a == "normal range" else f" ({a})")
@@ -116,7 +123,17 @@ def main():
     t = ["# Intervention trade-off map: memory against CA3 activity", "",
          f"Sources: rested_progress.jsonl (commit {ca}), inhibition_progress.jsonl (commit {cb}); 12 circuits each. "
          "A summary of results already scored by their own rules; no new verdicts. Memory = change in recall "
-         "completeness vs control (mean ± SE); activity = CA3 firing vs control in the phase the intervention was present.", "",
+         "completeness vs control (mean ± SE), with the learning-off copy subtracted; activity = CA3 firing "
+         "relative to the matched control.", "",
+         "**How to read each column.** *No clear change* means the point's own mean did not clear twice its "
+         "standard error across the 12 circuits; it is a statement about one measurement, not about the "
+         "experiment, whose pre-registered rule needed the effect at 3 of 5 strengths. The activity band is "
+         f"defined operationally as {QUIET} to {HIGH}× the matched control's CA3 rate - a model-relative "
+         "classification for this comparison, not a clinical reference range. Each point carries one activity "
+         "value, and the phase it was measured in is printed beside it: *while learning* for learning-only "
+         "conditions, *at recall* for recall-only conditions and for conditions applied in **both** phases, "
+         "where the recall window is the one in which recall is scored. No value is averaged or maximised "
+         "across phases.", "",
          "| intervention | phase | level | memory change | CA3 activity | class |", "|---|---|---|---|---|---|"]
     for p in pts:
         t.append(f"| {p['intervention']} | {p['phase']} | {p['level']} | {p['mem']:+.3f} ± {p['se']:.3f} | "

@@ -15,3 +15,7 @@ data/app_demo/
 
 # Working notes for the coding assistant, kept out of the published repo
 CLAUDE.md
+
+# Application drafts, kept off the public repo
+docs/portfolio_questionnaire.md
+docs/portfolio_captions.md

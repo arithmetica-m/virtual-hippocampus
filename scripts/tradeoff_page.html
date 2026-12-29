@@ -63,14 +63,14 @@ summary:focus-visible{outline:2px solid var(--p1);outline-offset:2px}
 <main class="band"><div class="wrap">
 <div class="legend" id="legend"></div>
 <div class="grid" id="grid"></div>
-<p class="src">Each point is 12 circuits (mean, bar = ±2 standard errors); numbers next to points are strength (share of the target engaged or lost). Horizontal axis: CA3 firing as a multiple of the control copy, log scale, in the phase the change was present. Vertical axis: change in recall completeness against the control copy; below 0 is worse.</p>
+<p class="src">Each point is 12 circuits (mean, bar = ±2 standard errors); numbers next to points are strength (share of the target engaged or lost). Horizontal axis: CA3 firing as a multiple of the control copy, log scale. Each point carries one activity value, measured while learning for learning-only conditions and at recall both for recall-only conditions and for changes applied in both phases, which is the window recall is scored in; nothing is averaged across phases. Vertical axis: change in recall completeness against the control copy; below 0 is worse.</p>
 
 <div class="notes">
 <div><h2>What it shows</h2>
-<p>Scopolamine harms memory at normal activity: a loss of specific learning, not of activity. Ketamine at recall harms it by switching the circuit off (shaded on the left). Weak CA3 inhibition during learning harms storage with activity mostly in range; only when it is weak at recall as well does CA3 become over-active, up to a seizure-like 131 times normal at 90%.</p>
+<p>Scopolamine harms memory at normal activity: a loss of specific learning, not of activity. Ketamine at recall harms it by switching the circuit off (shaded on the left). Weak CA3 inhibition during learning harms storage with activity mostly in range; only when it is weak at recall as well does CA3 become over-active, up to a runaway activity, 131 times normal, at 90%. It is seizure-like only as an analogy: what has been shown is that this model's CA3 runs away, not that it reproduces a biological seizure.</p>
 <p>So a treatment that only brings activity back into range would not show that memory is rescued. That is why a rescue has to be judged on memory and activity together.</p></div>
 <div><h2>What it is not</h2>
-<p>A summary of results already scored by their own pre-written rules; it adds no new verdicts. The one "better" point (weak DG inhibition during learning at 70%) is a single strength; that question's verdict was "no clear effect".</p>
+<p>A summary of results already scored by their own pre-written rules; it adds no new verdicts. The one positive point (weak DG inhibition during learning at 70%, +0.018 &plusmn; 0.009) is a single measurement at a single strength. That experiment's pre-registered verdict was <strong>no clear effect</strong>, and the finding it belonged to was later withdrawn outright, so the point is plotted as an estimate and should not be read as a memory improvement.</p>
 <p>Only experiments run with the corrected protocol (a 15 s rest before recall) are included; older ones had the leftover-activity problem. Strengths are model settings, not human doses, and the circuit is a model, not a person.</p></div>
 </div>
 
@@ -100,12 +100,12 @@ const tiles = [["worse, activity in normal range", "memory worse, activity in no
   ["worse, circuit over-active", "memory worse, CA3 over-active", false],
   ["worse, circuit quiet (shutdown)", "memory worse, circuit switched off", false],
   ["no clear change", "no clear change in memory", false],
-  ["better, activity in normal range", "better, at a single strength", false]];
+  ["positive estimate at this strength, activity in normal range", "positive estimate at one strength, not a supported finding", false]];
 document.getElementById("counts").innerHTML = tiles.map(([k, label, lead]) =>
   `<div class="count${lead ? " lead" : ""}"><b>${cnt[k] || 0}<small style="font-size:.5em;font-weight:500"> of ${P.length}</small></b><span>${esc(label)}</span></div>`).join("");
 document.getElementById("legend").innerHTML = PH.map(([, label, c, k]) =>
   `<span><svg viewBox="-8 -8 16 16" style="fill:var(${c})">${shape(k, 0, 0, 6)}</svg>${esc(label)}</span>`).join("") +
-  `<span><svg viewBox="0 0 14 14"><rect width="14" height="14" style="fill:var(--zone)"/></svg>CA3 below 0.5× (quiet) or above 2× (over-active)</span>`;
+  `<span><svg viewBox="0 0 14 14"><rect width="14" height="14" style="fill:var(--zone)"/></svg>CA3 below 0.5× (quiet) or above 2× (over-active) — an operational band, not a clinical range</span>`;
 
 const X0 = 0.05, X1 = 200, Y0 = -0.46, Y1 = 0.06;
 const tip = document.getElementById("tip");
