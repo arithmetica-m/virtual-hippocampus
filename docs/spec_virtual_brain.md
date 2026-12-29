@@ -475,7 +475,7 @@ these right if its mechanism is right.
     and the *connected* cortex improved after sleep (e.g. 0.72 → 0.88, 0.73 → 0.90).
   - Stage-2 cortex already recalled ~half the memories alone before sleep (0.35–0.62), above the
     0.3 the score allows.
-  - **Round 2 (the one fallback allowed by CLAUDE.md, pre-registered here before running):**
+  - **Round 2 (the single retry the project's working rules allow, pre-registered here before running):**
     cortical NMDA plateaus. Neocortical pyramidal dendrites turn clustered input into NMDA
     spikes/plateaus (Schiller et al. 2000; Major, Larkum & Schiller 2013), which should give more
     spikes per cell per ripple and so more calcium-driven learning. New setting `nmda_ctx` (NMDA
