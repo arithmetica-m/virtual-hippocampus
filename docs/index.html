@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A virtual hippocampus for testing memory drugs and early Alzheimer's changes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1420);--ink:light-dark(#121a2c,#e9edf5);--mute:light-dark(#4d5870,#a3adc2);--band:light-dark(#0b1f4b,#070f26);--acc:light-dark(#e0115f,#ff4f8f);--rule:light-dark(#d7dced,#27304a);--card:light-dark(#f6f8fd,#151c2d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,44px);max-width:24ch}
+h3{font-size:19px;margin-bottom:4px}
+p{margin:0 0 10px;max-width:68ch}
+a{color:inherit}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top p{color:#d3dbef;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:14px;margin-top:8px}
+.card{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;background:var(--card);text-decoration:none;display:block}
+.card:hover{border-color:var(--acc)}
+.card p{font-size:15px;color:var(--mute);margin:0}
+.card h3{color:var(--acc)}
+.note{margin-top:22px;padding:14px 16px;border-left:3px solid var(--acc);background:rgba(127,127,127,.08);font-size:15px}
+ul{font-size:15px;color:var(--mute);max-width:68ch}
+</style>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+<h1>A virtual hippocampus for testing memory drugs and early Alzheimer's changes</h1>
+<p>When a drug or early Alzheimer's harms someone's memory, nobody can say which half of memory broke, because the drug or the disease is present while a memory is being formed <em>and</em> while it is being recalled. This is a simulated hippocampus built so that those two moments can be separated: the same circuit is copied, and the change is switched on during storing only, or recall only.</p>
+<p>A spiking model in Brian2 &mdash; 1,580 neurons, entorhinal input into dentate gyrus and CA3, learning from spike timing. Code, pre-registered rules and every raw record are in <a href="https://github.com/arithmetica-m/virtual-hippocampus">the repository</a>.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<div class="cards">
+<a class="card" href="demo/"><h3>The demo &rarr;</h3><p>Real recordings from a tested circuit, replayed healthy against changed for seven conditions, with what I found, how far each finding has been pushed, and where the model breaks.</p></a>
+<a class="card" href="tradeoff_map.html"><h3>Trade-off map &rarr;</h3><p>Every drug and disease condition plotted as memory against activity. In half of them memory got worse while the circuit's activity still looked normal.</p></a>
+<a class="card" href="progress.html"><h3>Build log &rarr;</h3><p>The whole project week by week, failures included: what was tried, what passed, what was withdrawn and why.</p></a>
+</div>
+<div class="note">
+<p>Everything here describes this model circuit, not people, and none of it is medical advice. Strengths are model settings, not doses.</p>
+</div>
+<p style="margin-top:22px">Written up in full:</p>
+<ul>
+<li><a href="https://github.com/arithmetica-m/virtual-hippocampus/blob/master/WRITEUP.md">WRITEUP.md</a> &mdash; what I set out to do, what the model found, and why the measurements became the subject</li>
+<li><a href="https://github.com/arithmetica-m/virtual-hippocampus/blob/master/VIRTUAL_BRAIN.md">VIRTUAL_BRAIN.md</a> &mdash; the results, and where the model breaks</li>
+<li><a href="https://github.com/arithmetica-m/virtual-hippocampus/blob/master/results/robustness.md">robustness.md</a> &mdash; each claim against the attacks it has survived, and what has never been attacked</li>
+<li><a href="https://github.com/arithmetica-m/virtual-hippocampus/blob/master/docs/spec_virtual_brain.md">spec_virtual_brain.md</a> &mdash; the full decision log, every rule written before its experiment ran</li>
+</ul>
+</div></section>
+</body>
+</html>
