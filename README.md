@@ -1,10 +1,44 @@
-# Adaptive Memory Engine
+# Virtual hippocampus, and the memory engine it grew out of
 
-> **Virtual hippocampus for testing memory drugs and early Alzheimer's changes:** start at [VIRTUAL_BRAIN.md](VIRTUAL_BRAIN.md) (story, results, where the model breaks, how to reproduce), or [WRITEUP.md](WRITEUP.md) for what the project is about and what went wrong in it. The rest of this README covers the earlier AI memory engine.
+A simulated hippocampus of 1,580 spiking neurons in Brian2, built to ask something you cannot ask
+in a person. When a drug or early Alzheimer's damages memory, is the memory stored badly, or
+stored fine and then not found again? In a person the drug is present for both. Here the circuit
+is copied and the change applied to one phase only.
 
-**How should an AI decide what to keep, update, consolidate, weaken or forget about a person over months, without being ruled by out-of-date information?** And do mechanisms borrowed from human memory help?
+**Live demo and findings:** <https://arithmetica-m.github.io/virtual-hippocampus/>
 
-The memory system is engineered and tested here. A language model (LLM) is only a front end, added last.
+**What the project turned into.** Several of my early results could not have answered the
+questions I asked them. One control condition had stored no memories at all and still showed most
+of the effect I was claiming. Another score went up while memory was getting worse. So I stopped
+running experiments and built a checker: give it a written statement of what an experiment was
+meant to be, plus the records of what actually happened, and it reports whether the experiment
+could have tested its claim. Four hours after it worked it failed a claim I had written that
+morning. Later it failed an experiment that was correctly designed, which meant the checker was
+wrong and I had to fix it. Three findings here were withdrawn. They are still in the record, with
+the reason, because a page without them would look better than the work was.
+
+**You can check all of it.** The rule each experiment would be scored by was committed before the
+experiment ran, every simulation is stamped with the commit that produced it, and
+`scripts/provenance.py` traces each claim back to the runs, the code and the rules behind it,
+including the claims that died. `python -m unittest discover -s tests` runs 138 tests.
+
+| Start here | For |
+|---|---|
+| [the demo](https://arithmetica-m.github.io/virtual-hippocampus/demo/) | the circuit running, and what I found |
+| [VIRTUAL_BRAIN.md](VIRTUAL_BRAIN.md) | results, where the model breaks, how to reproduce |
+| [WRITEUP.md](WRITEUP.md) | what the project is about and what went wrong in it |
+| [docs/progress.html](https://arithmetica-m.github.io/virtual-hippocampus/progress.html) | the build log, week by week |
+
+The rest of this README is the earlier project the hippocampus grew out of.
+
+# The AI memory engine
+
+**How should an AI decide what to keep, update, consolidate, weaken or forget about a person over
+months, without being ruled by out-of-date information?** And do mechanisms borrowed from human
+memory help?
+
+The memory system is engineered and tested here. A language model (LLM) is only a front end, added
+last.
 
 ## Plan
 
