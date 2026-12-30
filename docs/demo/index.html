@@ -313,17 +313,39 @@ function draw(side) {
     ctx.font = "600 12px 'Red Hat Text', sans-serif"; ctx.fillStyle = "#a3adc2"; ctx.textBaseline = "alphabetic";
   };
   lab("EC input", g.ec.x, 16); lab("DG", g.dg.x, 16); lab("CA3", g.ca3.x, 16);
-  lab(g.dg_i.w > 190 ? "DG brakes" : "brakes", g.dg_i.x, g.dg_i.y - 6);
-  lab(g.ca3_i.w > 190 ? "CA3 brakes" : "brakes", g.ca3_i.x, g.ca3_i.y - 6);
-  const lossAt = area => {      // inhibition lost onto an area in the phase shown
-    if (state.phase === "store") return cond.copy[0] === area ? cond.copy[1] : 0;
-    if (cond.test === "same") return cond.copy[0] === area ? cond.copy[1] : 0;
-    return cond.test.startsWith(area + "@") ? parseFloat(cond.test.split("@")[1]) : 0;
+  const strips = () => {
+    const lossAt = area => {      // inhibition lost onto an area in the phase shown
+      if (state.phase === "store") return cond.copy[0] === area ? cond.copy[1] : 0;
+      if (cond.test === "same") return cond.copy[0] === area ? cond.copy[1] : 0;
+      return cond.test.startsWith(area + "@") ? parseFloat(cond.test.split("@")[1]) : 0;
+    };
+    // Name on the left, loss on the right, both above the same box. Measure them and pick the
+    // longest pair that still leaves a gap: at some widths the full pair overlapped in the middle.
+    for (const [area, b, full] of [["dg", g.dg_i, "DG brakes"], ["ca3", g.ca3_i, "CA3 brakes"]]) {
+      const loss = lossAt(area);
+      const pct = loss > 0 ? `−${Math.round(loss * 100)}%` : "";
+      let name = full, right = pct ? pct + " strength" : "";
+      const fits = () => ctx.measureText(name).width + ctx.measureText(right).width + 14 <= b.w;
+      if (!fits()) right = pct;
+      if (!fits()) name = "brakes";
+      if (!fits()) name = "";
+      // These labels sit in the gap above the strip, which the block above can fill with dots,
+      // so each gets a panel-coloured backing to stay readable whatever is behind it.
+      const plate = (t, x) => {
+        const w = ctx.measureText(t).width;
+        ctx.fillStyle = "rgba(13,18,30,.82)";
+        ctx.fillRect(x - 3, b.y - 16, w + 6, 14);
+      };
+      if (name) { plate(name, b.x); ctx.fillStyle = "#a3adc2"; ctx.fillText(name, b.x, b.y - 6); }
+      if (right) {
+        const w = ctx.measureText(right).width;
+        plate(right, b.x + b.w - w);
+        ctx.fillStyle = "#ff6b6b"; ctx.textAlign = "right";
+        ctx.fillText(right, b.x + b.w, b.y - 6);
+        ctx.textAlign = "left"; ctx.fillStyle = "#a3adc2";
+      }
+    }
   };
-  for (const [area, b] of [["dg", g.dg_i], ["ca3", g.ca3_i]]) {
-    const loss = lossAt(area);
-    if (loss > 0) { ctx.fillStyle = "#ff6b6b"; ctx.textAlign = "right"; ctx.fillText(`−${Math.round(loss * 100)}%${b.w > 190 ? " strength" : ""}`, b.x + b.w, b.y - 6); ctx.textAlign = "left"; }
-  }
   // EC: cue or pattern cells lit (input is a rate, not recorded spikes)
   const ecOn = new Set(state.phase === "store" ? D.patterns[state.mem] : D.cues[state.mem]);
   for (let j = 0; j < D.n.ec; j++) {
@@ -358,6 +380,7 @@ function draw(side) {
   const arrow = (x1, y, x2) => { ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - 5, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - 6, y - 4); ctx.lineTo(x2 - 6, y + 4); ctx.fill(); };
   arrow(g.ec.x + g.ec.w + 2, g.ec.y + g.ec.h * 0.4, g.dg.x - 2);
   arrow(g.dg.x + g.dg.w + 2, g.dg.y + g.dg.h * 0.4, g.ca3.x - 2);
+  strips();      // last, so the dots cannot paint over the labels
 }
 
 function results(side) {
