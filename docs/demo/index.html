@@ -387,9 +387,12 @@ function results(side) {
   const cond = side === "L" ? condById("healthy") : condById(state.cond), c = cond.cues[state.mem];
   const right = c.best === state.mem;
   const named = c.best < 0 ? "nothing" : NAMES[c.best];
-  $("r" + side).innerHTML = `<div><b>${c.own.toFixed(2)}</b>recall: how complete (0 to 1)</div>` +
-    `<div><b class="${right ? "ok" : "bad"}">${esc(named)}${right ? " ✓" : " ✗"}</b>recalled as</div>` +
-    `<div><b>${c.ca3_hz.toFixed(1)} Hz</b>CA3 firing at recall</div>`;
+  // These three belong to the one memory on screen, while the subtitle above each panel is
+  // the mean over all twelve. Both are named, because the two have been read as a contradiction.
+  const target = NAMES[state.mem];
+  $("r" + side).innerHTML = `<div><b>${c.own.toFixed(2)}</b>how complete, memory ${esc(target)} alone (0 to 1)</div>` +
+    `<div><b class="${right ? "ok" : "bad"}">${esc(named)}${right ? " ✓" : " ✗"}</b>memory ${esc(target)} came back as</div>` +
+    `<div><b>${c.ca3_hz.toFixed(1)} Hz</b>CA3 firing while recalling ${esc(target)}</div>`;
 }
 
 function tiles() {
@@ -410,8 +413,8 @@ function pickers() {
   const c = condById(state.cond);
   $("about").textContent = c.about;
   $("rtitle").textContent = c.label;
-  $("rsub").textContent = `average over all 12 memories: ${c.summary.own.toFixed(2)} complete (healthy ${condById("healthy").summary.own.toFixed(2)}); CA3 ${c.summary.ca3_hz.toFixed(1)} Hz`;
-  $("lsub").textContent = `average over all 12 memories: ${condById("healthy").summary.own.toFixed(2)} complete; CA3 ${condById("healthy").summary.ca3_hz.toFixed(1)} Hz`;
+  $("rsub").textContent = `mean over all 12 memories: ${c.summary.own.toFixed(2)} complete (healthy ${condById("healthy").summary.own.toFixed(2)}); CA3 ${c.summary.ca3_hz.toFixed(1)} Hz`;
+  $("lsub").textContent = `mean over all 12 memories: ${condById("healthy").summary.own.toFixed(2)} complete; CA3 ${condById("healthy").summary.ca3_hz.toFixed(1)} Hz`;
   const canStore = String(state.mem) in condById("healthy").learning;
   $("phase").disabled = !canStore && state.phase === "recall";
   $("phase").textContent = state.phase === "recall" ? (canStore ? "Show storing" : "Storing: recorded for A and E") : "Show recall";
