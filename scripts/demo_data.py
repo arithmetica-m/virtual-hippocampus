@@ -11,7 +11,7 @@ Conditions (inhibition onto the area, during learning and/or recall):
   not learned                   normal circuit, learning off (what recall gives with no memory)
   weak CA3 brakes, learning     70% loss while learning, normal at recall
   weak CA3 brakes, recall       normal learning, 70% loss at recall
-  weak CA3 brakes, both         70% loss in both (as in the disease)
+  weak CA3 brakes, both         70% loss in both (a model setting, not a measured loss in people)
   weak DG brakes, both          70% loss onto DG in both
   CA3 runaway                   90% loss onto CA3 in both
 
@@ -48,7 +48,7 @@ CONDITIONS = [  # id, label, copy, test, what it means
     ("unlearned", "Nothing learned", ("normal", 0.0, False), "none", "Learning switched off: what recall looks like with no memory stored."),
     ("ca3_learn", "Weak CA3 brakes while storing", ("ca3", 0.7, True), "none", "70% of inhibition onto CA3 lost while memories are stored, normal again at recall."),
     ("ca3_recall", "Weak CA3 brakes while recalling", ("normal", 0.0, True), "ca3@0.7", "Memories stored normally; 70% of inhibition onto CA3 lost at recall only."),
-    ("ca3_both", "Weak CA3 brakes in both", ("ca3", 0.7, True), "same", "70% lost while storing and recalling, as in the disease."),
+    ("ca3_both", "Weak CA3 brakes in both", ("ca3", 0.7, True), "same", "70% of CA3 inhibition removed, while storing and recalling. A model setting, not a measured loss in people."),
     ("dg_both", "Weak DG brakes in both", ("dg", 0.7, True), "same", "70% of inhibition onto DG lost while storing and recalling."),
     ("runaway", "CA3 runaway", ("ca3", 0.9, True), "same", "90% lost onto CA3 in both: a seizure-like state, flagged in the results."),
 ]
