@@ -39,17 +39,19 @@ p{margin:0 0 10px;max-width:68ch}
 .about{color:var(--mute);min-height:1.6em}
 .rig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(max-width:820px){.rig{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}.res b{font-size:18px}}
 .panel{background:var(--bench);color:#e9edf5;border-radius:10px;padding:12px 12px 10px}
 .panel h3{color:#fff}
 .panel .sub{font-size:13px;color:#a3adc2;margin:0}
 .fig{position:relative;height:clamp(300px,34vw,400px)}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
-.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13px;color:#a3adc2;border-top:1px solid #243049;padding-top:8px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px;color:#a3adc2;border-top:1px solid #243049;padding-top:8px}
 .res b{display:block;font:700 20px "Red Hat Display",sans-serif;color:#fff;white-space:nowrap}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
 .ctl input[type=range]{flex:1 1 200px;accent-color:var(--acc);min-height:44px}
 .ctl .t{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap;font-size:14px}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
+.legend{margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);color:#c3cbdb}
 .key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
 @media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -113,11 +115,12 @@ ol li{margin-bottom:6px}
 <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Replay time">
 <span class="t" id="clock">0 ms</span>
 </div>
+<div class="key legend"><span><i style="background:var(--spike)"></i>a cell that fired, deeper means more often</span><span><i style="background:var(--inh)"></i>a brake cell firing</span><span><i style="border:1px solid rgba(255,255,255,.5);background:#2a3650"></i>belongs to the memory being asked for, so a good recall fills the top block and little else</span></div>
 <div class="rig">
 <div class="panel"><h3>Healthy</h3><p class="sub" id="lsub">normal inhibition</p><div class="fig"><canvas id="cL" role="img" aria-label="Healthy circuit replay"></canvas></div><div class="res" id="rL"></div></div>
 <div class="panel"><h3 id="rtitle">Changed</h3><p class="sub" id="rsub"></p><div class="fig"><canvas id="cR" role="img" aria-label="Changed circuit replay"></canvas></div><div class="res" id="rR"></div></div>
 </div>
-<div class="key" style="margin-top:10px"><span><i style="background:var(--spike)"></i>excitatory cell that has fired (deeper = more spikes)</span><span><i style="background:var(--inh)"></i>inhibitory cell firing</span><span><i style="border:1px solid rgba(255,255,255,.5);background:#2a3650"></i>a cell belonging to this memory, grouped above the line so that recall fills the top block</span><span>Recall replays 200 ms at 1/20 speed, and storing replays 1 s at 1/6 speed.</span></div>
+<div class="key" style="margin-top:10px"><span>Recall replays 200 ms at 1/20 speed, and storing replays 1 s at 1/6 speed. Both panels are the same circuit, so anything that differs was caused by the change alone.</span></div>
 
 <h3 style="margin-top:26px">The 12 memories</h3>
 <p class="src">How completely each memory comes back from half its input (0 = not at all, 1 = exactly). The bar is the changed circuit and the black tick is healthy. Click a memory to replay it. Pairs share half their input, so they are easy to confuse.</p>
@@ -394,7 +397,8 @@ function results(side) {
   const target = NAMES[state.mem];
   $("r" + side).innerHTML = `<div><b>${c.own.toFixed(2)}</b>how complete, memory ${esc(target)} alone (0 to 1)</div>` +
     `<div><b class="${right ? "ok" : "bad"}">${esc(named)}${right ? " ✓" : " ✗"}</b>memory ${esc(target)} came back as</div>` +
-    `<div><b>${c.ca3_hz.toFixed(1)} Hz</b>CA3 firing while recalling ${esc(target)}</div>`;
+    `<div><b>${c.ca3_hz.toFixed(1)} Hz</b>CA3 firing while recalling ${esc(target)}</div>` +
+    `<div><b>${c.active.length}</b>CA3 cells that came on, of 800</div>`;
 }
 
 function tiles() {
